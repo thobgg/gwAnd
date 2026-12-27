@@ -28,6 +28,7 @@
     <string name="error_cleartext">http:// is alleen in het thuisnetwerk toegestaan. Gebruik https://.</string>
     <string name="error_network">Geen verbinding met de server: %1$s</string>
     <string name="error_api">De server meldt een fout (%1$d): %2$s</string>
+    <string name="error_save_server">De server kon niet opslaan (fout %1$d). Is de stamboom op dit moment vergrendeld, bijvoorbeeld omdat hij in Gramps Desktop geopend is?</string>
     <string name="error_version">Deze server draait Gramps Web API %1$s. gwAnd heeft versie 3 nodig.</string>
     <string name="nav_start">Start</string>
     <string name="nav_tree">Stamboom</string>
@@ -157,6 +158,7 @@
     <string name="association_type">Relatie</string>
     <string name="association_hint">bijv. peter, getuige</string>
     <string name="saved">Opgeslagen</string>
+    <string name="proposal_sent">Als voorstel naar Gramps Desktop gestuurd. Het wordt daar pas na ‘Overnemen’ opgeslagen.</string>
     <string name="conflict_reloaded">Iemand anders heeft dit intussen gewijzigd. Opnieuw geladen – er is niets overschreven.</string>
     <string name="photo_description">Bijschrift</string>
     <string name="photo_primary">Hoofdfoto van de persoon</string>

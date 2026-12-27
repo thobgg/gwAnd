@@ -39,6 +39,8 @@ data class Datenbankangabe(val id: String = "", val name: String = "", val type:
 
 @Serializable
 data class Serverangabe(
+    /** Nur die Erweiterung api4gramps-desktop in Gramps Desktop setzt das; Gramps Web laesst es weg. */
+    val name: String = "",
     @SerialName("multi_tree") val mehrereBaeume: Boolean = false,
     @SerialName("task_queue") val aufgabenWarteschlange: Boolean = false,
     val chat: Boolean = false,

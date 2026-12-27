@@ -16,6 +16,7 @@ import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.bookmark_added
 import de.bgghome.gwand.res.bookmark_removed
 import de.bgghome.gwand.res.error_api
+import de.bgghome.gwand.res.error_save_server
 import de.bgghome.gwand.res.error_oidc_version
 import de.bgghome.gwand.res.oidc_account_not_active
 import de.bgghome.gwand.res.oidc_expired
@@ -948,6 +949,13 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         }
         meldung(text(e))
     }
+
+    /**
+     * Fehler beim Speichern. Ein Fehler 500 kommt von der Gramps Web API ohne verwertbaren Text (HTML-Seite) - auch,
+     * wenn der Stammbaum gesperrt ist, etwa weil Gramps Desktop ihn auf demselben Rechner geoeffnet hat (DbLockedError).
+     */
+    internal suspend fun speicherFehlerText(e: Exception): String =
+        if (e is ApiFehler && e.status == 500) getString(Res.string.error_save_server, e.status) else text(e)
 
     private suspend fun text(e: Exception): String = when (e) {
         is AnmeldungAbgelaufen -> getString(Res.string.error_expired)

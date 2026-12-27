@@ -28,6 +28,7 @@
     <string name="error_cleartext">http:// ist nur im Heimnetz erlaubt. Bitte https:// verwenden.</string>
     <string name="error_network">Keine Verbindung zum Server: %1$s</string>
     <string name="error_api">Der Server meldet einen Fehler (%1$d): %2$s</string>
+    <string name="error_save_server">Der Server konnte nicht speichern (Fehler %1$d). Ist der Stammbaum gerade gesperrt, etwa weil er in Gramps Desktop geöffnet ist?</string>
     <string name="error_version">Auf diesem Server läuft Gramps Web API %1$s. gwAnd braucht Version 3.</string>
     <string name="nav_start">Start</string>
     <string name="nav_tree">Baum</string>
@@ -157,6 +158,7 @@
     <string name="association_type">Beziehung</string>
     <string name="association_hint">z. B. Pate, Trauzeuge</string>
     <string name="saved">Gespeichert</string>
+    <string name="proposal_sent">Als Vorschlag an Gramps Desktop gesendet. Dort wird er erst nach „Übernehmen“ gespeichert.</string>
     <string name="conflict_reloaded">Inzwischen von jemand anderem geändert. Neu geladen – nichts wurde überschrieben.</string>
     <string name="photo_description">Beschriftung</string>
     <string name="photo_primary">Als Hauptbild der Person</string>

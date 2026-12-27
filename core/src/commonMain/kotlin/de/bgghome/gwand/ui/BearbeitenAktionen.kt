@@ -1,6 +1,7 @@
 package de.bgghome.gwand.ui
 
 import androidx.lifecycle.viewModelScope
+import de.bgghome.gwand.api.AnmeldungAbgelaufen
 import de.bgghome.gwand.api.Konflikt
 import de.bgghome.gwand.api.ZeitleistenEintrag
 import de.bgghome.gwand.daten.Bearbeiten
@@ -12,6 +13,7 @@ import de.bgghome.gwand.res.conflict_reloaded
 import de.bgghome.gwand.res.delete_event_confirm
 import de.bgghome.gwand.res.delete_person_confirm
 import de.bgghome.gwand.res.dna_delete_confirm
+import de.bgghome.gwand.res.proposal_sent
 import de.bgghome.gwand.res.saved
 import de.bgghome.webtrees.nativ.api.Person
 import de.bgghome.webtrees.nativ.data.DateForm
@@ -33,17 +35,20 @@ private val GwViewModel.bearbeiten: Bearbeiten get() = Bearbeiten(client)
 
 private var vorschlagJob: Job? = null
 
-/** Speichern: Dialog zu, Profil und Baum neu, Meldung; bei Fehler bleibt der Dialog offen. */
+/**
+ * Speichern: Dialog zu, Profil und Baum neu, Meldung. Bei Fehler bleibt der Dialog offen und zeigt den Fehler selbst
+ * ([Zustand.formularFehler]) - die Meldungsleiste des Hauptbildschirms laege hinter dem Formularfenster.
+ */
 private fun GwViewModel.speichern(schliessen: Boolean = true, nachher: (suspend () -> Unit)? = null, schritt: suspend () -> Unit) {
     if (zustand.value.speichert) return
-    zustand.update { it.copy(speichert = true) }
+    zustand.update { it.copy(speichert = true, formularFehler = null) }
     viewModelScope.launch(sicher) {
         try {
             schritt()
             zustand.update { it.copy(speichert = false, dialog = if (schliessen) null else it.dialog) }
             nachher?.invoke()
             neuLadenNachSchreiben()
-            meldung(getString(Res.string.saved))
+            meldung(getString(if (client.desktopModus) Res.string.proposal_sent else Res.string.saved))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Konflikt) {
@@ -52,7 +57,8 @@ private fun GwViewModel.speichern(schliessen: Boolean = true, nachher: (suspend 
             meldung(getString(Res.string.conflict_reloaded))
         } catch (e: Exception) {
             zustand.update { it.copy(speichert = false) }
-            fehlschlag(e)
+            if (e is AnmeldungAbgelaufen || zustand.value.dialog == null) fehlschlag(e)
+            else zustand.update { it.copy(formularFehler = speicherFehlerText(e)) }
         }
     }
 }
@@ -62,7 +68,7 @@ private fun GwViewModel.neuLadenNachSchreiben() {
     if (zustand.value.wurzel != null) neuLaden()
 }
 
-fun GwViewModel.dialogSchliessen() = zustand.update { it.copy(dialog = null, ortVorschlaege = emptyList(), personVorschlaege = emptyList(), quellVorschlaege = emptyList()) }
+fun GwViewModel.dialogSchliessen() = zustand.update { it.copy(dialog = null, formularFehler = null, ortVorschlaege = emptyList(), personVorschlaege = emptyList(), quellVorschlaege = emptyList()) }
 
 private fun JsonObject.text(k: String): String = (this[k] as? JsonPrimitive)?.content.orEmpty()
 private fun JsonObject.stand(): Long? = text("change").toLongOrNull()

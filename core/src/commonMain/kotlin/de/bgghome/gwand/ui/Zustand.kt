@@ -183,6 +183,8 @@ data class Zustand(
     val ereignisTypen: List<String> = emptyList(),
     val dialog: Dialog? = null,
     val speichert: Boolean = false,
+    /** Fehler beim Speichern, im offenen Formular angezeigt (die Meldungsleiste liegt hinter dem Formularfenster). */
+    val formularFehler: String? = null,
     val ortVorschlaege: List<Ort> = emptyList(),
     val personVorschlaege: List<Person> = emptyList(),
     val quellVorschlaege: List<Quelle> = emptyList(),

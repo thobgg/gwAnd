@@ -263,7 +263,16 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     // ── Lesen ────────────────────────────────────────────────────────
 
-    suspend fun metadaten(): Metadaten = holen("/metadata/", Metadaten.serializer()).also { apiVersion = it.api.version }
+    suspend fun metadaten(): Metadaten = holen("/metadata/", Metadaten.serializer()).also {
+        apiVersion = it.api.version
+        desktopModus = it.server.name == "api4gramps-desktop"
+    }
+
+    /**
+     * Gegenueber ist die Erweiterung api4gramps-desktop in Gramps Desktop: Schreiben legt dort nur einen Vorschlag an, den der Besitzer
+     * erst mit „Uebernehmen" in den Baum schreibt.
+     */
+    @Volatile var desktopModus: Boolean = false
 
     /** Version der Gramps Web API, sobald [metadaten] einmal geladen wurde (sonst leer). */
     @Volatile var apiVersion: String = ""
@@ -689,7 +698,10 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         }
     }
 
-    private fun meldung(text: String): String = runCatching {
+    /** Fehlertext aus der Antwort: JSON-Meldung der API, bei einer HTML-Seite (Fehler 500 von Flask) nur deren Titel. */
+    private fun meldung(text: String): String = if (text.trimStart().startsWith("<")) {
+        Regex("<title>\\s*(.*?)\\s*</title>", RegexOption.IGNORE_CASE).find(text)?.groupValues?.get(1)?.take(300) ?: "HTML"
+    } else runCatching {
         val o = Json.parseToJsonElement(text) as JsonObject
         ((o["error"] as? JsonObject)?.get("message") as? JsonPrimitive)?.content
             ?: (o["message"] as? JsonPrimitive)?.content ?: text
