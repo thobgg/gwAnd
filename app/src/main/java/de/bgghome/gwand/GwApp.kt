@@ -21,6 +21,9 @@ class GwApp : Application(), SingletonImageLoader.Factory {
     /** Setzt die laufende Activity: fragt nach der Erlaubnis fuer Benachrichtigungen (Android 13+). */
     var berechtigungAnfragen: (() -> Unit)? = null
 
+    /** Setzt die laufende Activity: oeffnet den QR-Scanner (Verbinden mit Gramps Desktop). */
+    var qrStarten: (() -> Unit)? = null
+
     override fun onCreate() {
         super.onCreate()
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
@@ -56,6 +59,7 @@ class GwApp : Application(), SingletonImageLoader.Factory {
                 // Sitzung beim OIDC-Anbieter aus dem Anmeldefenster: beim Abmelden mitloeschen
                 runCatching { android.webkit.CookieManager.getInstance().removeAllCookies(null) }
             },
+            qrScannen = { qrStarten?.invoke() },
             kannErinnern = true,
             erinnerungSetzen = { an ->
                 if (an) berechtigungAnfragen?.invoke()

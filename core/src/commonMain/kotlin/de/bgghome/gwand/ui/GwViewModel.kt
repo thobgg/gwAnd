@@ -67,6 +67,8 @@ class GwPlattform(
     val dateiOeffnen: (datei: de.bgghome.gwand.api.Datei, teilen: Boolean) -> Unit = { _, _ -> },
     /** Beim Abmelden: Sitzungen des OIDC-Anmeldefensters (Cookies) loeschen. */
     val anmeldedatenVergessen: () -> Unit = {},
+    /** QR-Code von Gramps Desktop scannen (Android: Kamera); null = geht hier nicht, der Knopf fehlt dann. */
+    val qrScannen: (() -> Unit)? = null,
 )
 
 /**
@@ -151,6 +153,25 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 zustand.update { it.copy(beschaeftigt = false, fehler = getString(Res.string.error_login, grund)) }
             }
         }
+    }
+
+    /** Verbinden-Link aus dem QR-Code von api4gramps-desktop: nur vormerken, [verbindenBestaetigen] meldet an. */
+    fun verbindenLink(link: String) {
+        val anfrage = de.bgghome.gwand.api.verbindungAusLink(link) ?: return
+        zustand.update { it.copy(verbinden = anfrage) }
+    }
+
+    val kannQr: Boolean get() = plattform.qrScannen != null
+    fun qrScannen() { plattform.qrScannen?.invoke() }
+
+    fun verbindenAbbrechen() = zustand.update { it.copy(verbinden = null) }
+
+    fun verbindenBestaetigen() {
+        val a = zustand.value.verbinden ?: return
+        zustand.update { it.copy(verbinden = null) }
+        // Eine bestehende Anmeldung (anderer Server) sauber beenden, damit kein alter Stand stehen bleibt
+        if (zustand.value.bildschirm != Bildschirm.Anmeldung) abmelden()
+        anmelden(a.url, "gwand", a.code)
     }
 
     private var oidcJob: Job? = null

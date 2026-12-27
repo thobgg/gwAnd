@@ -4,6 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Nur fuer die (abschaltbare) taegliche Erinnerung an Jahrestage; wird erst beim Einschalten erfragt. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Nur fuer "QR-Code scannen" (Verbinden mit Gramps Desktop); wird erst beim ersten Scannen erfragt. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <!-- allowBackup=false: Das Anmelde-Token und spaeter der Lese-Cache enthalten Daten lebender Personen
          und duerfen nicht in ein Cloud-Backup wandern. -->
@@ -41,6 +44,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="bgg-home.de" android:pathPrefix="/gwand/oidc/complete" />
             </intent-filter>
+            <!-- Verbinden per QR-Code aus Gramps Desktop (Erweiterung api4gramps-desktop). Dieselbe bestaetigte Domain wie
+                 oben; die Angaben stehen hinter "#", ein Browser schickt sie also nie an den Server. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="gwand.bgg-home.de" android:pathPrefix="/connect" />
+            </intent-filter>
             <!-- Geteilter Text aus anderen Apps: ein Link auf eine Person des eigenen Servers oeffnet ihr Profil. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -48,6 +59,7 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <activity android:name=".QrScanActivity" android:exported="false" android:theme="@style/Theme.GwAnd" />
         <!-- Kamera-Aufnahmen landen in einer eigenen Datei im Cache; die Kamera-App bekommt nur fuer diese Datei Schreibrecht. -->
         <provider
             android:name="androidx.core.content.FileProvider"

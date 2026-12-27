@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_subtitle">voor Gramps Web</string>
+    <string name="app_subtitle">voor Gramps</string>
     <string name="login_server">Serveradres</string>
     <string name="login_server_hint">bijv. https://gramps.example.org</string>
     <string name="login_user">Gebruikersnaam</string>
     <string name="login_password">Wachtwoord</string>
+    <string name="login_password_show">Wachtwoord tonen</string>
+    <string name="login_password_hide">Wachtwoord verbergen</string>
+    <string name="connect_title">Verbinden met Gramps Desktop?</string>
+    <string name="connect_text">Stamboom ‘%1$s’ op %2$s. gwAnd meldt zich daar aan; een bestaande aanmelding wordt vervangen. Verbind alleen als u deze code op uw eigen computer hebt gescand.</string>
+    <string name="connect_yes">Verbinden</string>
+    <string name="login_qr">QR-code van Gramps Desktop scannen</string>
     <string name="login_button">Aanmelden</string>
     <string name="login_note">Het wachtwoord wordt niet opgeslagen. De app bewaart alleen een aanmeldtoken.</string>
     <string name="menu_search">Zoeken</string>

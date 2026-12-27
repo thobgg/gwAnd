@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_subtitle">para Gramps Web</string>
+    <string name="app_subtitle">para Gramps</string>
     <string name="login_server">Dirección del servidor</string>
     <string name="login_server_hint">p. ej. https://gramps.example.org</string>
     <string name="login_user">Nombre de usuario</string>
     <string name="login_password">Contraseña</string>
+    <string name="login_password_show">Mostrar contraseña</string>
+    <string name="login_password_hide">Ocultar contraseña</string>
+    <string name="connect_title">¿Conectar con Gramps Desktop?</string>
+    <string name="connect_text">Árbol «%1$s» en %2$s. gwAnd inicia sesión allí; se sustituye la sesión existente. Conéctese solo si escaneó este código en su propio ordenador.</string>
+    <string name="connect_yes">Conectar</string>
+    <string name="login_qr">Escanear código QR de Gramps Desktop</string>
     <string name="login_button">Iniciar sesión</string>
     <string name="login_note">La contraseña no se guarda. La aplicación solo conserva un token de sesión.</string>
     <string name="menu_search">Buscar</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_hinweis">Dirigez l’appareil photo vers le code QR dans Gramps Desktop (gramplet « gwAnd-Dienst »).</string>
+    <string name="qr_fremd">Ce code QR ne vient pas de Gramps Desktop.</string>
+</resources>

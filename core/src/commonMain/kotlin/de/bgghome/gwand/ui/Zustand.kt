@@ -100,6 +100,8 @@ data class Zustand(
     val oidc: de.bgghome.gwand.api.OidcKonfig? = null,
     /** Offenes Anmeldefenster eines Anbieters: Startadresse und Name. */
     val oidcFenster: OidcFenster? = null,
+    /** QR-Code aus Gramps Desktop gescannt: wartet auf die Rueckfrage, erst dann wird angemeldet. */
+    val verbinden: de.bgghome.gwand.api.VerbindenAnfrage? = null,
     val konto: Benutzer? = null,
     val baumName: String = "",
     val farben: Baumfarben = Baumfarben(),

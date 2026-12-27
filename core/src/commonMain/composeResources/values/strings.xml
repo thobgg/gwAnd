@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">gwAnd</string>
-    <string name="app_subtitle">for Gramps Web</string>
+    <string name="app_subtitle">for Gramps</string>
     <string name="login_server">Server address</string>
     <string name="login_server_hint">e.g. https://gramps.example.org</string>
     <string name="login_user">User name</string>
     <string name="login_password">Password</string>
+    <string name="login_password_show">Show password</string>
+    <string name="login_password_hide">Hide password</string>
+    <string name="connect_title">Connect to Gramps Desktop?</string>
+    <string name="connect_text">Family tree “%1$s” at %2$s. gwAnd signs in there; an existing sign-in is replaced. Only connect if you scanned this code on your own computer.</string>
+    <string name="connect_yes">Connect</string>
+    <string name="login_qr">Scan QR code from Gramps Desktop</string>
     <string name="login_button">Sign in</string>
     <string name="login_note">The password is not stored. The app keeps only a sign-in token.</string>
     <string name="menu_search">Search</string>

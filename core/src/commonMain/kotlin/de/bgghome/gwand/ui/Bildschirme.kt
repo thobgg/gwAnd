@@ -55,11 +55,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.app_name
+import de.bgghome.gwand.res.cancel
+import de.bgghome.gwand.res.connect_text
+import de.bgghome.gwand.res.connect_title
+import de.bgghome.gwand.res.connect_yes
+import de.bgghome.gwand.res.login_qr
 import de.bgghome.gwand.res.login_oidc
 import de.bgghome.gwand.res.login_or
 import de.bgghome.gwand.res.app_subtitle
@@ -101,6 +105,7 @@ fun GwRoot(viewModel: GwViewModel) {
                 Bildschirm.Anmeldung -> AnmeldeBildschirm(s, viewModel)
                 Bildschirm.Haupt -> HauptBildschirm(s, viewModel)
             }
+            s.verbinden?.let { a -> VerbindenRueckfrage(a, viewModel) }
         }
         }
     }
@@ -134,17 +139,14 @@ fun AnmeldeBildschirm(s: Zustand, viewModel: GwViewModel) {
                 label = { Text(stringResource(Res.string.login_user)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             )
-            if (!nurOidc) OutlinedTextField(
-                passwort, { passwort = it }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(Res.string.login_password)) },
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onGo = { senden() }),
-            )
+            if (!nurOidc) PasswortFeld(passwort, { passwort = it }, stringResource(Res.string.login_password), { senden() }, Modifier.fillMaxWidth())
             s.fehler?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
             if (!nurOidc) Button(onClick = { senden() }, enabled = !s.beschaeftigt, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                 if (s.beschaeftigt) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(Res.string.login_button))
             }
+            if (viewModel.kannQr) OutlinedButton(
+                onClick = { viewModel.qrScannen() }, enabled = !s.beschaeftigt, modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) { Text(stringResource(Res.string.login_qr)) }
             s.oidc?.let { k ->
                 if (!nurOidc) Text(
                     stringResource(Res.string.login_or), Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -165,3 +167,15 @@ fun AnmeldeBildschirm(s: Zustand, viewModel: GwViewModel) {
     }
 }
 
+
+/** Rueckfrage vor dem Verbinden per QR-Code: jeder QR-Code koennte einen solchen Link enthalten. */
+@Composable
+private fun VerbindenRueckfrage(a: de.bgghome.gwand.api.VerbindenAnfrage, viewModel: GwViewModel) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { viewModel.verbindenAbbrechen() },
+        title = { Text(stringResource(Res.string.connect_title)) },
+        text = { Text(stringResource(Res.string.connect_text, a.baum.ifBlank { "?" }, a.url)) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { viewModel.verbindenBestaetigen() }) { Text(stringResource(Res.string.connect_yes)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { viewModel.verbindenAbbrechen() }) { Text(stringResource(Res.string.cancel)) } },
+    )
+}

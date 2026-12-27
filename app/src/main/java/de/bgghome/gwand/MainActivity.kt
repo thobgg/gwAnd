@@ -23,6 +23,10 @@ class MainActivity : ComponentActivity() {
 
     private val erlaubnis = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
+    private val qrScan = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringExtra(QrScanActivity.ERGEBNIS)?.let(viewModel::verbindenLink)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (application as GwApp).berechtigungAnfragen = {
@@ -30,6 +34,7 @@ class MainActivity : ComponentActivity() {
                 erlaubnis.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+        (application as GwApp).qrStarten = { qrScan.launch(Intent(this, QrScanActivity::class.java)) }
         de.bgghome.webtrees.nativ.Sprache.anwenden()
         enableEdgeToEdge()
         if (savedInstanceState == null) { geteilterText(intent); anmeldeRuecksprung(intent) }
@@ -42,11 +47,13 @@ class MainActivity : ComponentActivity() {
         anmeldeRuecksprung(intent)
     }
 
-    /** Ruecksprung der Anmeldung aus dem Systembrowser (App Link auf gwand.bgg-home.de/oidc/complete). */
+    /** App Links auf gwand.bgg-home.de: Ruecksprung der Anmeldung (/oidc/complete) oder Verbinden per QR-Code (/connect). */
     private fun anmeldeRuecksprung(intent: Intent?) {
         val daten = intent?.data ?: return
         if (intent.action != Intent.ACTION_VIEW || daten.host !in GwViewModel.APP_HOSTS) return
-        viewModel.oidcAppRuecksprung(daten.toString())
+        // QR-Code aus Gramps Desktop (api4gramps-desktop): gwand.bgg-home.de/connect#url=…&code=…
+        if (daten.path?.startsWith("/connect") == true) viewModel.verbindenLink(daten.toString())
+        else viewModel.oidcAppRuecksprung(daten.toString())
         // Nicht noch einmal auswerten (z. B. nach dem Drehen)
         intent.data = null
         intent.action = null

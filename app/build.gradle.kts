@@ -63,4 +63,9 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    // QR-Code scannen (Verbinden mit Gramps Desktop): ZXing core (Java, Apache 2.0, ohne native Teile, ohne Google-Dienste) und CameraX
+    implementation("com.google.zxing:core:3.6.0")
+    implementation("androidx.camera:camera-camera2:1.5.2")
+    implementation("androidx.camera:camera-lifecycle:1.5.2")
+    implementation("androidx.camera:camera-view:1.5.2")
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_hinweis">Richt de camera op de QR-code in Gramps Desktop (gramplet ‘gwAnd-Dienst’).</string>
+    <string name="qr_fremd">Deze QR-code komt niet van Gramps Desktop.</string>
+</resources>

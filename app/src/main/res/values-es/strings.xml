@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="qr_hinweis">Apunte la cámara al código QR de Gramps Desktop (gramplet «gwAnd-Dienst»).</string>
+    <string name="qr_fremd">Este código QR no es de Gramps Desktop.</string>
+</resources>

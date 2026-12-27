@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_subtitle">für Gramps Web</string>
+    <string name="app_subtitle">für Gramps</string>
     <string name="login_server">Serveradresse</string>
     <string name="login_server_hint">z. B. https://gramps.example.org</string>
     <string name="login_user">Benutzername</string>
     <string name="login_password">Passwort</string>
+    <string name="login_password_show">Passwort anzeigen</string>
+    <string name="login_password_hide">Passwort verbergen</string>
+    <string name="connect_title">Mit Gramps Desktop verbinden?</string>
+    <string name="connect_text">Stammbaum „%1$s“ unter %2$s. gwAnd meldet sich dort an, eine bestehende Anmeldung wird ersetzt. Nur verbinden, wenn Sie den Code an Ihrem eigenen Rechner gescannt haben.</string>
+    <string name="connect_yes">Verbinden</string>
+    <string name="login_qr">QR-Code von Gramps Desktop scannen</string>
     <string name="login_button">Anmelden</string>
     <string name="login_note">Das Passwort wird nicht gespeichert. Die App merkt sich nur ein Anmelde-Token.</string>
     <string name="menu_search">Suchen</string>
