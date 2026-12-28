@@ -76,6 +76,10 @@ Sprache und Darstellung (klassisch oder hell) im Menü, Jahrestage über 14 Tage
 Ein Gramps-Web-Server ab API 3.0 und ein Konto darauf. Gesichts- und Texterkennung, Berichte und der Assistent
 hängen davon ab, was der Server eingeschaltet hat. Android 8.0 oder neuer.
 
+Oder Gramps Desktop 6.0 mit der Erweiterung [Mobile Access](https://github.com/thobgg/api4gramps-desktop) (Vorschau):
+gwAnd verbindet sich per QR-Code im Heimnetz. Änderungen kommen in Gramps als Vorschläge an und werden erst nach dem
+Übernehmen gespeichert.
+
 Anmeldung mit Benutzername und Passwort oder über OIDC (zentraler Anmeldedienst wie Authentik oder Keycloak, Server ab API 3.21).
 Ab Gramps Web API 3.26 läuft die OIDC-Anmeldung im Systembrowser, wenn der Server die Rücksprungadresse von gwAnd erlaubt:
 `GRAMPSWEB_OIDC_ALLOWED_REDIRECT_URIS='["https://gwand.bgg-home.de/oidc/complete"]'`. Ohne diese Einstellung meldet

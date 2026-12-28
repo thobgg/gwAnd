@@ -76,6 +76,9 @@ language and appearance (classic or light) in the menu, anniversaries over 14 da
 A Gramps Web server with API 3.0 or later and an account on it. Face and text recognition, reports and the assistant
 depend on what the server has enabled. Android 8.0 or later.
 
+Or Gramps Desktop 6.0 with the extension [Mobile Access](https://github.com/thobgg/api4gramps-desktop) (preview): gwAnd
+connects by QR code in the home network. Changes arrive in Gramps as proposals and are saved only after accepting them.
+
 Sign-in with user name and password or via OIDC (single sign-on such as Authentik or Keycloak, server with API 3.21 or newer).
 From Gramps Web API 3.26, OIDC sign-in runs in the system browser if the server allows gwAnd's redirect URI:
 `GRAMPSWEB_OIDC_ALLOWED_REDIRECT_URIS='["https://gwand.bgg-home.de/oidc/complete"]'`. Without this setting, gwAnd
