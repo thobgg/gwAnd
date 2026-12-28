@@ -34,6 +34,7 @@
     <string name="error_cleartext">http:// ist nur im Heimnetz erlaubt. Bitte https:// verwenden.</string>
     <string name="error_network">Keine Verbindung zum Server: %1$s</string>
     <string name="error_home_unreachable">Keine Verbindung zu %1$s. Die Adresse liegt in einem Heimnetz: Ist das Handy im selben WLAN wie der Computer? Bei Gramps Desktop: Ist Mobile Access eingeschaltet, und lässt die Firewall den Port zu?</string>
+    <string name="error_unreachable">Keine Verbindung zu %1$s: Der Server hat nicht geantwortet. Stimmt die Adresse, und hat das Handy eine Netzverbindung?</string>
     <string name="error_api">Der Server meldet einen Fehler (%1$d): %2$s</string>
     <string name="error_unexpected">Der Server unter %1$s hat unerwartet geantwortet. Stimmt die Adresse, und läuft dort ein Gramps-Web-Server?</string>
     <string name="tree_load_failed">Der Baum ließ sich nicht laden.</string>

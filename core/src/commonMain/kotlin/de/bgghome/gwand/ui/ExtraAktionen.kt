@@ -39,7 +39,7 @@ fun GwViewModel.verwandtschaftBerechnen(d: Dialog.VerwandtschaftDialog, zu: Pers
         } catch (e: Exception) {
             fehlschlag(e)
             // Die Meldung in den Dialog: hinter ihm waere sie nicht zu sehen, und "keine Verwandtschaft" waere falsch
-            zustand.update { s -> val dd = s.dialog; if (dd is Dialog.VerwandtschaftDialog) s.copy(dialog = dd.copy(wege = emptyList(), laedt = false, fehler = s.meldung ?: e.message.orEmpty()), meldung = null) else s }
+            zustand.update { s -> val dd = s.dialog; if (dd is Dialog.VerwandtschaftDialog) s.copy(dialog = dd.copy(wege = emptyList(), laedt = false, fehler = s.meldung ?: de.bgghome.gwand.api.ohneEigeneAdresse(e.message.orEmpty())), meldung = null) else s }
         }
     }
 }

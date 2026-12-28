@@ -34,6 +34,7 @@
     <string name="error_cleartext">http:// solo se permite en la red doméstica. Use https://.</string>
     <string name="error_network">Sin conexión con el servidor: %1$s</string>
     <string name="error_home_unreachable">Sin conexión con %1$s. Esta dirección está en una red doméstica: ¿está el teléfono en la misma red Wi-Fi que el ordenador? Con Gramps Desktop: ¿está activado Mobile Access y permite el cortafuegos el puerto?</string>
+    <string name="error_unreachable">Sin conexión con %1$s: el servidor no respondió. ¿Es correcta la dirección y tiene el teléfono conexión de red?</string>
     <string name="error_api">El servidor informa de un error (%1$d): %2$s</string>
     <string name="error_unexpected">El servidor en %1$s respondió de forma inesperada. ¿Es correcta la dirección y funciona allí un servidor Gramps Web?</string>
     <string name="tree_load_failed">No se pudo cargar el árbol.</string>

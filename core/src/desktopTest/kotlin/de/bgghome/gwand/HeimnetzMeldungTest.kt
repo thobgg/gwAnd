@@ -1,11 +1,14 @@
 package de.bgghome.gwand
 
 import de.bgghome.gwand.api.heimnetzNichtErreichbar
+import de.bgghome.gwand.api.ohneEigeneAdresse
+import de.bgghome.gwand.api.verbindungGescheitert
 import java.io.IOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -39,5 +42,19 @@ class HeimnetzMeldungTest {
     fun oeffentlicherServerBehaeltSeineMeldung() {
         assertFalse(heimnetzNichtErreichbar(ConnectException("x"), "https://gramps.example.org"))
         assertFalse(heimnetzNichtErreichbar(ConnectException("x"), ""))
+        assertTrue(verbindungGescheitert(ConnectException("x")))  // eigene Meldung mit der Serveradresse
+    }
+
+    @Test
+    fun eigeneAdresseDesHandysErscheintNie() {
+        assertEquals(
+            "failed to connect to /192.168.178.42 (port 5059) after 20000ms",
+            ohneEigeneAdresse("failed to connect to /192.168.178.42 (port 5059) from /203.0.113.7 (port 45562) after 20000ms"),
+        )
+        assertEquals(
+            "failed to connect to example.org/2001:db8::1 (port 443) after 5000ms: isConnected failed: ECONNREFUSED",
+            ohneEigeneAdresse("failed to connect to example.org/2001:db8::1 (port 443) from /2001:db8:1::5%rmnet0 (port 39012) after 5000ms: isConnected failed: ECONNREFUSED"),
+        )
+        assertEquals("Read timed out", ohneEigeneAdresse("Read timed out"))
     }
 }

@@ -55,7 +55,18 @@ private fun prozentDecodieren(s: String): String {
  */
 fun heimnetzNichtErreichbar(e: Throwable, basisUrl: String): Boolean {
     val host = basisUrl.toHttpUrlOrNull()?.host ?: return false
-    if (!Heimnetz.host(host)) return false
-    return e is ConnectException || e is NoRouteToHostException ||
-        (e is SocketTimeoutException && e.message.orEmpty().contains("connect", ignoreCase = true))
+    return Heimnetz.host(host) && verbindungGescheitert(e)
 }
+
+/** Kam gar keine Verbindung zustande (abgelehnt, kein Weg dorthin, Zeit beim Aufbau abgelaufen)? */
+fun verbindungGescheitert(e: Throwable): Boolean =
+    e is ConnectException || e is NoRouteToHostException ||
+        (e is SocketTimeoutException && e.message.orEmpty().contains("connect", ignoreCase = true))
+
+private val EIGENE_ADRESSE = Regex(""" from /\S+ \(port \d+\)""")
+
+/**
+ * Android nennt in Verbindungsfehlern auch die eigene Adresse des Handys ("… from /203.0.113.7 (port 45562) …"), im
+ * Mobilfunk die oeffentliche. Die gehoert in keine Meldung, die jemand als Bildschirmfoto weitergibt.
+ */
+fun ohneEigeneAdresse(text: String): String = EIGENE_ADRESSE.replace(text, "")

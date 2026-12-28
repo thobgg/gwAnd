@@ -34,6 +34,7 @@
     <string name="error_cleartext">http:// n’est autorisé que sur le réseau local. Utilisez https://.</string>
     <string name="error_network">Pas de connexion au serveur : %1$s</string>
     <string name="error_home_unreachable">Pas de connexion à %1$s. Cette adresse se trouve dans un réseau local : le téléphone est-il sur le même réseau Wi-Fi que l’ordinateur ? Avec Gramps Desktop : Mobile Access est-il activé et le pare-feu autorise-t-il le port ?</string>
+    <string name="error_unreachable">Pas de connexion à %1$s : le serveur n’a pas répondu. L’adresse est-elle correcte et le téléphone a-t-il une connexion réseau ?</string>
     <string name="error_api">Le serveur signale une erreur (%1$d) : %2$s</string>
     <string name="error_unexpected">Le serveur à l’adresse %1$s a répondu de manière inattendue. L’adresse est-elle correcte, et un serveur Gramps Web y fonctionne-t-il ?</string>
     <string name="tree_load_failed">Impossible de charger l’arbre.</string>

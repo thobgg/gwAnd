@@ -34,6 +34,7 @@
     <string name="error_cleartext">http:// is alleen in het thuisnetwerk toegestaan. Gebruik https://.</string>
     <string name="error_network">Geen verbinding met de server: %1$s</string>
     <string name="error_home_unreachable">Geen verbinding met %1$s. Dit adres ligt in een thuisnetwerk: zit de telefoon op hetzelfde wifi-netwerk als de computer? Bij Gramps Desktop: is Mobile Access ingeschakeld en laat de firewall de poort toe?</string>
+    <string name="error_unreachable">Geen verbinding met %1$s: de server heeft niet geantwoord. Klopt het adres en heeft de telefoon een netwerkverbinding?</string>
     <string name="error_api">De server meldt een fout (%1$d): %2$s</string>
     <string name="error_unexpected">De server op %1$s gaf een onverwacht antwoord. Klopt het adres, en draait daar een Gramps Web-server?</string>
     <string name="tree_load_failed">De stamboom kon niet worden geladen.</string>
