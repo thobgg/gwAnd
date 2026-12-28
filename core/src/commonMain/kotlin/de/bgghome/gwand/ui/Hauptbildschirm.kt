@@ -165,6 +165,8 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
         null -> {}
     }
     s.texterkennung?.let { TexterkennungDialog(it, s, viewModel) }
+    // Fehler bleiben als Dialog stehen, mit "Kopieren" und "Details" (Baustein aus wtAnd)
+    s.fehlerDialog?.let { f -> de.bgghome.webtrees.nativ.ui.MeldungDialog(f.text, f.details, onClose = viewModel::fehlerGezeigt) }
 
     // Der Betrachter liegt ueber allem.
     s.betrachter?.let { b ->

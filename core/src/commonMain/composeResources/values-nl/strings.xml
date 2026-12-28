@@ -34,6 +34,9 @@
     <string name="error_cleartext">http:// is alleen in het thuisnetwerk toegestaan. Gebruik https://.</string>
     <string name="error_network">Geen verbinding met de server: %1$s</string>
     <string name="error_api">De server meldt een fout (%1$d): %2$s</string>
+    <string name="error_unexpected">De server op %1$s gaf een onverwacht antwoord. Klopt het adres, en draait daar een Gramps Web-server?</string>
+    <string name="tree_load_failed">De stamboom kon niet worden geladen.</string>
+    <string name="action_retry">Opnieuw proberen</string>
     <string name="error_save_server">De server kon niet opslaan (fout %1$d). Is de stamboom op dit moment vergrendeld, bijvoorbeeld omdat hij in Gramps Desktop geopend is?</string>
     <string name="error_version">Deze server draait Gramps Web API %1$s. gwAnd heeft versie 3 nodig.</string>
     <string name="nav_start">Start</string>

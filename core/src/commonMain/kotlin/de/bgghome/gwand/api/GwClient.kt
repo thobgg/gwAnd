@@ -23,8 +23,15 @@ import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** Der Server hat mit einem Fehler geantwortet; [status] ist der HTTP-Status, [text] die Meldung des Servers. */
-class ApiFehler(val status: Int, val text: String) : IOException("HTTP $status: $text")
+/**
+ * Der Server hat mit einem Fehler geantwortet; [status] ist der HTTP-Status, [text] die Meldung des Servers.
+ * [adresse] und [roh] (die ungekuerzte Antwort) fuer "Details" in der Fehlermeldung.
+ */
+class ApiFehler(val status: Int, val text: String, val adresse: String = "", val roh: String = "") : IOException("HTTP $status: $text")
+
+/** Die Antwort war erfolgreich, aber kein JSON in der erwarteten Form (leer, HTML-Seite, andere Software unter der Adresse). */
+class UnerwarteteAntwort(val adresse: String, val status: Int, val roh: String, ursache: Throwable) :
+    RuntimeException("Unerwartete Antwort von $adresse", ursache)
 
 /** Die Anmeldung gilt nicht mehr (Refresh-Token abgelaufen oder widerrufen). */
 class AnmeldungAbgelaufen : IOException("Anmeldung abgelaufen")
@@ -158,7 +165,12 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
             http.newCall(anfrage).execute().use { a ->
                 when {
                     a.isSuccessful -> {
-                        access = GrampsJson.decodeFromString(Token.serializer(), a.body!!.string()).access
+                        val text = a.body?.string().orEmpty()
+                        access = try {
+                            GrampsJson.decodeFromString(Token.serializer(), text).access
+                        } catch (e: kotlinx.serialization.SerializationException) {
+                            throw UnerwarteteAntwort(anfrage.url.toString(), a.code, text, e)
+                        }
                         return
                     }
                     a.code in ABGELEHNT -> {
@@ -397,7 +409,9 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         val anfrage = Request.Builder().url(url("/bookmarks/people/$handle")).apply {
             if (an) put(ByteArray(0).toRequestBody(null)) else delete()
         }.build()
-        http.newCall(anfrage).execute().use { a -> if (!a.isSuccessful) throw ApiFehler(a.code, meldung(a.body?.string().orEmpty())) }
+        http.newCall(anfrage).execute().use { a ->
+            if (!a.isSuccessful) a.body?.string().orEmpty().let { throw ApiFehler(a.code, meldung(it), anfrage.url.toString(), it) }
+        }
     }
 
     /**
@@ -683,9 +697,14 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         try {
             http.newCall(anfrage.newBuilder().header("Accept", "application/json").build()).execute().use { a ->
                 val text = a.body?.string().orEmpty()
-                if (!a.isSuccessful) throw ApiFehler(a.code, meldung(text))
+                if (!a.isSuccessful) throw ApiFehler(a.code, meldung(text), anfrage.url.toString(), text)
                 val gesamt = a.header("X-Total-Count")?.toIntOrNull()
-                val ergebnis = gesamt to GrampsJson.decodeFromString(s, text)
+                val daten = try {
+                    GrampsJson.decodeFromString(s, text)
+                } catch (e: kotlinx.serialization.SerializationException) {
+                    throw UnerwarteteAntwort(anfrage.url.toString(), a.code, text, e)
+                }
+                val ergebnis = gesamt to daten
                 if (lesen) { cacheSchreiben(anfrage.url, gesamt, text); offline(false) }
                 ergebnis
             }

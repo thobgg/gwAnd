@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.nav_people
 import de.bgghome.gwand.res.no_start_person
+import de.bgghome.gwand.res.tree_load_failed
+import de.bgghome.gwand.res.action_retry
 import de.bgghome.gwand.res.tree_fan
 import de.bgghome.gwand.res.tree_hourglass
 import de.bgghome.webtrees.nativ.ui.tree.BaumAnsicht
@@ -83,7 +85,14 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Box(Modifier.fillMaxSize()) {
-        if (s.baumArt == BaumArt.Faecher) {
+        if (s.baumFehler && layout == null) {
+            Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(Res.string.tree_load_failed), style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.padding(8.dp))
+                androidx.compose.material3.Button(onClick = { s.wurzel?.let(viewModel::baumLaden) }) { Text(stringResource(Res.string.action_retry)) }
+            }
+        } else if (s.baumArt == BaumArt.Faecher) {
             s.ahnentafel?.let { FaecherAnsicht(it, onPerson = { p -> viewModel.profilOeffnen(p.xref) }) }
         } else {
             FamilyTreeView(

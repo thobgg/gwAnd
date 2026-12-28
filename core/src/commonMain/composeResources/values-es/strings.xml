@@ -34,6 +34,9 @@
     <string name="error_cleartext">http:// solo se permite en la red doméstica. Use https://.</string>
     <string name="error_network">Sin conexión con el servidor: %1$s</string>
     <string name="error_api">El servidor informa de un error (%1$d): %2$s</string>
+    <string name="error_unexpected">El servidor en %1$s respondió de forma inesperada. ¿Es correcta la dirección y funciona allí un servidor Gramps Web?</string>
+    <string name="tree_load_failed">No se pudo cargar el árbol.</string>
+    <string name="action_retry">Reintentar</string>
     <string name="error_save_server">El servidor no pudo guardar (error %1$d). ¿Está bloqueado el árbol en este momento, por ejemplo porque está abierto en Gramps Desktop?</string>
     <string name="error_version">Este servidor ejecuta Gramps Web API %1$s. gwAnd necesita la versión 3.</string>
     <string name="nav_start">Inicio</string>

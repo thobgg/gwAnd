@@ -34,6 +34,9 @@
     <string name="error_cleartext">http:// ist nur im Heimnetz erlaubt. Bitte https:// verwenden.</string>
     <string name="error_network">Keine Verbindung zum Server: %1$s</string>
     <string name="error_api">Der Server meldet einen Fehler (%1$d): %2$s</string>
+    <string name="error_unexpected">Der Server unter %1$s hat unerwartet geantwortet. Stimmt die Adresse, und läuft dort ein Gramps-Web-Server?</string>
+    <string name="tree_load_failed">Der Baum ließ sich nicht laden.</string>
+    <string name="action_retry">Erneut versuchen</string>
     <string name="error_save_server">Der Server konnte nicht speichern (Fehler %1$d). Ist der Stammbaum gerade gesperrt, etwa weil er in Gramps Desktop geöffnet ist?</string>
     <string name="error_version">Auf diesem Server läuft Gramps Web API %1$s. gwAnd braucht Version 3.</string>
     <string name="nav_start">Start</string>

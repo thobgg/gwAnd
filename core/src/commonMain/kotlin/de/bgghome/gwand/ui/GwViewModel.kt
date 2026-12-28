@@ -7,6 +7,7 @@ import de.bgghome.gwand.api.ApiFehler
 import de.bgghome.gwand.api.GrampsPerson
 import de.bgghome.gwand.api.GwClient
 import de.bgghome.gwand.api.KlartextAusserhalb
+import de.bgghome.gwand.api.UnerwarteteAntwort
 import de.bgghome.gwand.api.Medium
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.daten.BaumBau
@@ -16,6 +17,7 @@ import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.bookmark_added
 import de.bgghome.gwand.res.bookmark_removed
 import de.bgghome.gwand.res.error_api
+import de.bgghome.gwand.res.error_unexpected
 import de.bgghome.gwand.res.error_save_server
 import de.bgghome.gwand.res.error_oidc_version
 import de.bgghome.gwand.res.oidc_account_not_active
@@ -100,7 +102,9 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     val state: StateFlow<Zustand> = zustand
 
     /** Netz fuer alles, was ein Ladevorgang nicht selbst abfaengt: eine Meldung statt eines Absturzes. */
-    internal val sicher = CoroutineExceptionHandler { _, e -> zustand.update { it.copy(meldung = e.message ?: e::class.simpleName) } }
+    internal val sicher = CoroutineExceptionHandler { _, e ->
+        zustand.update { it.copy(fehlerDialog = FehlerDialog(e.message ?: e::class.simpleName.orEmpty(), details(e))) }
+    }
 
     private var baumJob: Job? = null
     /** Alle geladenen Vorfahren der aktuellen Mitte (roh): astweises Aufklappen legt neue dazu und baut die Ahnentafel neu. */
@@ -330,7 +334,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun baumLaden(handle: String) {
         baumJob?.cancel()
         val s = zustand.value
-        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap()) }
+        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false) }
         baumJob = viewModelScope.launch(sicher) {
             try {
                 val wurzel = client.personenNachHandle(listOf(handle), mitFamilien = true).firstOrNull()
@@ -354,6 +358,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                zustand.update { if (it.wurzel == handle) it.copy(baumFehler = true) else it }
                 fehlschlag(e)
             }
         }
@@ -960,6 +965,31 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     fun meldungGezeigt() = zustand.update { it.copy(meldung = null) }
 
+    fun fehlerGezeigt() = zustand.update { it.copy(fehlerDialog = null) }
+
+    /** Technische Einzelheiten zu einem Fehler fuer "Details" und "Kopieren"; keine Token, keine Passwoerter. */
+    internal fun details(e: Throwable): String = buildString {
+        appendLine("gwAnd ${plattform.versionName}")
+        appendLine("Server: ${client.basisUrl}")
+        when (e) {
+            is ApiFehler -> {
+                if (e.adresse.isNotEmpty()) appendLine("Adresse: ${e.adresse}")
+                appendLine("HTTP: ${e.status}")
+                if (e.roh.isNotBlank()) { appendLine("Antwort:"); append(e.roh.take(4000)) } else append(e.text)
+            }
+            is UnerwarteteAntwort -> {
+                appendLine("Adresse: ${e.adresse}")
+                appendLine("HTTP: ${e.status}")
+                appendLine("Fehler: ${e.cause?.message?.lineSequence()?.firstOrNull().orEmpty()}")
+                append("Antwort:").append(if (e.roh.isBlank()) " (leer)" else "\n" + e.roh.take(4000))
+            }
+            else -> {
+                append(e::class.simpleName.orEmpty()).append(": ").append(e.message.orEmpty())
+                e.cause?.let { append("\n").append(it::class.simpleName.orEmpty()).append(": ").append(it.message.orEmpty()) }
+            }
+        }
+    }.trimEnd()
+
     internal fun meldung(text: String) = zustand.update { it.copy(meldung = text) }
 
     internal suspend fun fehlschlag(e: Exception) {
@@ -968,7 +998,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             zustand.update { Zustand(bildschirm = Bildschirm.Anmeldung, adresse = client.basisUrl, benutzername = client.namensvorschlag, fehler = getString(Res.string.error_expired), version = plattform.versionName) }
             return
         }
-        meldung(text(e))
+        zustand.update { it.copy(fehlerDialog = FehlerDialog(text(e), details(e))) }
     }
 
     /**
@@ -982,6 +1012,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         is AnmeldungAbgelaufen -> getString(Res.string.error_expired)
         is KlartextAusserhalb -> getString(Res.string.error_cleartext)
         is ApiFehler -> getString(Res.string.error_api, e.status, e.text)
+        is UnerwarteteAntwort -> getString(Res.string.error_unexpected, client.basisUrl)
         is IOException -> getString(Res.string.error_network, e.message ?: e::class.simpleName.orEmpty())
         else -> e.message ?: e::class.simpleName.orEmpty()
     }

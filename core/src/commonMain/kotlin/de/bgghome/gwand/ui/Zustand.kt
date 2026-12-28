@@ -50,6 +50,9 @@ data class Verlaufseintrag(
 )
 
 /** Ein Jahrestag auf der Startseite: wer, was, wann, vor wie vielen Jahren. */
+/** Text fuer den Nutzer und technische Einzelheiten (Adresse, HTTP-Code, Antwort des Servers) zum Kopieren. */
+data class FehlerDialog(val text: String, val details: String?)
+
 data class Jahrestag(
     val personen: List<Person>,
     /** Ereignisart, uebersetzt ("Geburt", "Hochzeit" …) */
@@ -94,6 +97,10 @@ data class Zustand(
     val fehler: String? = null,
     /** Kurze Meldung unten (Snackbar) */
     val meldung: String? = null,
+    /** Fehlermeldung als Dialog (bleibt stehen, mit "Kopieren" und "Details"); Erfolge bleiben in [meldung]. */
+    val fehlerDialog: FehlerDialog? = null,
+    /** Der Baum liess sich nicht laden: Hinweis mit "Erneut versuchen" statt endlosem Laden. */
+    val baumFehler: Boolean = false,
     val adresse: String = "",
     val benutzername: String = "",
     /** Anmeldung ueber OIDC: was der Server unter [adresse] anbietet (null: noch nicht gefragt oder kein OIDC). */
