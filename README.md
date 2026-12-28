@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.5
+
+Neuer Baum: Eltern mit Ehelinie, mehrere Partner, Kinder je Ehe, Kästen in Geschlechtsfarbe; Ballons für Geburtstage und ein Herz für Hochzeitstage Lebender in den nächsten sieben Tagen. Querformat: am Handy flache Kopfzeile ohne Statusleiste, am Tablet Personenliste und Profil nebeneinander. Daten: geschätzt, berechnet und von – bis eingeben und bearbeiten, Hinweis bei einem Tag, den es nicht gibt; Lebensjahre kennzeichnen ungenaue Daten mit ~, < und >. Tod: Feld Alter, ohne datierte Geburt oder Taufe bietet gwAnd die errechnete Geburt an. Eine neue Geburt oder ein neuer Tod ergänzt einen vorhandenen leeren Eintrag. Beim Hinzufügen von Verwandten zeigt gwAnd gleichnamige Personen. Fehler erscheinen als Dialog mit Kopieren und Details. Eine aus dem Browser kopierte Adresse wird auf die Serveradresse gekürzt. Neu: Verbinden mit Gramps Desktop per QR-Code über die Erweiterung [Mobile Access](https://github.com/thobgg/api4gramps-desktop) (Vorschau).
+
 ## Neu in Version 1.4.1
 
 Verwandtschaft zu …: Scheitert die Abfrage, zeigt der Dialog die Fehlermeldung statt „Keine Verwandtschaft gefunden“; die Wege erscheinen auch, wenn die gemeinsamen Vorfahren nicht geladen werden können. In der DNA-Segmenttabelle sind „Chr.“ und „Unbekannt“ nicht mehr abgeschnitten.
