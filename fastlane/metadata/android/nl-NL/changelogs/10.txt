@@ -1,0 +1,1 @@
+Trekt de server een aanmelding in (bijvoorbeeld na een wachtwoordwijziging of met ‘Disconnect’ in Mobile Access), dan toont gwAnd het aanmeldscherm in plaats van een foutmelding.

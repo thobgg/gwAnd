@@ -1,0 +1,1 @@
+When the server withdraws a sign-in (for example after a password change, or with "Disconnect" in Mobile Access), gwAnd shows the sign-in instead of an error message.

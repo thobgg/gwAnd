@@ -141,7 +141,13 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
             if (eigen && !ohneToken) access?.let { header("Authorization", "Bearer $it") }
         }.build()
         val antwort = chain.proceed(gebaut)
-        if (antwort.code != 401 || !eigen || ohneToken || refresh.isNullOrEmpty()) return antwort
+        if (antwort.code != 401 || !eigen || ohneToken) return antwort
+        if (refresh.isNullOrEmpty()) {
+            // Die Anmeldung ist schon verworfen (Refresh-Token abgelehnt, etwa bei einer Anfrage im Hintergrund):
+            // jede weitere 401 heisst "neu anmelden", nicht "Serverfehler".
+            antwort.close()
+            throw AnmeldungAbgelaufen()
+        }
         // Access-Token abgelaufen: einmal erneuern und wiederholen.
         antwort.close()
         erneuernBlockierend()

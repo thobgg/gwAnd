@@ -1,0 +1,1 @@
+Wird eine Anmeldung auf dem Server zurückgezogen (etwa nach einem Passwortwechsel oder mit „Trennen“ in Mobile Access), zeigt gwAnd die Anmeldung statt einer Fehlermeldung.

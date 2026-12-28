@@ -1,0 +1,1 @@
+Si el servidor retira un inicio de sesión (por ejemplo, tras un cambio de contraseña o con «Disconnect» en Mobile Access), gwAnd muestra el inicio de sesión en lugar de un mensaje de error.

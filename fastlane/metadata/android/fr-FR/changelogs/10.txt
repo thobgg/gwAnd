@@ -1,0 +1,1 @@
+Si le serveur retire une connexion (par exemple après un changement de mot de passe ou avec « Disconnect » dans Mobile Access), gwAnd affiche la connexion au lieu d’un message d’erreur.

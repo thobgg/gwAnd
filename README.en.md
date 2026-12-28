@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.5.2
+
+When the server withdraws a sign-in (in Gramps Web for example after a password change, in Mobile Access with "Disconnect"), gwAnd shows the sign-in instead of an error message.
+
 ## New in version 1.5.1
 
 With Gramps Desktop (Mobile Access extension): the age entered with a death is no longer lost; it arrives in the same step as the death.

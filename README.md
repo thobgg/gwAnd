@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.5.2
+
+Wird eine Anmeldung auf dem Server zurückgezogen (in Gramps Web etwa nach einem Passwortwechsel, in Mobile Access mit „Trennen“), zeigt gwAnd die Anmeldung statt einer Fehlermeldung.
+
 ## Neu in Version 1.5.1
 
 Mit Gramps Desktop (Erweiterung Mobile Access): Das Alter beim Eintragen eines Todes geht nicht mehr verloren, es kommt im selben Schritt wie der Tod an.

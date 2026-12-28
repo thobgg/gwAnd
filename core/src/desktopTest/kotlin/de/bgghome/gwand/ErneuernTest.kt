@@ -30,7 +30,10 @@ class ErneuernTest {
         override fun leeren() = m.clear()
     }
 
-    /** Lokaler Server: `/api/token/refresh/` antwortet der Reihe nach mit den Statuscodes aus [antworten]. */
+    /**
+     * Lokaler Server: `/api/token/refresh/` antwortet der Reihe nach mit den Statuscodes aus [antworten], alle
+     * anderen Pfade unter `/api/` mit 401 (Access-Token ungueltig, etwa nach "Trennen" in Mobile Access).
+     */
     private fun mitServer(vararg antworten: Int, block: (GwClient, AtomicInteger) -> Unit) {
         val aufrufe = AtomicInteger()
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -38,6 +41,11 @@ class ErneuernTest {
             val code = antworten[minOf(aufrufe.getAndIncrement(), antworten.size - 1)]
             val text = (if (code == 200) """{"access_token":"neu"}""" else """{"message":"x"}""").toByteArray()
             x.sendResponseHeaders(code, text.size.toLong())
+            x.responseBody.use { it.write(text) }
+        }
+        server.createContext("/api/") { x ->
+            val text = """{"message":"Unauthorized"}""".toByteArray()
+            x.sendResponseHeaders(401, text.size.toLong())
             x.responseBody.use { it.write(text) }
         }
         server.start()
@@ -66,6 +74,19 @@ class ErneuernTest {
             assertFailsWith<AnmeldungAbgelaufen>("HTTP $code") { runBlocking { c.fortsetzen() } }
             assertFalse(c.hatAnmeldung, "HTTP $code")
         }
+    }
+
+    /**
+     * Anmeldung zurueckgezogen (Mobile Access "Trennen", Gramps Web nach Passwortwechsel): Die erste Anfrage verwirft
+     * das Refresh-Token, ihre Meldung kann im Hintergrund untergehen. Auch jede weitere Anfrage muss dann
+     * "Anmeldung abgelaufen" melden (gwAnd zeigt die Anmeldung), nicht einen Serverfehler 401.
+     */
+    @Test
+    fun zurueckgezogenMeldetBeiJederAnfrageAb() = mitServer(401) { c, n ->
+        assertFailsWith<AnmeldungAbgelaufen> { runBlocking { c.ich() } }
+        assertFailsWith<AnmeldungAbgelaufen> { runBlocking { c.ich() } }
+        assertFalse(c.hatAnmeldung)
+        assertEquals(1, n.get())
     }
 
     @Test
