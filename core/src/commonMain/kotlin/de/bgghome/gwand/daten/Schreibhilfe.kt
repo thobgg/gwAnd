@@ -95,7 +95,7 @@ object Schreibhilfe {
         if (datum == null) return DateForm()
         val int = { k: String -> (datum[k] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0 }
         val werte = (datum["dateval"] as? JsonArray).orEmpty().map { (it as? JsonPrimitive)?.content }
-        if (int("calendar") != 0 || int("quality") != 0 || werte.getOrNull(3) == "true") return null
+        if (int("calendar") != 0 || werte.getOrNull(3) == "true") return null
         val leer = werte.take(3).all { it == "0" || it == null }
         if (leer) return if ((datum["text"] as? JsonPrimitive)?.content.isNullOrBlank()) DateForm() else null
         fun part(i: Int) = DatePart(
@@ -103,12 +103,21 @@ object Schreibhilfe {
             month = werte.getOrNull(i + 1)?.toIntOrNull() ?: 0,
             year = werte.getOrNull(i + 2)?.takeIf { it != "0" }.orEmpty(),
         )
+        // geschaetzt und berechnet nur als einfaches Datum; "geschaetzt um 1850" o. ae. bleibt unangetastet
+        when (int("quality")) {
+            0 -> Unit
+            QUAL_GESCHAETZT -> return if (int("modifier") == MOD_KEINER) DateForm(DateQualifier.ESTIMATED, part(0)) else null
+            QUAL_BERECHNET -> return if (int("modifier") == MOD_KEINER) DateForm(DateQualifier.CALCULATED, part(0)) else null
+            else -> return null
+        }
         return when (int("modifier")) {
             MOD_KEINER -> DateForm(DateQualifier.EXACT, part(0))
             MOD_ETWA -> DateForm(DateQualifier.ABOUT, part(0))
             MOD_VOR -> DateForm(DateQualifier.BEFORE, part(0))
             MOD_NACH -> DateForm(DateQualifier.AFTER, part(0))
             MOD_ZWISCHEN -> if (werte.size >= 7) DateForm(DateQualifier.BETWEEN, part(0), part(4)) else null
+            MOD_SPANNE -> if (werte.size >= 7) DateForm(DateQualifier.FROM_TO, part(0), part(4)) else null
+            MOD_AB -> DateForm(DateQualifier.FROM_TO, part(0))
             else -> null
         }
     }

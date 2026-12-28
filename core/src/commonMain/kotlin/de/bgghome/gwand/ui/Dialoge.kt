@@ -57,6 +57,12 @@ import de.bgghome.gwand.daten.NeuePerson
 import de.bgghome.gwand.daten.Schreibhilfe
 import de.bgghome.gwand.daten.Verwandtschaftsart
 import de.bgghome.gwand.res.*
+import de.bgghome.webtrees.nativ.res.Res as WRes
+import de.bgghome.webtrees.nativ.res.date_from_to
+import de.bgghome.webtrees.nativ.res.date_estimated
+import de.bgghome.webtrees.nativ.res.date_calculated
+import de.bgghome.webtrees.nativ.res.date_to
+import de.bgghome.webtrees.nativ.res.date_impossible
 import de.bgghome.webtrees.nativ.api.Person
 import de.bgghome.webtrees.nativ.data.DateForm
 import de.bgghome.webtrees.nativ.data.DatePart
@@ -287,20 +293,33 @@ private fun TypWahl(typ: String, s: Zustand, onWahl: (String) -> Unit) {
     }
 }
 
-/** Datum als Genauigkeit plus Tag/Monat/Jahr; bei "zwischen" ein zweites Datum. */
+/** Datum als Genauigkeit plus Tag/Monat/Jahr; bei "zwischen" und "von – bis" ein zweites Datum. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DatumFeld(form: DateForm, onChange: (DateForm) -> Unit) {
     val arten = listOf(DateQualifier.EXACT to Res.string.date_exact, DateQualifier.ABOUT to Res.string.date_about,
-        DateQualifier.BEFORE to Res.string.date_before, DateQualifier.AFTER to Res.string.date_after, DateQualifier.BETWEEN to Res.string.date_between)
+        DateQualifier.BEFORE to Res.string.date_before, DateQualifier.AFTER to Res.string.date_after, DateQualifier.BETWEEN to Res.string.date_between,
+        DateQualifier.FROM_TO to WRes.string.date_from_to, DateQualifier.ESTIMATED to WRes.string.date_estimated,
+        DateQualifier.CALCULATED to WRes.string.date_calculated)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         arten.forEach { (q, text) -> FilterChip(form.qualifier == q, { onChange(form.copy(qualifier = q)) }, label = { Text(stringResource(text)) }) }
     }
     DatumTeile(form.first) { onChange(form.copy(first = it)) }
-    if (form.qualifier == DateQualifier.BETWEEN) {
-        Text(stringResource(Res.string.date_and), style = MaterialTheme.typography.labelLarge)
+    if (form.qualifier == DateQualifier.BETWEEN || form.qualifier == DateQualifier.FROM_TO) {
+        Text(stringResource(if (form.qualifier == DateQualifier.BETWEEN) Res.string.date_and else WRes.string.date_to), style = MaterialTheme.typography.labelLarge)
         DatumTeile(form.second) { onChange(form.copy(second = it)) }
     }
+    // Hinweis wie in wtAnd: 29. Februar ohne Schaltjahr, 31. April (Gramps rechnet gregorianisch)
+    if (tagUnmoeglich(form.first) || ((form.qualifier == DateQualifier.BETWEEN || form.qualifier == DateQualifier.FROM_TO) && tagUnmoeglich(form.second)))
+        Text(stringResource(WRes.string.date_impossible), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+}
+
+/** Gibt es den Tag im Monat nicht? Ohne Tag, Monat oder Jahr: nein. */
+internal fun tagUnmoeglich(t: DatePart): Boolean {
+    val tag = t.day.toIntOrNull() ?: return false
+    val jahr = t.year.toIntOrNull() ?: return false
+    if (t.month !in 1..12) return false
+    return tag !in 1..de.bgghome.webtrees.nativ.data.Kalender.tageImMonat(jahr, t.month, julianisch = false)
 }
 
 @Composable

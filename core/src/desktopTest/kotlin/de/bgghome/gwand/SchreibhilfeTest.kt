@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -31,6 +32,10 @@ class SchreibhilfeTest {
             DateForm(DateQualifier.BEFORE, DatePart("1", 5, "1900")),
             DateForm(DateQualifier.AFTER, DatePart("", 0, "1900")),
             DateForm(DateQualifier.BETWEEN, DatePart("", 0, "1850"), DatePart("", 0, "1860")),
+            DateForm(DateQualifier.ESTIMATED, DatePart("", 0, "1850")),
+            DateForm(DateQualifier.CALCULATED, DatePart("2", 7, "1850")),
+            DateForm(DateQualifier.FROM_TO, DatePart("", 0, "1850"), DatePart("", 0, "1860")),
+            DateForm(DateQualifier.FROM_TO, DatePart("", 0, "1850")),
         )
         for (f in formen) assertEquals(f, Schreibhilfe.eingabe(Schreibhilfe.datum(f)), "hin und zurueck: $f")
         val d = Schreibhilfe.datum(DateForm(DateQualifier.ABOUT, DatePart("3", 4, "1901")))!!
@@ -52,16 +57,15 @@ class SchreibhilfeTest {
         assertEquals(5, int(spanne, "modifier")); assertEquals(8, spanne["dateval"]!!.toString().split(",").size)
         val ab = d(DateForm(DateQualifier.FROM_TO, DatePart("", 0, "1850")))
         assertEquals(7, int(ab, "modifier")); assertEquals(4, ab["dateval"]!!.toString().split(",").size)
-        // Bearbeiten laesst solche Daten bisher unangetastet (die Auswahl kennt sie noch nicht)
-        assertNull(Schreibhilfe.eingabe(est))
+        assertEquals(DateQualifier.ESTIMATED, Schreibhilfe.eingabe(est)?.qualifier)
     }
 
     @Test
     fun nichtDarstellbaresDatumBleibt() {
-        // geschaetzt (quality 1), julianisch, Zeitraum "von … bis" (modifier 5), reiner Text: nicht als Eingabe darstellbar
-        assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,1850,false],"modifier":0,"quality":1,"calendar":0}""")))
+        // geschaetzt um (quality 1 mit modifier 3), julianisch, "bis" allein (modifier 8), reiner Text: nicht als Eingabe darstellbar
+        assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,1850,false],"modifier":3,"quality":1,"calendar":0}""")))
         assertNull(Schreibhilfe.eingabe(json("""{"dateval":[1,1,1700,false],"modifier":0,"quality":0,"calendar":1}""")))
-        assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,1850,false,0,0,1860,false],"modifier":5,"quality":0,"calendar":0}""")))
+        assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,1860,false],"modifier":8,"quality":0,"calendar":0}""")))
         assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,0,false],"modifier":6,"quality":0,"calendar":0,"text":"Ostern"}""")))
         val e = json("""{"handle":"e","type":"Birth","date":{"dateval":[0,0,1850,false],"modifier":0,"quality":1},"place":"p","description":"x","citation_list":["c"]}""")
         val neu = Schreibhilfe.ereignisAendern(e, "Baptism", null, datumAendern = false, ort = "q", beschreibung = "y")
@@ -144,5 +148,16 @@ class SchreibhilfeTest {
             """{"state":"SUCCESS","result":"\"Zeile 1\\nZeile 2\""}""")
         assertTrue(t.fertig)
         assertEquals("Zeile 1\nZeile 2", t.ergebnis)
+    }
+}
+
+class TagUnmoeglichTest {
+    @Test
+    fun monatslaengeUndSchaltjahr() {
+        assertTrue(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("29", 2, "1900")))
+        assertFalse(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("29", 2, "2000")))
+        assertTrue(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("31", 4, "1850")))
+        assertFalse(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("31", 0, "1850")))
+        assertFalse(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("", 2, "1850")))
     }
 }
