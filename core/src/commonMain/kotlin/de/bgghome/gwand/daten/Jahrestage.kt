@@ -43,4 +43,20 @@ object Jahrestage {
             .sortedWith(compareBy({ reihenfolge.indexOf(it.monat to it.tag) }, { it.jahre }))
             .toList()
     }
+
+    /**
+     * Fuer den Baum (Ballons ueber der Karte, Herz zwischen dem Paar): Geburtstage und Hochzeitstage Lebender in den
+     * naechsten Tagen, in der Form, die der Baum aus wtAnd erwartet. Welche Tage gelten, entscheidet [BaumFeste.aus].
+     */
+    fun fuerBaum(liste: List<de.bgghome.gwand.ui.Jahrestag>, heute: java.time.LocalDate): de.bgghome.webtrees.nativ.ui.tree.BaumFeste =
+        de.bgghome.webtrees.nativ.ui.tree.BaumFeste.aus(liste.mapNotNull { j ->
+            val tag = when (j.typ) { "Birth" -> "BIRT"; "Marriage" -> "MARR"; else -> return@mapNotNull null }
+            if (!j.lebend) return@mapNotNull null
+            de.bgghome.webtrees.nativ.api.Anniversary(
+                inDays = de.bgghome.gwand.ui.tageBis(heute, j.monat, j.tag), tag = tag, label = j.art, years = j.jahre,
+                xref = j.personen.first().xref, name = j.personen.joinToString(" & ") { it.name },
+                person = j.personen.first().takeIf { tag == "BIRT" },
+                couple = if (tag == "MARR") j.personen else emptyList(),
+            )
+        })
 }

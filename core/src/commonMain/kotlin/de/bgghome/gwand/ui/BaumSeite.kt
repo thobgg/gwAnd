@@ -101,6 +101,8 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
                 onCollapse = viewModel::nachkommenZuklappen,
                 ansicht = ansicht,
                 showFullscreen = true,
+                // Ballons und Herz fuer Geburts- und Hochzeitstage Lebender in den naechsten Tagen
+                feste = remember(s.jahrestage) { de.bgghome.gwand.daten.Jahrestage.fuerBaum(s.jahrestage, java.time.LocalDate.now()) },
             )
         }
         val arten = listOf(BaumArt.Sanduhr to Res.string.tree_hourglass, BaumArt.Faecher to Res.string.tree_fan)
