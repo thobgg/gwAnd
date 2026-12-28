@@ -1,5 +1,11 @@
 package de.bgghome.gwand.api
 
+import de.bgghome.webtrees.nativ.api.Heimnetz
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+
 /**
  * Verbinden per QR-Code aus der Gramps-Desktop-Erweiterung api4gramps-desktop:
  * `https://gwand.bgg-home.de/connect#url=<Adresse>&code=<Einmal-Code>&tree=<Stammbaum>`.
@@ -39,4 +45,17 @@ private fun prozentDecodieren(s: String): String {
         }
     }
     return bytes.toByteArray().decodeToString()
+}
+
+/**
+ * Kam zu einer Adresse im Heimnetz gar keine Verbindung zustande (abgelehnt, kein Weg dorthin, Zeit beim Aufbau
+ * abgelaufen)? Dann hilft der Text der Ausnahme nicht weiter ("failed to connect to /192.168.178.42 (port 5059) from
+ * /… after 20000ms") und nennt obendrein die eigene Adresse des Handys; die App fragt stattdessen nach WLAN, Dienst und
+ * Firewall. Eine abgelaufene Zeit beim Lesen zaehlt nicht dazu: da war der Rechner erreichbar.
+ */
+fun heimnetzNichtErreichbar(e: Throwable, basisUrl: String): Boolean {
+    val host = basisUrl.toHttpUrlOrNull()?.host ?: return false
+    if (!Heimnetz.host(host)) return false
+    return e is ConnectException || e is NoRouteToHostException ||
+        (e is SocketTimeoutException && e.message.orEmpty().contains("connect", ignoreCase = true))
 }

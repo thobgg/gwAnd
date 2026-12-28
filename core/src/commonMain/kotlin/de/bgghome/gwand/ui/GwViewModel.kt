@@ -8,6 +8,7 @@ import de.bgghome.gwand.api.GrampsPerson
 import de.bgghome.gwand.api.GwClient
 import de.bgghome.gwand.api.KlartextAusserhalb
 import de.bgghome.gwand.api.UnerwarteteAntwort
+import de.bgghome.gwand.api.heimnetzNichtErreichbar
 import de.bgghome.gwand.api.Medium
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.daten.BaumBau
@@ -25,6 +26,7 @@ import de.bgghome.gwand.res.oidc_expired
 import de.bgghome.gwand.res.oidc_failed
 import de.bgghome.gwand.res.error_cleartext
 import de.bgghome.gwand.res.error_expired
+import de.bgghome.gwand.res.error_home_unreachable
 import de.bgghome.gwand.res.error_login
 import de.bgghome.gwand.res.error_network
 import de.bgghome.gwand.res.error_version
@@ -1013,7 +1015,9 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         is KlartextAusserhalb -> getString(Res.string.error_cleartext)
         is ApiFehler -> getString(Res.string.error_api, e.status, e.text)
         is UnerwarteteAntwort -> getString(Res.string.error_unexpected, client.basisUrl)
-        is IOException -> getString(Res.string.error_network, e.message ?: e::class.simpleName.orEmpty())
+        is IOException ->
+            if (heimnetzNichtErreichbar(e, client.basisUrl)) getString(Res.string.error_home_unreachable, client.basisUrl)
+            else getString(Res.string.error_network, e.message ?: e::class.simpleName.orEmpty())
         else -> e.message ?: e::class.simpleName.orEmpty()
     }
 
