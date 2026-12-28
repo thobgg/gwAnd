@@ -32,6 +32,19 @@ class Bearbeiten(private val client: GwClient) {
     // ── Ereignisse ───────────────────────────────────────────────────
 
     suspend fun ereignisAnlegen(person: String, stand: Long?, typ: String, datum: JsonObject?, ort: String?, beschreibung: String): String {
+        // Steht schon eine bloße Geburt oder ein bloßer Tod (ohne Datum, Ort, Beschreibung) da, etwa nur "verstorben",
+        // wird dieser Eintrag ergänzt, statt einen zweiten anzulegen (wie wtAnd).
+        if (typ == "Birth" || typ == "Death") {
+            val p = client.roh("people", person)
+            Schreibhilfe.hauptereignis(p, typ)?.let { h ->
+                val e = runCatching { client.roh("events", h) }.getOrNull()
+                if (e != null && Schreibhilfe.ereignisLeer(e)) {
+                    val es = (e["change"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull()
+                    ereignisAendern(h, es, typ, datum, datumAendern = true, ort = ort, beschreibung = beschreibung)
+                    return h
+                }
+            }
+        }
         val h = Schreibhilfe.neuesHandle()
         client.anlegen(listOf(Schreibhilfe.ereignis(h, typ, datum, ort, beschreibung)))
         mitRuecknahme(listOf("events" to h)) {

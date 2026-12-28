@@ -122,6 +122,23 @@ object Schreibhilfe {
         }
     }
 
+    /** Handle der Geburt bzw. des Todes, auf die `birth_ref_index`/`death_ref_index` der Person zeigt, sonst null. */
+    fun hauptereignis(person: JsonObject, typ: String): String? {
+        val schluessel = when (typ) { "Birth" -> "birth_ref_index"; "Death" -> "death_ref_index"; else -> return null }
+        val i = (person[schluessel] as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+        val ref = (person["event_ref_list"] as? JsonArray)?.getOrNull(i) as? JsonObject ?: return null
+        return (ref["ref"] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+    }
+
+    /** Ereignis ohne Datum, Ort und Beschreibung (nur "es gab es"). */
+    fun ereignisLeer(e: JsonObject): Boolean {
+        val text = { o: JsonObject?, k: String -> (o?.get(k) as? JsonPrimitive)?.content.orEmpty() }
+        val d = e["date"] as? JsonObject
+        val ohneDatum = d == null || ((d["dateval"] as? JsonArray).orEmpty().take(3)
+            .all { (it as? JsonPrimitive)?.content.let { v -> v == null || v == "0" } } && text(d, "text").isBlank())
+        return ohneDatum && text(e, "place").isBlank() && text(e, "description").isBlank()
+    }
+
     // ── Neue Objekte ─────────────────────────────────────────────────
 
     fun ereignis(handle: String, typ: String, datum: JsonObject?, ort: String?, beschreibung: String): JsonObject = buildJsonObject {

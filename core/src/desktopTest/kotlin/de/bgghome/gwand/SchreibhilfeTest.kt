@@ -161,3 +161,18 @@ class TagUnmoeglichTest {
         assertFalse(de.bgghome.gwand.ui.tagUnmoeglich(DatePart("", 2, "1850")))
     }
 }
+
+class HauptereignisTest {
+    private fun json(s: String) = kotlinx.serialization.json.Json.parseToJsonElement(s) as kotlinx.serialization.json.JsonObject
+
+    @Test
+    fun blosserTodWirdErgaenzt() {
+        val p = json("""{"birth_ref_index":-1,"death_ref_index":1,"event_ref_list":[{"ref":"b"},{"ref":"t"}]}""")
+        assertEquals("t", Schreibhilfe.hauptereignis(p, "Death"))
+        assertNull(Schreibhilfe.hauptereignis(p, "Birth"))
+        assertTrue(Schreibhilfe.ereignisLeer(json("""{"date":{"dateval":[0,0,0,false],"text":""},"place":"","description":""}""")))
+        assertTrue(Schreibhilfe.ereignisLeer(json("""{"place":""}""")))
+        assertFalse(Schreibhilfe.ereignisLeer(json("""{"date":{"dateval":[0,0,1900,false]},"place":""}""")))
+        assertFalse(Schreibhilfe.ereignisLeer(json("""{"date":{"dateval":[0,0,0,false]},"place":"p1"}""")))
+    }
+}
