@@ -84,6 +84,9 @@ Oder Gramps Desktop 6.0 mit der Erweiterung [Mobile Access](https://github.com/t
 gwAnd verbindet sich per QR-Code im Heimnetz. Änderungen kommen in Gramps als Vorschläge an und werden erst nach dem
 Übernehmen gespeichert.
 
+<img src="docs/screenshots/desktop-gramplet.webp" width="49%" alt="Gramplet Mobile Access in Gramps Desktop">
+<img src="docs/screenshots/desktop-tablet-baum.webp" width="49%" alt="gwAnd am Tablet mit einem Stammbaum aus Gramps Desktop">
+
 Anmeldung mit Benutzername und Passwort oder über OIDC (zentraler Anmeldedienst wie Authentik oder Keycloak, Server ab API 3.21).
 Ab Gramps Web API 3.26 läuft die OIDC-Anmeldung im Systembrowser, wenn der Server die Rücksprungadresse von gwAnd erlaubt:
 `GRAMPSWEB_OIDC_ALLOWED_REDIRECT_URIS='["https://gwand.bgg-home.de/oidc/complete"]'`. Ohne diese Einstellung meldet
