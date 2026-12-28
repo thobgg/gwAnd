@@ -193,6 +193,16 @@ class AlterTest {
     }
 
     @Test
+    fun alterImSelbenSchrittWieDerNeueVerweis() {
+        // Mit Gramps Desktop wartet der neue Verweis als Vorschlag; das Alter muss deshalb gleich mit
+        val p = json("""{"event_ref_list":[],"death_ref_index":-1}""")
+        val mit = Schreibhilfe.ereignisAnPerson(p, "tod", "Death", alter = "62y")
+        assertEquals("62y", Schreibhilfe.alterAmVerweis(mit, "tod"))
+        assertEquals("", Schreibhilfe.alterAmVerweis(Schreibhilfe.ereignisAnPerson(p, "tod", "Death"), "tod"))
+        assertEquals("", Schreibhilfe.alterAmVerweis(Schreibhilfe.ereignisAnPerson(p, "tod", "Death", alter = ""), "tod"))
+    }
+
+    @Test
     fun geburtAusTodUndAlter() {
         assertEquals("11 DEC 1831", Schreibhilfe.gedcomDatum(DateForm(DateQualifier.EXACT, DatePart("11", 12, "1831"))))
         assertNull(Schreibhilfe.gedcomDatum(DateForm(DateQualifier.ABOUT, DatePart("", 0, "1831"))))

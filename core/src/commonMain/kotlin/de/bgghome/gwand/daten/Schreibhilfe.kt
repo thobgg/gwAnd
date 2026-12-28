@@ -148,17 +148,20 @@ object Schreibhilfe {
             val o = r as? JsonObject
             if (o == null || r.ref() != ereignis) return@map r
             val ohne = (o["attribute_list"] as? JsonArray).orEmpty().filterNot(::istAlter)
-            val neu = if (alter.isBlank()) ohne else ohne + buildJsonObject {
-                put("_class", "Attribute")
-                put("private", false)
-                put("type", buildJsonObject { put("_class", "AttributeType"); put("value", 10); put("string", "") })
-                put("value", alter)
-                put("citation_list", JsonArray(emptyList()))
-                put("note_list", JsonArray(emptyList()))
-            }
+            val neu = if (alter.isBlank()) ohne else ohne + alterAttribut(alter)
             o.mit("attribute_list", JsonArray(neu))
         }
         return person.mit("event_ref_list", JsonArray(refs))
+    }
+
+    /** Alter als Attribut am Ereignisverweis, wie beim GEDCOM-Import von Gramps (AttributeType AGE = 10). */
+    private fun alterAttribut(alter: String): JsonObject = buildJsonObject {
+        put("_class", "Attribute")
+        put("private", false)
+        put("type", buildJsonObject { put("_class", "AttributeType"); put("value", 10); put("string", "") })
+        put("value", alter)
+        put("citation_list", JsonArray(emptyList()))
+        put("note_list", JsonArray(emptyList()))
     }
 
     private val MONATE = listOf("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -282,10 +285,13 @@ object Schreibhilfe {
      * Ereignisverweis an eine Person haengen. Ist es die erste Geburt bzw. der erste Tod, merkt Gramps sich den Index
      * (birth_ref_index/death_ref_index) - sonst zeigte das Profil die Lebensdaten nicht.
      */
-    fun ereignisAnPerson(person: JsonObject, ereignis: String, typ: String, rolle: String = "Primary"): JsonObject {
+    fun ereignisAnPerson(person: JsonObject, ereignis: String, typ: String, rolle: String = "Primary", alter: String? = null): JsonObject {
         val alt = person.liste("event_ref_list")
         if (alt.any { it.ref() == ereignis }) return person
-        val verweis = buildJsonObject { put("_class", "EventRef"); put("ref", ereignis); put("role", rolle) }
+        val verweis = buildJsonObject {
+            put("_class", "EventRef"); put("ref", ereignis); put("role", rolle)
+            if (!alter.isNullOrBlank()) put("attribute_list", JsonArray(listOf(alterAttribut(alter))))
+        }
         var neu = person.mit("event_ref_list", JsonArray(alt + verweis))
         if (rolle == "Primary" && typ == "Birth" && person.zahl("birth_ref_index") < 0) neu = neu.mit("birth_ref_index", JsonPrimitive(alt.size))
         if (rolle == "Primary" && typ == "Death" && person.zahl("death_ref_index") < 0) neu = neu.mit("death_ref_index", JsonPrimitive(alt.size))

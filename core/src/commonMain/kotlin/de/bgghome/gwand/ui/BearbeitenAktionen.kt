@@ -160,16 +160,17 @@ fun GwViewModel.ereignisSpeichern(d: Dialog.EreignisDialog, typ: String, datum: 
     speichern(nachher = { angebot?.let { a -> zustand.update { it.copy(dialog = a) } } }) {
         val ortHandle = ortNeu?.takeIf { it.isNotBlank() }?.let { bearbeiten.ortAnlegen(it) } ?: ort
         val datumJson = datum?.let(Schreibhilfe::datum)
+        // Alter wie wtAnd eingeben ("72", "72 J 3 M", "totgeboren"), gespeichert in GEDCOM-Form wie beim Import in Gramps
+        val alter = if (d.person != null && typ == "Death") de.bgghome.webtrees.nativ.data.Altersangabe.zuGedcom(alterEingabe) else null
         val handle = when {
             d.ereignis != null -> { bearbeiten.ereignisAendern(d.ereignis, d.stand, typ, datumJson, datumAendern = datum != null, ort = ortHandle, beschreibung = beschreibung); d.ereignis }
             d.familie != null -> { bearbeiten.familienereignisAnlegen(d.familie, typ, datumJson, ortHandle, beschreibung); null }
-            d.person != null -> bearbeiten.ereignisAnlegen(d.person, d.personStand, typ, datumJson, ortHandle, beschreibung)
+            // Neues Ereignis: das Alter kommt im selben Schritt an den Verweis
+            d.person != null -> bearbeiten.ereignisAnlegen(d.person, d.personStand, typ, datumJson, ortHandle, beschreibung, alter?.takeIf { it.isNotBlank() })
             else -> null
         }
-        if (d.person != null && handle != null && typ == "Death") {
-            // Alter wie wtAnd eingeben ("72", "72 J 3 M", "totgeboren"), gespeichert in GEDCOM-Form wie beim Import in Gramps
-            val alter = de.bgghome.webtrees.nativ.data.Altersangabe.zuGedcom(alterEingabe)
-            if (alter != d.alter) client.aendern("people", d.person) { Schreibhilfe.alterSetzen(it, handle, alter) }
+        if (d.person != null && handle != null && alter != null) {
+            if (d.ereignis != null && alter != d.alter) client.aendern("people", d.person) { Schreibhilfe.alterSetzen(it, handle, alter) }
             angebot = geburtAngebot(d.person, datum, alter)
         }
     }

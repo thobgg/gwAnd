@@ -31,7 +31,12 @@ class Bearbeiten(private val client: GwClient) {
 
     // ── Ereignisse ───────────────────────────────────────────────────
 
-    suspend fun ereignisAnlegen(person: String, stand: Long?, typ: String, datum: JsonObject?, ort: String?, beschreibung: String): String {
+    /**
+     * [alter] (GEDCOM-Form, z. B. "62y"; null = nicht anfassen) kommt im selben Schreibvorgang an den neuen Verweis: mit
+     * Gramps Desktop wartet der Verweis zunächst als Vorschlag, ein zweiter Schritt fände ihn noch nicht.
+     */
+    suspend fun ereignisAnlegen(person: String, stand: Long?, typ: String, datum: JsonObject?, ort: String?, beschreibung: String,
+                                alter: String? = null): String {
         // Steht schon eine bloße Geburt oder ein bloßer Tod (ohne Datum, Ort, Beschreibung) da, etwa nur "verstorben",
         // wird dieser Eintrag ergänzt, statt einen zweiten anzulegen (wie wtAnd).
         if (typ == "Birth" || typ == "Death") {
@@ -41,6 +46,7 @@ class Bearbeiten(private val client: GwClient) {
                 if (e != null && Schreibhilfe.ereignisLeer(e)) {
                     val es = (e["change"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull()
                     ereignisAendern(h, es, typ, datum, datumAendern = true, ort = ort, beschreibung = beschreibung)
+                    if (alter != null) client.aendern("people", person) { Schreibhilfe.alterSetzen(it, h, alter) }
                     return h
                 }
             }
@@ -48,7 +54,7 @@ class Bearbeiten(private val client: GwClient) {
         val h = Schreibhilfe.neuesHandle()
         client.anlegen(listOf(Schreibhilfe.ereignis(h, typ, datum, ort, beschreibung)))
         mitRuecknahme(listOf("events" to h)) {
-            client.aendern("people", person, stand) { Schreibhilfe.ereignisAnPerson(it, h, typ) }
+            client.aendern("people", person, stand) { Schreibhilfe.ereignisAnPerson(it, h, typ, alter = alter) }
         }
         return h
     }
