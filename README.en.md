@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.5.1
+
+With Gramps Desktop (Mobile Access extension): the age entered with a death is no longer lost; it arrives in the same step as the death.
+
 ## New in version 1.5
 
 New tree: parents with a marriage line, several partners, children per marriage, boxes in gender colour; balloons for birthdays and a heart for wedding anniversaries of living people in the next seven days. Landscape: a flat header without status bar on phones, person list and profile side by side on tablets. Dates: enter and edit estimated, calculated and from–to dates, with a hint for a day that does not exist; life spans mark uncertain dates with ~, < and >. Death: an age field; without a dated birth or baptism gwAnd offers the calculated birth. A new birth or death fills an existing empty entry. When adding a relative, gwAnd shows people with the same name. Errors appear as a dialog with Copy and Details. An address copied from the browser is shortened to the server address. New: connect to Gramps Desktop by QR code through the extension [Mobile Access](https://github.com/thobgg/api4gramps-desktop) (preview).

@@ -1,0 +1,1 @@
+With Gramps Desktop (Mobile Access extension): the age entered with a death is no longer lost.
