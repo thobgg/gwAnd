@@ -102,6 +102,7 @@
     <string name="bookmark_added">Ajouté aux favoris</string>
     <string name="bookmark_removed">Retiré des favoris</string>
     <string name="link_not_found">Ce lien ne mène à aucune personne de votre serveur.</string>
+    <string name="note_link_unsupported">Ce lien mène à un élément que gwAnd ne peut pas encore afficher.</string>
     <string name="age_at">âge %1$s</string>
     <string name="photos_count">%1$d photos</string>
     <plurals name="entries_count">

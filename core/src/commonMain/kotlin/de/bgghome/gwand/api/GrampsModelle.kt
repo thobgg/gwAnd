@@ -178,8 +178,20 @@ data class OrtKurz(
 @Serializable
 data class Personenverweis(val ref: String = "", val rel: String = "", val private: Boolean = false)
 
+/**
+ * Notiztext wie in Gramps (StyledText): reiner Text plus Formatangaben. Die Bereiche zaehlen in Unicode-Codepunkten
+ * (Python-Zeichen, GTK-Offsets), nicht in UTF-16-Einheiten wie Kotlin; siehe [de.bgghome.gwand.ui.notizGliedern].
+ */
 @Serializable
-data class Text(val string: String = "")
+data class Text(val string: String = "", val tags: List<Formatangabe> = emptyList())
+
+/** Eine Formatangabe: [name] wie in Gramps ("bold", "link" …), [value] je nach Art Text, Zahl oder Wahrheitswert. */
+@Serializable
+data class Formatangabe(
+    val name: String = "",
+    val ranges: List<List<Int>> = emptyList(),
+    val value: kotlinx.serialization.json.JsonElement? = null,
+)
 
 @Serializable
 data class Notiz(

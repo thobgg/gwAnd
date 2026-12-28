@@ -3,6 +3,7 @@ package de.bgghome.gwand.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,14 +84,33 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
     if (breit) {
         // Tablet: links die Jahrestage, rechts zuletzt angesehen, Lesezeichen und zuletzt geaendert
         Row(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { jahrestageAbschnitt(s, viewModel) }
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); jahrestageAbschnitt(s, viewModel) }
             androidx.compose.material3.VerticalDivider()
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { weitereAbschnitte(s, viewModel) }
         }
     } else {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            willkommen(s, viewModel)
             jahrestageAbschnitt(s, viewModel)
             weitereAbschnitte(s, viewModel)
+        }
+    }
+}
+
+/** Begruessung des Baums wie die Startseite von Gramps Web: Bild und Notiz, die der Betreiber festgelegt hat. */
+private fun LazyListScope.willkommen(s: Zustand, viewModel: GwViewModel) {
+    val bild = s.startBildHandle
+    val notiz = s.startNotiz?.takeIf { it.text.string.isNotBlank() }
+    if (bild == null && notiz == null) return
+    item(key = "willkommen") {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (bild != null) coil3.compose.AsyncImage(
+                model = viewModel.bildUrl(bild, null, 1000), contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(180.dp).clip(MaterialTheme.shapes.medium).clickable { viewModel.notizbildOeffnen(bild) },
+            )
+            if (notiz != null) NotizAnzeige(notiz.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen,
+                stil = MaterialTheme.typography.bodyLarge)
         }
     }
 }

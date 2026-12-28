@@ -29,6 +29,7 @@ import de.bgghome.gwand.res.error_login
 import de.bgghome.gwand.res.error_network
 import de.bgghome.gwand.res.error_version
 import de.bgghome.gwand.res.link_not_found
+import de.bgghome.gwand.res.note_link_unsupported
 import de.bgghome.gwand.res.no_start_person
 import de.bgghome.gwand.res.start_person_saved
 import de.bgghome.webtrees.nativ.api.EventJson
@@ -269,13 +270,16 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             return
         }
         val konto = runCatching { client.ich() }.getOrNull()
-        val farben = runCatching { Baumfarben.aus(client.baumEinstellungen()) }.getOrDefault(Baumfarben())
+        val einstellungen = runCatching { client.baumEinstellungen() }.getOrDefault(emptyMap())
+        val farben = runCatching { Baumfarben.aus(einstellungen) }.getOrDefault(Baumfarben())
         val start = ablage.getString(schluessel("start"), null) ?: meta.startperson
         zustand.update {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
                 chatMoeglich = meta.server.chat,
+                startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
+                startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
         }
         viewModelScope.launch(sicher) { typenLaden() }
@@ -732,6 +736,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             val jahrestageA = async { runCatching { Jahrestage.aus(client.ereignisseAnTagen(Jahrestage.tage(heute, tage)), heute, tage, anzeige::ausProfil) }.getOrNull() }
             val geaendertA = async { runCatching { client.zuletztGeaendert(8).map(anzeige::person) }.getOrNull() }
             val gesehenA = async { runCatching { gesehenLaden() }.getOrNull() }
+            val notizA = async { zustand.value.startNotizHandle?.let { h -> runCatching { client.notiz(h) }.getOrNull() } }
             lesezeichenLaden()
             val jahrestage = jahrestageA.await()?.let { liste ->
                 // Die Teilnehmer kommen ohne Bild; einmal vollstaendig holen, damit die Karten Portraets zeigen.
@@ -739,9 +744,10 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                     .getOrDefault(emptyList()).associate { it.handle to anzeige.person(it) }
                 liste.map { j -> j.copy(personen = j.personen.map { voll[it.xref] ?: it }) }
             }
-            val geaendert = geaendertA.await(); val gesehen = gesehenA.await()
+            val geaendert = geaendertA.await(); val gesehen = gesehenA.await(); val notiz = notizA.await()
             zustand.update {
                 it.copy(
+                    startNotiz = notiz?.takeIf { n -> !n.private } ?: it.startNotiz,
                     jahrestage = jahrestage ?: it.jahrestage, zuletztGeaendert = geaendert ?: it.zuletztGeaendert,
                     zuletztGesehen = gesehen ?: it.zuletztGesehen, startLaedt = false,
                 )
@@ -853,6 +859,39 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     }
 
     fun pdfSchliessen() = zustand.update { it.copy(pdf = null) }
+
+    /** Bild im Notiztext (Platzhalter U+FFFC mit Link auf ein Medium) im Betrachter oder als Dokument oeffnen. */
+    fun notizbildOeffnen(handle: String) {
+        viewModelScope.launch(sicher) {
+            val m = client.medium(handle)
+            if (m.istBild) betrachter(listOf(m), 0, ViewerSource.Profile) else dokumentOeffnen(m)
+        }
+    }
+
+    /** Link `gramps://<Klasse>/<handle|gramps_id>/<Wert>` aus einer Notiz an die passende Seite der App. */
+    fun verweisOeffnen(v: GrampsVerweis) {
+        viewModelScope.launch(sicher) {
+            val handle = when (v.eigenschaft) {
+                "handle" -> v.wert
+                "gramps_id" -> if (v.klasse == "Person") client.personNachId(v.wert)?.handle else null
+                else -> null
+            }
+            if (handle == null) { meldung(getString(Res.string.link_not_found)); return@launch }
+            when (v.klasse) {
+                "Person" -> profilOeffnen(handle)
+                "Place" -> ortOeffnen(handle)
+                "Source" -> quelleOeffnen(handle)
+                "Repository" -> archivOeffnen(handle)
+                "Media" -> notizbildOeffnen(handle)
+                "Family" -> {
+                    val f = client.familienProfile(listOf(handle)).firstOrNull()
+                    val eltern = listOfNotNull(f?.father?.handle, f?.mother?.handle).firstOrNull { it.isNotBlank() }
+                    if (eltern != null) profilOeffnen(eltern) else meldung(getString(Res.string.link_not_found))
+                }
+                else -> meldung(getString(Res.string.note_link_unsupported))
+            }
+        }
+    }
 
     fun vorschau(m: Medium, groesse: Int = 300): String = client.bildUrl(m.handle, null, groesse)
 

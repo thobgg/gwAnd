@@ -102,6 +102,7 @@
     <string name="bookmark_added">Gemerkt</string>
     <string name="bookmark_removed">Nicht mehr gemerkt</string>
     <string name="link_not_found">Dieser Link zeigt auf keine Person deines Servers.</string>
+    <string name="note_link_unsupported">Dieser Link zeigt auf etwas, das gwAnd noch nicht anzeigen kann.</string>
     <string name="age_at">Alter %1$s</string>
     <string name="photos_count">%1$d Fotos</string>
     <plurals name="entries_count">

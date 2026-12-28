@@ -103,6 +103,7 @@
     <string name="bookmark_added">Bookmark added</string>
     <string name="bookmark_removed">Bookmark removed</string>
     <string name="link_not_found">This link does not point to a person on your server.</string>
+    <string name="note_link_unsupported">This link points to something gwAnd cannot show yet.</string>
     <string name="age_at">age %1$s</string>
     <string name="photos_count">%1$d photos</string>
     <plurals name="entries_count">

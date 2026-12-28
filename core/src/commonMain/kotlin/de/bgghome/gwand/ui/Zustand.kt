@@ -160,6 +160,10 @@ data class Zustand(
     val lesezeichen: List<Person> = emptyList(),
     val zuletztGeaendert: List<Person> = emptyList(),
     val startLaedt: Boolean = false,
+    /** Startseite des Baums wie in Gramps Web (Baum-Einstellungen frontend.homePageNote/-Image): Handles. */
+    val startNotizHandle: String? = null,
+    val startBildHandle: String? = null,
+    val startNotiz: de.bgghome.gwand.api.Notiz? = null,
 
     // Personen
     val suche: String = "",

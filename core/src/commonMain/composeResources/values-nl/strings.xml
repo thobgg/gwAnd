@@ -102,6 +102,7 @@
     <string name="bookmark_added">Bladwijzer toegevoegd</string>
     <string name="bookmark_removed">Bladwijzer verwijderd</string>
     <string name="link_not_found">Deze link verwijst niet naar een persoon op uw server.</string>
+    <string name="note_link_unsupported">Deze link verwijst naar iets dat gwAnd nog niet kan tonen.</string>
     <string name="age_at">leeftijd %1$s</string>
     <string name="photos_count">%1$d foto’s</string>
     <plurals name="entries_count">

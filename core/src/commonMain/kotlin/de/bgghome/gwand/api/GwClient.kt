@@ -440,6 +440,8 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     suspend fun medien(seite: Int, groesse: Int = 60): Seite<Medium> =
         liste("/media/", Medium.serializer(), seite, groesse, "-change", null, "", mapOf("keys" to "handle,gramps_id,desc,mime,path,private"))
 
+    suspend fun notiz(handle: String): Notiz = holen("/notes/$handle", Notiz.serializer())
+
     suspend fun medium(handle: String): Medium =
         holen("/media/$handle", Medium.serializer(), mapOf("profile" to "all", "locale" to sprache))
 

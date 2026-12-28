@@ -102,6 +102,7 @@
     <string name="bookmark_added">Marcador añadido</string>
     <string name="bookmark_removed">Marcador eliminado</string>
     <string name="link_not_found">Este enlace no apunta a ninguna persona de su servidor.</string>
+    <string name="note_link_unsupported">Este enlace apunta a algo que gwAnd todavía no puede mostrar.</string>
     <string name="age_at">edad %1$s</string>
     <string name="photos_count">%1$d fotos</string>
     <plurals name="entries_count">

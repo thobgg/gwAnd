@@ -200,7 +200,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                     GwViewModel.REITER_FAMILIE -> Familie(person, p.angehoerige, viewModel, s.darfBearbeiten)
                     GwViewModel.REITER_FOTOS -> Fotos(person, viewModel, s.darfBearbeiten)
                     GwViewModel.REITER_QUELLEN -> Quellen(p, viewModel)
-                    GwViewModel.REITER_NOTIZEN -> Notizen(person)
+                    GwViewModel.REITER_NOTIZEN -> Notizen(person, viewModel)
                     GwViewModel.REITER_KARTE -> Karte(p.zeitleiste)
                 }
                 val plus: (() -> Unit)? = if (!s.darfBearbeiten) null else when (p.reiter) {
@@ -444,11 +444,11 @@ private fun Quellen(p: Profil, viewModel: GwViewModel) {
 // ── Notizen ──────────────────────────────────────────────────────────
 
 @Composable
-private fun Notizen(person: GrampsPerson) {
+private fun Notizen(person: GrampsPerson, viewModel: GwViewModel) {
     val notizen = person.extended?.notes.orEmpty().filter { !it.private && it.type != IMPORT_NOTIZ && it.text.string.isNotBlank() }
     if (notizen.isEmpty()) { Leer(Res.string.none_notes); return }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        items(notizen, key = { it.handle }) { n -> Text(n.text.string, style = MaterialTheme.typography.bodyMedium) }
+        items(notizen, key = { it.handle }) { n -> NotizAnzeige(n.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen) }
     }
 }
 
