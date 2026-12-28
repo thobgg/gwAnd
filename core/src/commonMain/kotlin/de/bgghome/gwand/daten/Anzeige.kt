@@ -59,13 +59,40 @@ class Anzeige(
         fun jahr(datum: String): Int =
             Regex("""(?<!\d)(\d{3,4})(?!\d)""").find(datum)?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
-        /** "1955–2010", "1955–" fuer Lebende mit Geburt, "–2010" ohne Geburtsjahr; leer ohne beides. */
+        /**
+         * "1955–2010", "1955–" fuer Lebende mit Geburt, "–2010" ohne Geburtsjahr; leer ohne beides. Ungenaue Daten
+         * gekennzeichnet wie in wtAnd: "~1850" um, geschaetzt, errechnet oder Zeitraum, "<1850" vor, ">1850" nach.
+         */
         fun lebensdaten(geburt: ProfilEreignis, tod: ProfilEreignis): String {
             val g = jahr(geburt.date)
             val t = jahr(tod.date)
             return when {
                 g == 0 && t == 0 -> ""
-                else -> (if (g > 0) "$g" else "") + "–" + (if (t > 0) "$t" else "")
+                else -> (if (g > 0) kennzeichen(geburt.date) + g else "") + "–" + (if (t > 0) kennzeichen(tod.date) + t else "")
+            }
+        }
+
+        /*
+         * Die aufbereitete Form liefert das Datum nur als Text in der Sprache der Anfrage. Die Woerter vor der Jahreszahl
+         * stammen aus der Datumsanzeige von Gramps (Gramps 6, Sprachen der App): um/geschaetzt/errechnet, vor, nach.
+         */
+        private val UNGEFAEHR = listOf(
+            "about", "estimated", "calculated", "um", "geschätzt", "errechnet", "vers", "estimée", "estimé", "calculée",
+            "calculé", "omstreeks", "geschat", "berekend", "hacia", "estimado", "estimada", "calculado", "calculada",
+        )
+        private val VOR = listOf("before", "vor", "avant", "voor", "antes de")
+        private val NACH = listOf("after", "nach", "après", "na", "después de")
+
+        /** "~", "<", ">" oder leer fuer den Datumstext eines Profils; ein Zeitraum ueber verschiedene Jahre gilt als "~". */
+        fun kennzeichen(datum: String): String {
+            val d = datum.trim().lowercase()
+            fun beginnt(woerter: List<String>) = woerter.any { d.startsWith("$it ") }
+            val jahre = Regex("""(?<!\d)\d{3,4}(?!\d)""").findAll(d).map { it.value }.toSet()
+            return when {
+                beginnt(UNGEFAEHR) || jahre.size > 1 -> "~"
+                beginnt(VOR) -> "<"
+                beginnt(NACH) -> ">"
+                else -> ""
             }
         }
 
