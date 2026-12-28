@@ -8,6 +8,9 @@ import de.bgghome.gwand.api.GrampsPerson
 import de.bgghome.gwand.api.GwClient
 import de.bgghome.gwand.api.KlartextAusserhalb
 import de.bgghome.gwand.api.UnerwarteteAntwort
+import de.bgghome.gwand.api.heimnetzNichtErreichbar
+import de.bgghome.gwand.api.ohneEigeneAdresse
+import de.bgghome.gwand.api.verbindungGescheitert
 import de.bgghome.gwand.api.Medium
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.daten.BaumBau
@@ -25,8 +28,10 @@ import de.bgghome.gwand.res.oidc_expired
 import de.bgghome.gwand.res.oidc_failed
 import de.bgghome.gwand.res.error_cleartext
 import de.bgghome.gwand.res.error_expired
+import de.bgghome.gwand.res.error_home_unreachable
 import de.bgghome.gwand.res.error_login
 import de.bgghome.gwand.res.error_network
+import de.bgghome.gwand.res.error_unreachable
 import de.bgghome.gwand.res.error_version
 import de.bgghome.gwand.res.link_not_found
 import de.bgghome.gwand.res.note_link_unsupported
@@ -104,7 +109,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     /** Netz fuer alles, was ein Ladevorgang nicht selbst abfaengt: eine Meldung statt eines Absturzes. */
     internal val sicher = CoroutineExceptionHandler { _, e ->
-        zustand.update { it.copy(fehlerDialog = FehlerDialog(e.message ?: e::class.simpleName.orEmpty(), details(e))) }
+        zustand.update { it.copy(fehlerDialog = FehlerDialog(ohneEigeneAdresse(e.message ?: e::class.simpleName.orEmpty()), details(e))) }
     }
 
     private var baumJob: Job? = null
@@ -1023,7 +1028,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 append("Antwort:").append(if (e.roh.isBlank()) " (leer)" else "\n" + e.roh.take(4000))
             }
             else -> {
-                append(e::class.simpleName.orEmpty()).append(": ").append(e.message.orEmpty())
+                append(e::class.simpleName.orEmpty()).append(": ").append(ohneEigeneAdresse(e.message.orEmpty()))
                 e.cause?.let { append("\n").append(it::class.simpleName.orEmpty()).append(": ").append(it.message.orEmpty()) }
             }
         }
@@ -1052,8 +1057,11 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         is KlartextAusserhalb -> getString(Res.string.error_cleartext)
         is ApiFehler -> getString(Res.string.error_api, e.status, e.text)
         is UnerwarteteAntwort -> getString(Res.string.error_unexpected, client.basisUrl)
-        is IOException -> getString(Res.string.error_network, e.message ?: e::class.simpleName.orEmpty())
-        else -> e.message ?: e::class.simpleName.orEmpty()
+        is IOException ->
+            if (heimnetzNichtErreichbar(e, client.basisUrl)) getString(Res.string.error_home_unreachable, client.basisUrl)
+            else if (verbindungGescheitert(e)) getString(Res.string.error_unreachable, client.basisUrl)
+            else getString(Res.string.error_network, ohneEigeneAdresse(e.message ?: e::class.simpleName.orEmpty()))
+        else -> ohneEigeneAdresse(e.message ?: e::class.simpleName.orEmpty())
     }
 
     /** Einstellungen je Server und Konto. */

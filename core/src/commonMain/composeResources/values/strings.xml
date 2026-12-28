@@ -34,6 +34,8 @@
     <string name="error_expired">Your sign-in has expired. Please sign in again.</string>
     <string name="error_cleartext">http:// is only allowed in the home network. Use https://.</string>
     <string name="error_network">No connection to the server: %1$s</string>
+    <string name="error_home_unreachable">No connection to %1$s. This address is in a home network: is the phone in the same Wi-Fi network as the computer? With Gramps Desktop: is Mobile Access switched on, and does the firewall allow the port?</string>
+    <string name="error_unreachable">No connection to %1$s: the server did not answer. Is the address correct, and does the phone have a network connection?</string>
     <string name="error_api">The server reported an error (%1$d): %2$s</string>
     <string name="error_unexpected">The server at %1$s answered in an unexpected way. Is the address right, and is a Gramps Web server running there?</string>
     <string name="tree_load_failed">The tree could not be loaded.</string>

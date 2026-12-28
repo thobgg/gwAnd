@@ -93,7 +93,7 @@ fun GwViewModel.textErkennen(medium: String, titel: String) {
             }
             zustand.update { s -> if (s.texterkennung?.medium == medium) s.copy(texterkennung = s.texterkennung.copy(text = text ?: "")) else s }
         } catch (e: Exception) {
-            zustand.update { s -> if (s.texterkennung?.medium == medium) s.copy(texterkennung = s.texterkennung.copy(fehler = e.message ?: "")) else s }
+            zustand.update { s -> if (s.texterkennung?.medium == medium) s.copy(texterkennung = s.texterkennung.copy(fehler = de.bgghome.gwand.api.ohneEigeneAdresse(e.message ?: ""))) else s }
         }
     }
 }

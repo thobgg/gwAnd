@@ -140,7 +140,9 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         val gebaut = anfrage.newBuilder().removeHeader(KEIN_TOKEN).header("User-Agent", userAgent).apply {
             if (eigen && !ohneToken) access?.let { header("Authorization", "Bearer $it") }
         }.build()
-        val antwort = chain.proceed(gebaut)
+        // Im Heimnetz steht die Verbindung sofort oder gar nicht (anderes WLAN, Dienst aus, Firewall): nicht 20 s warten
+        val kette = if (Heimnetz.host(anfrage.url.host)) chain.withConnectTimeout(HEIMNETZ_VERBINDEN_SEKUNDEN, TimeUnit.SECONDS) else chain
+        val antwort = kette.proceed(gebaut)
         if (antwort.code != 401 || !eigen || ohneToken) return antwort
         if (refresh.isNullOrEmpty()) {
             // Die Anmeldung ist schon verworfen (Refresh-Token abgelehnt, etwa bei einer Anfrage im Hintergrund):
@@ -151,7 +153,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         // Access-Token abgelaufen: einmal erneuern und wiederholen.
         antwort.close()
         erneuernBlockierend()
-        return chain.proceed(gebaut.newBuilder().header("Authorization", "Bearer $access").build())
+        return kette.proceed(gebaut.newBuilder().header("Authorization", "Bearer $access").build())
     }
 
     /**
@@ -736,6 +738,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     companion object {
         private const val K_BASIS = "basisUrl"
+        private const val HEIMNETZ_VERBINDEN_SEKUNDEN = 5
         private const val K_BENUTZER = "benutzer"
         private const val K_REFRESH = "refreshToken"
         /**
