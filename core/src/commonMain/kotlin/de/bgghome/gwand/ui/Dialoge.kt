@@ -65,6 +65,11 @@ import de.bgghome.webtrees.nativ.res.date_to
 import de.bgghome.webtrees.nativ.res.date_impossible
 import de.bgghome.webtrees.nativ.res.relative_exists
 import de.bgghome.webtrees.nativ.res.relative_link_instead
+import de.bgghome.webtrees.nativ.res.fact_age
+import de.bgghome.webtrees.nativ.res.fact_age_hint
+import de.bgghome.webtrees.nativ.res.birth_offer_title
+import de.bgghome.webtrees.nativ.res.birth_offer_text
+import de.bgghome.webtrees.nativ.res.birth_offer_confirm
 import de.bgghome.webtrees.nativ.api.Person
 import de.bgghome.webtrees.nativ.data.DateForm
 import de.bgghome.webtrees.nativ.data.DatePart
@@ -165,6 +170,13 @@ fun BearbeitenDialoge(s: Zustand, viewModel: GwViewModel) {
             confirmButton = { TextButton(onClick = viewModel::dialogSchliessen) { Text(stringResource(Res.string.cancel)) } },
         )
         is Dialog.DnaNeuDialog -> DnaNeuFormular(d, s, viewModel)
+        is Dialog.GeburtAnbieten -> AlertDialog(
+            onDismissRequest = viewModel::dialogSchliessen,
+            title = { Text(stringResource(WRes.string.birth_offer_title)) },
+            text = { Text(stringResource(WRes.string.birth_offer_text, d.anzeige)) },
+            confirmButton = { TextButton(onClick = { viewModel.geburtEintragen(d) }, enabled = !s.speichert) { Text(stringResource(WRes.string.birth_offer_confirm)) } },
+            dismissButton = { TextButton(onClick = viewModel::dialogSchliessen) { Text(stringResource(Res.string.cancel)) } },
+        )
         is Dialog.LoeschenDialog -> AlertDialog(
             onDismissRequest = viewModel::dialogSchliessen,
             text = { Text(d.text) },
@@ -252,9 +264,10 @@ private fun EreignisFormular(d: Dialog.EreignisDialog, s: Zustand, viewModel: Gw
     var ortText by remember(d) { mutableStateOf(d.ortName) }
     var ortNeu by remember(d) { mutableStateOf<String?>(null) }
     var beschreibung by remember(d) { mutableStateOf(d.beschreibung) }
+    var alter by remember(d) { mutableStateOf(d.alter) }
     val datumOk = datum?.let { runCatching { Schreibhilfe.datum(it) }.isSuccess } ?: true
     Formular(if (d.ereignis == null) Res.string.new_event else Res.string.edit_event, s, viewModel, speichernAktiv = datumOk,
-        onSpeichern = { viewModel.ereignisSpeichern(d, typ, datum, ort, ortNeu, beschreibung) }) {
+        onSpeichern = { viewModel.ereignisSpeichern(d, typ, datum, ort, ortNeu, beschreibung, alter) }) {
         TypWahl(typ, s) { typ = it }
         Text(stringResource(Res.string.field_date), style = MaterialTheme.typography.labelLarge)
         val aktuell = datum
@@ -269,6 +282,12 @@ private fun EreignisFormular(d: Dialog.EreignisDialog, s: Zustand, viewModel: Gw
         }
         OrtFeld(ortText, s, viewModel, onText = { ortText = it; ort = null; ortNeu = it.takeIf { t -> t.isNotBlank() } }, onOrt = { h, name -> ort = h; ortText = name; ortNeu = null })
         Feld(beschreibung, { beschreibung = it }, Res.string.field_description)
+        // Alter beim Tod wie in wtAnd (Sterbebuch: "alt 62 Jahre"); daraus laesst sich die Geburt errechnen
+        if (d.person != null && typ == "Death") OutlinedTextField(
+            alter, { alter = it }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(stringResource(WRes.string.fact_age)) },
+            supportingText = { Text(stringResource(WRes.string.fact_age_hint)) },
+        )
         if (d.ereignis != null && d.person != null) {
             OutlinedButton(onClick = { viewModel.ereignisLoeschen(d) }) { Text(stringResource(Res.string.delete), color = MaterialTheme.colorScheme.error) }
         }

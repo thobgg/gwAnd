@@ -122,6 +122,64 @@ object Schreibhilfe {
         }
     }
 
+    /** Ist das Attribut vom Typ "Alter"? Gramps: AttributeType.AGE = 10, als Objekt oder als Text "Age". */
+    private fun istAlter(a: JsonElement): Boolean {
+        val typ = (a as? JsonObject)?.get("type") ?: return false
+        return when (typ) {
+            is JsonPrimitive -> typ.content == "Age"
+            is JsonObject -> (typ["value"] as? JsonPrimitive)?.content == "10" || (typ["string"] as? JsonPrimitive)?.content == "Age"
+            else -> false
+        }
+    }
+
+    /** Alter am Verweis der Person auf [ereignis] (Attribut "Age"), leer ohne. */
+    fun alterAmVerweis(person: JsonObject, ereignis: String): String {
+        val ref = person.liste("event_ref_list").firstOrNull { it.ref() == ereignis } as? JsonObject ?: return ""
+        val a = (ref["attribute_list"] as? JsonArray).orEmpty().firstOrNull(::istAlter) as? JsonObject ?: return ""
+        return (a["value"] as? JsonPrimitive)?.content.orEmpty()
+    }
+
+    /**
+     * Alter am Verweis setzen, wie der GEDCOM-Import von Gramps es ablegt: Attribut "Age" am EventRef, Wert in GEDCOM-Form.
+     * Leeres [alter] entfernt die Angabe; andere Attribute bleiben.
+     */
+    fun alterSetzen(person: JsonObject, ereignis: String, alter: String): JsonObject {
+        val refs = person.liste("event_ref_list").map { r ->
+            val o = r as? JsonObject
+            if (o == null || r.ref() != ereignis) return@map r
+            val ohne = (o["attribute_list"] as? JsonArray).orEmpty().filterNot(::istAlter)
+            val neu = if (alter.isBlank()) ohne else ohne + buildJsonObject {
+                put("_class", "Attribute")
+                put("private", false)
+                put("type", buildJsonObject { put("_class", "AttributeType"); put("value", 10); put("string", "") })
+                put("value", alter)
+                put("citation_list", JsonArray(emptyList()))
+                put("note_list", JsonArray(emptyList()))
+            }
+            o.mit("attribute_list", JsonArray(neu))
+        }
+        return person.mit("event_ref_list", JsonArray(refs))
+    }
+
+    private val MONATE = listOf("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+    /** Ein genaues Datum der Eingabe in GEDCOM-Form ("11 DEC 1831", "1831") fuer die Rechnung mit dem Alter; sonst null. */
+    fun gedcomDatum(f: DateForm?): String? {
+        if (f == null || f.qualifier != DateQualifier.EXACT) return null
+        val jahr = f.first.year.trim().toIntOrNull()?.takeIf { it > 0 } ?: return null
+        val monat = f.first.month.takeIf { it in 1..12 } ?: return "$jahr"
+        val tag = f.first.day.trim().toIntOrNull()?.takeIf { it > 0 }
+        return listOfNotNull(tag?.toString(), MONATE[monat - 1], "$jahr").joinToString(" ")
+    }
+
+    /** "CAL 1768" oder "CAL 12 MAR 1768" als berechnetes Datum der Eingabe; anderer Kalender oder Unlesbares: null. */
+    fun ausGedcomBerechnet(gedcom: String): DateForm? {
+        val m = Regex("""^CAL (?:(\d{1,2}) )?(?:([A-Z]{3}) )?(\d{1,4})$""").matchEntire(gedcom.trim()) ?: return null
+        val monat = m.groupValues[2].takeIf { it.isNotEmpty() }?.let { MONATE.indexOf(it) + 1 } ?: 0
+        if (m.groupValues[2].isNotEmpty() && monat == 0) return null
+        return DateForm(DateQualifier.CALCULATED, DatePart(m.groupValues[1], monat, m.groupValues[3]))
+    }
+
     /** Handle der Geburt bzw. des Todes, auf die `birth_ref_index`/`death_ref_index` der Person zeigt, sonst null. */
     fun hauptereignis(person: JsonObject, typ: String): String? {
         val schluessel = when (typ) { "Birth" -> "birth_ref_index"; "Death" -> "death_ref_index"; else -> return null }

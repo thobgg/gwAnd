@@ -176,3 +176,31 @@ class HauptereignisTest {
         assertFalse(Schreibhilfe.ereignisLeer(json("""{"date":{"dateval":[0,0,0,false]},"place":"p1"}""")))
     }
 }
+
+class AlterTest {
+    private fun json(s: String) = kotlinx.serialization.json.Json.parseToJsonElement(s) as kotlinx.serialization.json.JsonObject
+
+    @Test
+    fun alterAmVerweisWieGramps() {
+        val p = json("""{"event_ref_list":[{"_class":"EventRef","ref":"t","attribute_list":[{"_class":"Attribute","type":{"_class":"AttributeType","value":5,"string":""},"value":"x"}]}]}""")
+        val mit = Schreibhilfe.alterSetzen(p, "t", "72y 3m")
+        assertEquals("72y 3m", Schreibhilfe.alterAmVerweis(mit, "t"))
+        assertEquals(2, mit["event_ref_list"].toString().split("\"_class\":\"Attribute\"").size - 1, "anderes Attribut bleibt")
+        assertEquals("80y", Schreibhilfe.alterAmVerweis(Schreibhilfe.alterSetzen(mit, "t", "80y"), "t"))
+        assertEquals("", Schreibhilfe.alterAmVerweis(Schreibhilfe.alterSetzen(mit, "t", ""), "t"))
+        // aus Gramps Desktop als Text
+        assertEquals("62y", Schreibhilfe.alterAmVerweis(json("""{"event_ref_list":[{"ref":"t","attribute_list":[{"type":"Age","value":"62y"}]}]}"""), "t"))
+    }
+
+    @Test
+    fun geburtAusTodUndAlter() {
+        assertEquals("11 DEC 1831", Schreibhilfe.gedcomDatum(DateForm(DateQualifier.EXACT, DatePart("11", 12, "1831"))))
+        assertNull(Schreibhilfe.gedcomDatum(DateForm(DateQualifier.ABOUT, DatePart("", 0, "1831"))))
+        val v = de.bgghome.webtrees.nativ.data.GeburtAusAlter.vorschlag("11 DEC 1831", "62y")!!
+        val f = Schreibhilfe.ausGedcomBerechnet(v.gedcom)!!
+        assertEquals(DateQualifier.CALCULATED, f.qualifier)
+        assertEquals("1769", f.first.year)
+        assertEquals(DatePart("12", 3, "1768"), Schreibhilfe.ausGedcomBerechnet("CAL 12 MAR 1768")!!.first)
+        assertNull(Schreibhilfe.ausGedcomBerechnet("CAL @#DJULIAN@ 1500"))
+    }
+}

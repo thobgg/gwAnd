@@ -254,7 +254,12 @@ sealed interface Dialog {
         val beschreibung: String,
         val stand: Long?,
         val personStand: Long?,
+        /** Alter beim Ereignis in GEDCOM-Form ("72y 3m"), wie Gramps es als Attribut "Age" am Verweis speichert; nur beim Tod. */
+        val alter: String = "",
     ) : Dialog
+
+    /** Nach dem Speichern eines Todes mit Alter, wenn die Geburt fehlt: die errechnete Geburt anbieten (wie wtAnd). */
+    data class GeburtAnbieten(val person: String, val anzeige: String, val datum: DateForm) : Dialog
 
     data class VerwandterDialog(val zu: String, val zuName: String, val geschlechtZu: Int, val art: Verwandtschaftsart?, val familie: String? = null) : Dialog
 

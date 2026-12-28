@@ -136,12 +136,15 @@ fun GwViewModel.ereignisBearbeiten(e: ZeitleistenEintrag) {
     viewModelScope.launch(sicher) {
         val roh = client.roh("events", e.handle)
         val datum = roh["date"] as? JsonObject
+        val typRoh = roh.text("type").ifEmpty { e.type }
+        // Alter steht in Gramps am Verweis der Person (Attribut "Age"); angeboten wird das Feld beim Tod
+        val alter = if (typRoh == "Death") runCatching { Schreibhilfe.alterAmVerweis(client.roh("people", p.handle), e.handle) }.getOrDefault("") else ""
         zustand.update {
             it.copy(dialog = Dialog.EreignisDialog(
                 person = p.handle, familie = null, ereignis = e.handle, typ = roh.text("type").ifEmpty { e.type },
                 datum = Schreibhilfe.eingabe(datum), datumText = e.date, ort = roh.text("place").ifEmpty { null },
                 ortName = e.place?.anzeigename.orEmpty().ifEmpty { e.place?.name.orEmpty() }, beschreibung = roh.text("description"),
-                stand = roh.stand(), personStand = p.change,
+                stand = roh.stand(), personStand = p.change, alter = alter,
             ))
         }
     }
@@ -152,16 +155,50 @@ fun GwViewModel.neuesFamilienereignis(familie: String) = zustand.update {
     it.copy(dialog = Dialog.EreignisDialog(null, familie, null, "Marriage", DateForm(), "", null, "", "", null, null))
 }
 
-fun GwViewModel.ereignisSpeichern(d: Dialog.EreignisDialog, typ: String, datum: DateForm?, ort: String?, ortNeu: String?, beschreibung: String) {
-    speichern {
+fun GwViewModel.ereignisSpeichern(d: Dialog.EreignisDialog, typ: String, datum: DateForm?, ort: String?, ortNeu: String?, beschreibung: String, alterEingabe: String = "") {
+    var angebot: Dialog.GeburtAnbieten? = null
+    speichern(nachher = { angebot?.let { a -> zustand.update { it.copy(dialog = a) } } }) {
         val ortHandle = ortNeu?.takeIf { it.isNotBlank() }?.let { bearbeiten.ortAnlegen(it) } ?: ort
         val datumJson = datum?.let(Schreibhilfe::datum)
-        when {
-            d.ereignis != null -> bearbeiten.ereignisAendern(d.ereignis, d.stand, typ, datumJson, datumAendern = datum != null, ort = ortHandle, beschreibung = beschreibung)
-            d.familie != null -> bearbeiten.familienereignisAnlegen(d.familie, typ, datumJson, ortHandle, beschreibung)
+        val handle = when {
+            d.ereignis != null -> { bearbeiten.ereignisAendern(d.ereignis, d.stand, typ, datumJson, datumAendern = datum != null, ort = ortHandle, beschreibung = beschreibung); d.ereignis }
+            d.familie != null -> { bearbeiten.familienereignisAnlegen(d.familie, typ, datumJson, ortHandle, beschreibung); null }
             d.person != null -> bearbeiten.ereignisAnlegen(d.person, d.personStand, typ, datumJson, ortHandle, beschreibung)
+            else -> null
+        }
+        if (d.person != null && handle != null && typ == "Death") {
+            // Alter wie wtAnd eingeben ("72", "72 J 3 M", "totgeboren"), gespeichert in GEDCOM-Form wie beim Import in Gramps
+            val alter = de.bgghome.webtrees.nativ.data.Altersangabe.zuGedcom(alterEingabe)
+            if (alter != d.alter) client.aendern("people", d.person) { Schreibhilfe.alterSetzen(it, handle, alter) }
+            angebot = geburtAngebot(d.person, datum, alter)
         }
     }
+}
+
+/**
+ * Die errechnete Geburt zu einem eben gespeicherten Tod (wie wtAnd): nur wenn die Person keine datierte Geburt und keine
+ * datierte Taufe hat und Sterbedatum und Alter eine Rechnung erlauben. Eingetragen wird nur auf Bestaetigung.
+ */
+private suspend fun GwViewModel.geburtAngebot(person: String, tod: DateForm?, alter: String): Dialog.GeburtAnbieten? {
+    val v = de.bgghome.webtrees.nativ.data.GeburtAusAlter.vorschlag(Schreibhilfe.gedcomDatum(tod) ?: return null, alter) ?: return null
+    val form = Schreibhilfe.ausGedcomBerechnet(v.gedcom) ?: return null
+    val p = client.roh("people", person)
+    val refs = (p["event_ref_list"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+        .mapNotNull { ((it as? JsonObject)?.get("ref") as? JsonPrimitive)?.content }
+    for (h in refs) {
+        val e = runCatching { client.roh("events", h) }.getOrNull() ?: continue
+        if (e.text("type") in setOf("Birth", "Baptism", "Christening")) {
+            // dateval: Tag, Monat, Jahr, Doppeljahr - ein Jahr genuegt als "datiert"
+            val werte = ((e["date"] as? JsonObject)?.get("dateval") as? kotlinx.serialization.json.JsonArray).orEmpty()
+            if (((werte.getOrNull(2) as? JsonPrimitive)?.content?.toIntOrNull() ?: 0) > 0) return null
+        }
+    }
+    return Dialog.GeburtAnbieten(person, v.anzeige, form)
+}
+
+/** Die angebotene errechnete Geburt eintragen; eine blosse Geburt ohne Angaben wird dabei ergaenzt. */
+fun GwViewModel.geburtEintragen(a: Dialog.GeburtAnbieten) = speichern {
+    bearbeiten.ereignisAnlegen(a.person, null, "Birth", Schreibhilfe.datum(a.datum), null, "")
 }
 
 fun GwViewModel.ereignisLoeschen(d: Dialog.EreignisDialog) {
