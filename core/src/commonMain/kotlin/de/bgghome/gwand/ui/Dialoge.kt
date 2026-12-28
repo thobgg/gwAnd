@@ -63,6 +63,8 @@ import de.bgghome.webtrees.nativ.res.date_estimated
 import de.bgghome.webtrees.nativ.res.date_calculated
 import de.bgghome.webtrees.nativ.res.date_to
 import de.bgghome.webtrees.nativ.res.date_impossible
+import de.bgghome.webtrees.nativ.res.relative_exists
+import de.bgghome.webtrees.nativ.res.relative_link_instead
 import de.bgghome.webtrees.nativ.api.Person
 import de.bgghome.webtrees.nativ.data.DateForm
 import de.bgghome.webtrees.nativ.data.DatePart
@@ -368,6 +370,13 @@ private fun VerwandterFormular(d: Dialog.VerwandterDialog, s: Zustand, viewModel
     var geburt by remember(d) { mutableStateOf(DateForm()) }
     val datumOk = runCatching { Schreibhilfe.datum(geburt) }.isSuccess
     val bereit = if (vorhanden) gewaehlt != null else (vorname.isNotBlank() || nachname.isNotBlank()) && datumOk
+    // Gibt es die Person vielleicht schon? Nach kurzer Pause beim Tippen suchen (gleicher Vor- und Nachname).
+    var dubletten by remember(d) { mutableStateOf(emptyList<Person>()) }
+    androidx.compose.runtime.LaunchedEffect(vorname, nachname, vorhanden) {
+        if (vorhanden || vorname.isBlank() || nachname.isBlank()) { dubletten = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(500)
+        dubletten = viewModel.gleichnamige(vorname, nachname, ohne = d.zu)
+    }
     Formular(Res.string.add_relative, s, viewModel, speichernAktiv = bereit, onSpeichern = {
         val g = when (art) { Verwandtschaftsart.Vater -> 1; Verwandtschaftsart.Mutter -> 0; else -> geschlecht }
         viewModel.verwandterSpeichern(d, art,
@@ -393,6 +402,16 @@ private fun VerwandterFormular(d: Dialog.VerwandterDialog, s: Zustand, viewModel
         } else {
             Feld(vorname, { vorname = it }, Res.string.field_given)
             Feld(nachname, { nachname = it }, Res.string.field_surname)
+            if (dubletten.isNotEmpty()) {
+                Text(stringResource(WRes.string.relative_exists), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                dubletten.forEach { p ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.name + if (p.lifespan.isNotBlank()) "  (${p.lifespan})" else "", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                        // statt neu anzulegen: als vorhandene Person waehlen, gespeichert wird erst mit "Speichern"
+                        TextButton(onClick = { gewaehlt = p; vorhanden = true }) { Text(stringResource(WRes.string.relative_link_instead)) }
+                    }
+                }
+            }
             if (art == Verwandtschaftsart.Partner || art == Verwandtschaftsart.Kind) GeschlechtWahl(geschlecht) { geschlecht = it }
             Text(stringResource(Res.string.birth_optional), style = MaterialTheme.typography.titleSmall)
             DatumFeld(geburt) { geburt = it }

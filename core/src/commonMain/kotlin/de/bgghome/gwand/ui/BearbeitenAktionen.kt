@@ -298,6 +298,17 @@ fun GwViewModel.personVorschlaege(text: String) = vorschlagen {
     zustand.update { it.copy(personVorschlaege = personen) }
 }
 
+/**
+ * Dublettenwarnung beim Anlegen eines Verwandten (wie wtAnd): Personen mit gleichem Nachnamen, deren Vorname mit dem
+ * getippten beginnt; gesucht wird ueber den Nachnamen, weil die Namenssuche von Gramps die Reihenfolge der Teile kennt.
+ */
+suspend fun GwViewModel.gleichnamige(vorname: String, nachname: String, ohne: String): List<Person> {
+    val vn = vorname.trim().lowercase(); val fn = nachname.trim().lowercase()
+    if (vn.isEmpty() || fn.isEmpty()) return emptyList()
+    return runCatching { client.personen(nachname.trim(), 1, 100).eintraege.map(anzeige::person) }.getOrDefault(emptyList())
+        .filter { it.xref != ohne && !it.isPrivate && it.given.lowercase().startsWith(vn) && it.surname.lowercase() == fn }.take(3)
+}
+
 fun GwViewModel.quellVorschlaege(text: String) = vorschlagen {
     zustand.update { it.copy(quellVorschlaege = client.quellen(text, 1, 30).eintraege) }
 }
