@@ -128,10 +128,19 @@ private const val IMPORT_NOTIZ = "GEDCOM import"
 @Composable
 fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Boolean = false) {
     var menue by remember { mutableStateOf(false) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Handy quer: wenig Hoehe - flache Kopfzeile, Kopf in einer Zeile mit kleinem Bild
+    val flach = !eingebettet && maxHeight < 480.dp
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(p.anzeige?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = {
+                    Text(p.anzeige?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = if (flach) MaterialTheme.typography.titleMedium else androidx.compose.ui.text.TextStyle.Default)
+                },
+                expandedHeight = if (flach) 48.dp else androidx.compose.material3.TopAppBarDefaults.TopAppBarExpandedHeight,
+                // Neben Baum oder Liste liegt die Statusleiste schon ueber der Kopfzeile des Hauptbildschirms
+                windowInsets = if (eingebettet) androidx.compose.foundation.layout.WindowInsets(0) else androidx.compose.material3.TopAppBarDefaults.windowInsets,
                 navigationIcon = {
                     IconButton(onClick = { viewModel.zurueck() }) {
                         Icon(if (eingebettet) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.profile_back))
@@ -178,7 +187,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { if (p.laedt) CircularProgressIndicator() }
                 return@Column
             }
-            Kopf(p, viewModel)
+            Kopf(p, viewModel, flach)
             val reiter = listOf(Res.string.tab_life, Res.string.tab_family, Res.string.tab_photos, Res.string.tab_sources, Res.string.tab_notes, Res.string.tab_map)
             PrimaryScrollableTabRow(selectedTabIndex = p.reiter, edgePadding = 8.dp) {
                 reiter.forEachIndexed { i, r ->
@@ -209,11 +218,24 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
             }
         }
     }
+    }
 }
 
 @Composable
-private fun Kopf(p: Profil, viewModel: GwViewModel) {
+private fun Kopf(p: Profil, viewModel: GwViewModel, flach: Boolean = false) {
     val a = p.anzeige ?: return
+    if (flach) {
+        // Eine Zeile: kleines Bild, Lebensjahre, Verwandtschaft, Kennung (der Name steht schon in der Kopfzeile)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.clickable(enabled = a.thumb != null) { viewModel.profilFotos(0) }) { Avatar(a, 40.dp) }
+            if (a.lifespan.isNotBlank()) Text(a.lifespan, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (p.verwandtschaft.isNotBlank()) Text(stringResource(Res.string.profile_relation, p.verwandtschaft), Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            p.person?.grampsId?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) }
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.clickable(enabled = a.thumb != null) { viewModel.profilFotos(0) }) { Avatar(a, 88.dp) }
         Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

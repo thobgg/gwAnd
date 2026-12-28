@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -77,6 +81,9 @@ import org.jetbrains.compose.resources.stringResource
 /** Ab dieser Breite steht das Profil neben dem Baum (Tablet, Handy quer). */
 private val TABLET_BREITE = 840.dp
 
+/** Unter dieser Hoehe gilt der Bildschirm als flach (Handy quer, wie wtAnd). */
+private val FLACH_HOEHE = 480.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
@@ -91,7 +98,10 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val breit = maxWidth >= TABLET_BREITE
-        val profilDaneben = breit && s.bereich == Bereich.Baum && s.profil != null && s.detail == null
+        // Handy quer: wenig Hoehe - Kopfzeile und untere Leiste flach, die Baumleiste wandert in die Kopfzeile
+        val flach = !breit && maxHeight < FLACH_HOEHE
+        // Tablet: das Profil steht neben dem Baum und neben der Personenliste
+        val profilDaneben = breit && (s.bereich == Bereich.Baum || s.bereich == Bereich.Personen) && s.profil != null && s.detail == null
 
         when {
             s.gesichter != null -> GesichterSeite(s.gesichter, s, viewModel)
@@ -105,8 +115,12 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
                 BaumSeite(s, viewModel, ansicht, kompakt = !breit)
             }
             else -> Scaffold(
-                topBar = { Kopfzeile(s, viewModel) },
-                bottomBar = { UntereLeiste(s.bereich, viewModel::bereich) },
+                topBar = { Kopfzeile(s, viewModel, flach) },
+                bottomBar = {
+                    // Tablet: ein Profil neben Baum oder Liste gehoert zu diesem Bereich und schliesst beim Wechsel
+                    val waehlen: (Bereich) -> Unit = { b -> if (profilDaneben && b != s.bereich) viewModel.profilSchliessen(); viewModel.bereich(b) }
+                    if (flach) FlacheLeiste(s.bereich, waehlen) else UntereLeiste(s.bereich, waehlen)
+                },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { innen ->
                 androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(innen)) {
@@ -115,8 +129,14 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
                 Box(Modifier.fillMaxSize()) {
                     when (s.bereich) {
-                        Bereich.Start -> Startseite(s, viewModel)
-                        Bereich.Personen -> PersonenSeite(s, viewModel)
+                        Bereich.Start -> Startseite(s, viewModel, breit)
+                        Bereich.Personen -> if (profilDaneben) {
+                            Row(Modifier.fillMaxSize()) {
+                                Box(Modifier.weight(1f).fillMaxHeight()) { PersonenSeite(s, viewModel) }
+                                VerticalDivider()
+                                Box(Modifier.width(440.dp).fillMaxHeight()) { ProfilSeite(s.profil!!, s, viewModel, eingebettet = true) }
+                            }
+                        } else PersonenSeite(s, viewModel)
                         Bereich.Fotos -> FotoSeite(s, viewModel)
                         Bereich.Mehr -> MehrSeite(s, viewModel)
                         Bereich.Baum -> if (profilDaneben) {
@@ -125,7 +145,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
                                 VerticalDivider()
                                 Box(Modifier.width(440.dp).fillMaxHeight()) { ProfilSeite(s.profil!!, s, viewModel, eingebettet = true) }
                             }
-                        } else BaumSeite(s, viewModel, ansicht, kompakt = !breit)
+                        } else BaumSeite(s, viewModel, ansicht, kompakt = !breit, flach = flach)
                     }
                 }
                 }
@@ -155,12 +175,21 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Kopfzeile(s: Zustand, viewModel: GwViewModel) {
+private fun Kopfzeile(s: Zustand, viewModel: GwViewModel, flach: Boolean = false) {
     var menue by remember { mutableStateOf(false) }
     TopAppBar(
-        title = { Text(s.baumName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = {
+            Text(s.baumName, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = if (flach) MaterialTheme.typography.titleMedium else androidx.compose.ui.text.TextStyle.Default)
+        },
         colors = kopfFarben(),
+        expandedHeight = if (flach) 48.dp else androidx.compose.material3.TopAppBarDefaults.TopAppBarExpandedHeight,
         actions = {
+            if (flach && s.bereich == Bereich.Baum && !s.baumVollbild) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onPrimary,
+                ) { BaumWerkzeuge(s, viewModel) }
+            }
             IconButton(onClick = {
                 when (s.bereich) {
                     Bereich.Start -> viewModel.startseiteLaden()
@@ -203,6 +232,41 @@ private fun UntereLeiste(aktiv: Bereich, waehlen: (Bereich) -> Unit) {
             Triple(Bereich.Mehr, Icons.Default.List, Res.string.nav_more),
         )) {
             Eintrag(b == aktiv, symbol, text) { waehlen(b) }
+        }
+    }
+}
+
+/** Untere Leiste fuer wenig Hoehe (Handy quer): Symbol und Wort nebeneinander, 44 dp hoch. */
+@Composable
+private fun FlacheLeiste(aktiv: Bereich, waehlen: (Bereich) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().height(44.dp)) {
+            for ((b, symbol, text) in listOf(
+                Triple(Bereich.Start, Icons.Default.Home, Res.string.nav_start),
+                Triple(Bereich.Baum, BaumSymbol, Res.string.nav_tree),
+                Triple(Bereich.Personen, Icons.Default.Search, Res.string.nav_people),
+                Triple(Bereich.Fotos, FotoSymbol, Res.string.nav_photos),
+                Triple(Bereich.Mehr, Icons.Default.List, Res.string.nav_more),
+            )) {
+                val an = b == aktiv
+                Row(
+                    Modifier.weight(1f).fillMaxHeight().clickable { waehlen(b) },
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Row(
+                        Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                            .background(if (an) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                            .padding(horizontal = 14.dp, vertical = 4.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(symbol, null, Modifier.size(20.dp))
+                        Text(stringResource(text), style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                            fontWeight = if (an) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal)
+                    }
+                }
+            }
         }
     }
 }

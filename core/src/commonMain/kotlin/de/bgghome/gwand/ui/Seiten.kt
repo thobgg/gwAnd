@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,9 +79,24 @@ import java.time.LocalDate
 // ── Start ────────────────────────────────────────────────────────────
 
 @Composable
-fun Startseite(s: Zustand, viewModel: GwViewModel) {
+fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
+    if (breit) {
+        // Tablet: links die Jahrestage, rechts zuletzt angesehen, Lesezeichen und zuletzt geaendert
+        Row(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { jahrestageAbschnitt(s, viewModel) }
+            androidx.compose.material3.VerticalDivider()
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { weitereAbschnitte(s, viewModel) }
+        }
+    } else {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            jahrestageAbschnitt(s, viewModel)
+            weitereAbschnitte(s, viewModel)
+        }
+    }
+}
+
+private fun LazyListScope.jahrestageAbschnitt(s: Zustand, viewModel: GwViewModel) {
     val heute = LocalDate.now()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         // Ueberschrift mit Filter "Nur Lebende" (wie in wtAnd)
         item(key = "jahrestage-kopf") {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -123,6 +139,9 @@ fun Startseite(s: Zustand, viewModel: GwViewModel) {
                 }
             }
         }
+}
+
+private fun LazyListScope.weitereAbschnitte(s: Zustand, viewModel: GwViewModel) {
         if (s.zuletztGesehen.isNotEmpty()) {
             abschnitt(Res.string.home_seen)
             item {
@@ -139,7 +158,6 @@ fun Startseite(s: Zustand, viewModel: GwViewModel) {
         }
         personenAbschnitt(Res.string.home_bookmarks, s.lesezeichen, viewModel, "l")
         personenAbschnitt(Res.string.home_changed, s.zuletztGeaendert, viewModel, "a")
-    }
 }
 
 private fun LazyListScope.abschnitt(titel: StringResource) {

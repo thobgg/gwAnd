@@ -62,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
  * Mitte, die Symbole ueber und unter den Karten laden weitere Generationen) oder als Faecher der Vorfahren.
  */
 @Composable
-fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt: Boolean) {
+fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt: Boolean, flach: Boolean = false) {
     if (s.wurzel == null) {
         // Ohne Startperson (Baum auf dem Server ohne Startperson, Konto ohne eigene Wahl) sonst nur eine leere Flaeche
         if (s.startperson == null) KeineStartperson(viewModel)
@@ -77,7 +77,8 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
         } else null
     }
     Column(Modifier.fillMaxSize()) {
-    if (!s.baumVollbild) {
+    // Handy quer (flach): die Knoepfe der Leiste stehen in der Kopfzeile, die Hoehe bleibt dem Baum
+    if (!s.baumVollbild && !flach) {
         BaumLeiste(s, viewModel, kurz = kompakt)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -104,7 +105,7 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
         }
         val arten = listOf(BaumArt.Sanduhr to Res.string.tree_hourglass, BaumArt.Faecher to Res.string.tree_fan)
         // Unten links, neben den runden Knoepfen der Baumansicht: oben wuerde er Karten verdecken
-        SingleChoiceSegmentedButtonRow(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 20.dp).width(220.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (flach) 8.dp else 20.dp).width(220.dp)) {
             arten.forEachIndexed { i, (art, text) ->
                 SegmentedButton(selected = s.baumArt == art, onClick = { viewModel.baumArt(art) }, shape = SegmentedButtonDefaults.itemShape(i, arten.size)) {
                     Text(stringResource(text), maxLines = 1)
@@ -134,13 +135,7 @@ private fun KeineStartperson(viewModel: GwViewModel) {
 private fun BaumLeiste(s: Zustand, viewModel: GwViewModel, kurz: Boolean) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (s.wurzelVerlauf.isNotEmpty()) IconButton(onClick = viewModel::vorigeMitte) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(WRes.string.action_back))
-            }
-            val start = s.startperson
-            if (start != null && start != s.wurzel) IconButton(onClick = viewModel::zurStartperson) {
-                Icon(Icons.Default.Person, stringResource(WRes.string.tree_home))
-            }
+            BaumZurueck(s, viewModel)
             Spacer(Modifier.weight(1f))
             Generationen(s, viewModel, kurz)
             Baumansicht(s, viewModel)
@@ -148,11 +143,35 @@ private fun BaumLeiste(s: Zustand, viewModel: GwViewModel, kurz: Boolean) {
     }
 }
 
+/** Die Knoepfe der Leiste fuer die Kopfzeile (Handy quer): zurueck, Startperson, Generationen, Ansicht. */
 @Composable
-private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean) {
+internal fun BaumWerkzeuge(s: Zustand, viewModel: GwViewModel) {
+    if (s.wurzel == null) return
+    BaumZurueck(s, viewModel)
+    // In der Kopfzeile steht der Text auf der Kopffarbe: in deren Schriftfarbe statt in der Akzentfarbe
+    Generationen(s, viewModel, kurz = true, textFarbe = androidx.compose.material3.LocalContentColor.current)
+    Baumansicht(s, viewModel)
+}
+
+@Composable
+private fun BaumZurueck(s: Zustand, viewModel: GwViewModel) {
+    if (s.wurzelVerlauf.isNotEmpty()) IconButton(onClick = viewModel::vorigeMitte) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(WRes.string.action_back))
+    }
+    val start = s.startperson
+    if (start != null && start != s.wurzel) IconButton(onClick = viewModel::zurStartperson) {
+        Icon(Icons.Default.Person, stringResource(WRes.string.tree_home))
+    }
+}
+
+@Composable
+private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
+                         textFarbe: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
     var offen by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { offen = true }) {
+        TextButton(onClick = { offen = true },
+            colors = if (textFarbe == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.ButtonDefaults.textButtonColors()
+            else androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = textFarbe)) {
             Text(if (kurz) "${s.ahnenGenerationen}" else generationenText(s.ahnenGenerationen), maxLines = 1, softWrap = false)
             Icon(Icons.Default.ArrowDropDown, null)
         }
