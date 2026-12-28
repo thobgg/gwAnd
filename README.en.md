@@ -83,7 +83,7 @@ depend on what the server has enabled. Android 8.0 or later.
 Or Gramps Desktop 6.0 with the extension [Mobile Access](https://github.com/thobgg/api4gramps-desktop) (preview): gwAnd
 connects by QR code in the home network. Changes arrive in Gramps as proposals and are saved only after accepting them.
 
-<img src="docs/screenshots/desktop-gramplet-en.webp" width="49%" alt="Mobile Access gramplet in Gramps Desktop">
+<img src="https://raw.githubusercontent.com/thobgg/api4gramps-desktop/main/docs/bilder/gramplet-en.webp" width="49%" alt="Mobile Access gramplet in Gramps Desktop">
 <img src="docs/screenshots/desktop-tablet-baum-en.webp" width="49%" alt="gwAnd on a tablet with a family tree from Gramps Desktop">
 
 Sign-in with user name and password or via OIDC (single sign-on such as Authentik or Keycloak, server with API 3.21 or newer).
