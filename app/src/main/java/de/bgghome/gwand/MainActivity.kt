@@ -37,6 +37,15 @@ class MainActivity : ComponentActivity() {
         (application as GwApp).qrStarten = { qrScan.launch(Intent(this, QrScanActivity::class.java)) }
         de.bgghome.webtrees.nativ.Sprache.anwenden()
         enableEdgeToEdge()
+        // Handy quer (wie im Hauptbildschirm: Hoehe unter 480 dp): Statusleiste ausblenden, ein Wisch vom Rand holt sie
+        // kurz zurueck (Immersive Mode nach den Android-Richtlinien). Die Activity entsteht beim Drehen neu.
+        val steuerung = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+        if (resources.configuration.screenHeightDp < 480) {
+            steuerung.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            steuerung.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        } else {
+            steuerung.show(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+        }
         if (savedInstanceState == null) { geteilterText(intent); anmeldeRuecksprung(intent) }
         setContent { de.bgghome.webtrees.nativ.Sprache.Umgebung { GwRoot(viewModel) } }
     }
