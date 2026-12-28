@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="qr_hinweis">Kamera auf den QR-Code in Gramps Desktop richten (Gramplet „gwAnd-Dienst“).</string>
+    <string name="qr_hinweis">Kamera auf den QR-Code in Gramps Desktop richten (Gramplet „Mobile Access“).</string>
     <string name="qr_fremd">Dieser QR-Code ist nicht von Gramps Desktop.</string>
 </resources>

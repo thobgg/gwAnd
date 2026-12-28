@@ -56,6 +56,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
 
 /** Ein geoeffnetes PDF. PdfRenderer zeichnet nur eine Seite zur Zeit - darum das Schloss. */
 private class Dokument(private val datei: File) {
@@ -112,7 +113,7 @@ actual fun PdfAnsicht(pdf: PdfAnzeige, onClose: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(pdf.titel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 dokument?.let {
-                    Text(stringResource(WRes.string.pdf_pages, it.seiten), style = MaterialTheme.typography.bodySmall,
+                    Text(pluralStringResource(WRes.plurals.pdf_pages, it.seiten, it.seiten), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

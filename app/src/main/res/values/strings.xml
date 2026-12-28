@@ -2,6 +2,6 @@
 <resources>
     <!-- Nur fuer das Manifest (android:label). Alle anderen Texte liegen als Compose-Ressourcen in core/. -->
     <string name="app_name" translatable="false">gwAnd</string>
-    <string name="qr_hinweis">Point the camera at the QR code in Gramps Desktop (gwAnd-Dienst gramplet).</string>
+    <string name="qr_hinweis">Point the camera at the QR code in Gramps Desktop (Mobile Access gramplet).</string>
     <string name="qr_fremd">This QR code is not from Gramps Desktop.</string>
 </resources>

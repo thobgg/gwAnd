@@ -41,6 +41,22 @@ class SchreibhilfeTest {
     }
 
     @Test
+    fun geschaetztBerechnetUndSpanne() {
+        fun d(f: DateForm) = Schreibhilfe.datum(f)!!
+        fun int(o: kotlinx.serialization.json.JsonObject, k: String) = o[k].toString().toInt()
+        val est = d(DateForm(DateQualifier.ESTIMATED, DatePart("", 0, "1850")))
+        assertEquals(0, int(est, "modifier")); assertEquals(1, int(est, "quality"))
+        val cal = d(DateForm(DateQualifier.CALCULATED, DatePart("", 0, "1850")))
+        assertEquals(0, int(cal, "modifier")); assertEquals(2, int(cal, "quality"))
+        val spanne = d(DateForm(DateQualifier.FROM_TO, DatePart("", 0, "1850"), DatePart("", 0, "1860")))
+        assertEquals(5, int(spanne, "modifier")); assertEquals(8, spanne["dateval"]!!.toString().split(",").size)
+        val ab = d(DateForm(DateQualifier.FROM_TO, DatePart("", 0, "1850")))
+        assertEquals(7, int(ab, "modifier")); assertEquals(4, ab["dateval"]!!.toString().split(",").size)
+        // Bearbeiten laesst solche Daten bisher unangetastet (die Auswahl kennt sie noch nicht)
+        assertNull(Schreibhilfe.eingabe(est))
+    }
+
+    @Test
     fun nichtDarstellbaresDatumBleibt() {
         // geschaetzt (quality 1), julianisch, Zeitraum "von … bis" (modifier 5), reiner Text: nicht als Eingabe darstellbar
         assertNull(Schreibhilfe.eingabe(json("""{"dateval":[0,0,1850,false],"modifier":0,"quality":1,"calendar":0}""")))

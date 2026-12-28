@@ -40,7 +40,7 @@ class Anzeige(
             sex = geschlecht(p),
             isDead = !tod.leer,
             isPrivate = p.private,
-            lifespan = lebensdaten(geburt, tod),
+            lifespanServer = lebensdaten(geburt, tod),
             birth = ereignis(geburt),
             death = ereignis(tod),
             thumb = bild(p),

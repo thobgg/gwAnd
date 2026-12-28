@@ -114,7 +114,7 @@ fun Startseite(s: Zustand, viewModel: GwViewModel) {
                         val wann = when (val n = tageBis(heute, j.monat, j.tag)) {
                             0 -> stringResource(WRes.string.anniv_today)
                             1 -> stringResource(WRes.string.anniv_tomorrow)
-                            else -> stringResource(WRes.string.anniv_in_days, n) + " · %02d.%02d.".format(j.tag, j.monat)
+                            else -> pluralStringResource(WRes.plurals.anniv_in_days, n, n) + " · %02d.%02d.".format(j.tag, j.monat)
                         }
                         val lebend = if (j.lebend) " · " + stringResource(Res.string.home_living) else ""
                         Text("${j.art} · $wann$lebend", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

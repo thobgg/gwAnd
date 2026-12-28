@@ -27,5 +27,8 @@ rootProject.name = "gwAnd"
 // app/           — Android-Huelle.
 include(":shared")
 project(":shared").projectDir = file("app4webtrees/shared")
+// shared/ braucht auf dem Desktop (Tests) die Bausteine der PC-Oberflaeche aus app4webtrees (ab wtAnd 2.x)
+include(":deskui")
+project(":deskui").projectDir = file("app4webtrees/deskui")
 include(":core")
 include(":app")

@@ -37,7 +37,13 @@ object Schreibhilfe {
     const val MOD_NACH = 2
     const val MOD_ETWA = 3
     const val MOD_ZWISCHEN = 4
+    const val MOD_SPANNE = 5
     const val MOD_TEXT = 6
+    const val MOD_AB = 7
+
+    /** Gramps-Qualitaet: geschaetzt, berechnet. */
+    const val QUAL_GESCHAETZT = 1
+    const val QUAL_BERECHNET = 2
 
     /** Datumseingabe (Genauigkeit plus Tag/Monat/Jahr) als Gramps-Datum; null = kein Datum, Fehler = unvollstaendig. */
     fun datum(form: DateForm): JsonObject? {
@@ -49,15 +55,23 @@ object Schreibhilfe {
             DateQualifier.BEFORE -> MOD_VOR
             DateQualifier.AFTER -> MOD_NACH
             DateQualifier.BETWEEN -> MOD_ZWISCHEN
+            DateQualifier.CALCULATED, DateQualifier.ESTIMATED -> MOD_KEINER
+            // von … bis; ohne Enddatum nur "von"
+            DateQualifier.FROM_TO -> if (teil(form.second) == null) MOD_AB else MOD_SPANNE
         }
-        val werte = if (form.qualifier == DateQualifier.BETWEEN) {
+        val qualitaet = when (form.qualifier) {
+            DateQualifier.ESTIMATED -> QUAL_GESCHAETZT
+            DateQualifier.CALCULATED -> QUAL_BERECHNET
+            else -> 0
+        }
+        val werte = if (modifikator == MOD_ZWISCHEN || modifikator == MOD_SPANNE) {
             erstes + (teil(form.second) ?: throw IllegalArgumentException("Datum unvollständig"))
         } else erstes
         return buildJsonObject {
             put("_class", "Date")
             put("calendar", 0)
             put("modifier", modifikator)
-            put("quality", 0)
+            put("quality", qualitaet)
             put("newyear", 0)
             put("text", "")
             put("sortval", 0)
