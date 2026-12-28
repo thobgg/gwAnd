@@ -163,6 +163,11 @@ fun AnmeldeBildschirm(s: Zustand, viewModel: GwViewModel) {
                 }
             }
             if (!nurOidc) Text(stringResource(Res.string.login_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Version der App, damit man sie bei einer Fehlermeldung nennen kann
+            if (s.version.isNotBlank()) Text(
+                "gwAnd ${s.version}", Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -760,8 +760,21 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
                 val host = u.substringBefore('/').substringBefore(':')
                 u = (if (Heimnetz.host(host)) "http://" else "https://") + u
             }
-            return u.substringBefore("/api").trimEnd('/')
+            u = u.substringBefore('#').substringBefore('?').substringBefore("/api").trimEnd('/')
+            // Aus dem Browser kopierte Seite (…/person/I0044, …/login): auf die Adresse des Servers kuerzen.
+            val schema = u.substringBefore("://") + "://"
+            val teile = u.removePrefix(schema).split('/')
+            val seite = teile.indexOfFirst { it.lowercase() in FRONTEND_SEITEN }
+            return if (seite > 0) schema + teile.take(seite).joinToString("/") else u
         }
+
+        /** Erste Pfadteile der Seiten des Gramps-Web-Frontends (aus dessen Code), nicht Teil der Serveradresse. */
+        private val FRONTEND_SEITEN = setOf(
+            "people", "person", "families", "family", "events", "event", "places", "place", "sources", "source",
+            "citations", "citation", "repositories", "repository", "notes", "note", "media", "medium", "tree", "map",
+            "blog", "search", "settings", "tasks", "task", "bookmarks", "recent", "dna", "ydna", "chat", "reports",
+            "report", "export", "login", "register", "firstrun",
+        )
     }
 }
 
