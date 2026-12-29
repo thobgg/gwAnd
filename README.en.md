@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.6
+
+Notes show formatting as in Gramps: bold, italic, underline, colours, links to people, places, sources and repositories, pictures in the text (as in Gramps Web). The home page shows the welcome note and picture that the operator set for the tree in Gramps Web. If the server cannot be reached, a message explains possible causes (Wi-Fi, Mobile Access, firewall) instead of a technical error; for an address in a home network it appears after 5 instead of 20 seconds.
+
 ## New in version 1.5.2
 
 When the server withdraws a sign-in (in Gramps Web for example after a password change, in Mobile Access with "Disconnect"), gwAnd shows the sign-in instead of an error message.

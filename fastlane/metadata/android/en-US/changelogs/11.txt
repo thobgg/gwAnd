@@ -1,0 +1,1 @@
+Notes show formatting as in Gramps: bold, italic, colours, links to people, places and sources, pictures in the text. The home page shows the welcome note and picture set for the tree in Gramps Web. If the server cannot be reached, a message explains possible causes (Wi-Fi, Mobile Access, firewall); in a home network it appears after 5 instead of 20 seconds.

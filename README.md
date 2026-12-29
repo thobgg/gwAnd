@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.6
+
+Notizen zeigen Formatierungen wie in Gramps: fett, kursiv, unterstrichen, Farben, Links zu Personen, Orten, Quellen und Archiven, Bilder im Text (wie in Gramps Web). Die Startseite zeigt oben die Begrüßung und das Bild, die der Betreiber in Gramps Web für den Baum festgelegt hat. Ist der Server nicht erreichbar, erklärt eine Meldung mögliche Ursachen (WLAN, Mobile Access, Firewall) statt eines technischen Fehlertextes; bei einer Adresse im Heimnetz kommt sie nach 5 statt 20 Sekunden.
+
 ## Neu in Version 1.5.2
 
 Wird eine Anmeldung auf dem Server zurückgezogen (in Gramps Web etwa nach einem Passwortwechsel, in Mobile Access mit „Trennen“), zeigt gwAnd die Anmeldung statt einer Fehlermeldung.

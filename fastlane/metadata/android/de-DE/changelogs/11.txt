@@ -1,0 +1,1 @@
+Notizen zeigen Formatierungen wie in Gramps: fett, kursiv, Farben, Links zu Personen, Orten und Quellen, Bilder im Text. Die Startseite zeigt die Begrüßung und das Bild, die in Gramps Web für den Baum festgelegt sind. Ist der Server nicht erreichbar, erklärt eine Meldung, woran es liegen kann (WLAN, Mobile Access, Firewall); im Heimnetz kommt sie nach 5 statt 20 Sekunden.
