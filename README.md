@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.6.2
+
+Mit Gramps Desktop: Orte, Quellen und Archive im Bereich „Mehr“ und Quellen im Profil (Mobile Access ab 0.5.1). Keine Links mehr in den Browser, die mit Gramps Desktop ins Leere führen; „Teilen“ schickt Name und Lebensdaten. Erneutes Koppeln desselben Handys ersetzt den alten Eintrag im Gramplet.
+
 ## Neu in Version 1.6.1
 
 Mit Gramps Desktop (Mobile Access ab 0.5.0): Was dort noch auf „Übernehmen“ wartet, steht auf der Startseite und als Hinweis im Profil; eine neue Person öffnet kein leeres Profil mehr. Der Bereich „Mehr“ zeigt einen Hinweis statt eines Fehlers. Die Namenssuche findet auch Vor- und Nachname zusammen („Heinrich Falkenrath“). Im Datumsfeld bricht „Monat“ nicht mehr um.

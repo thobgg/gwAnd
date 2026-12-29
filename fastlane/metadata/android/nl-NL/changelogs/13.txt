@@ -1,0 +1,1 @@
+Met Gramps Desktop: plaatsen, bronnen en archieven in het tabblad „Meer” en bronnen in het profiel (Mobile Access 0.5.1 of nieuwer). Geen browserlinks meer die met Gramps Desktop nergens heen leiden; „Delen” stuurt naam en levensdata. Dezelfde telefoon opnieuw koppelen vervangt de eerdere vermelding in de gramplet.

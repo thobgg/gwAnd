@@ -1,0 +1,1 @@
+Avec Gramps Desktop : lieux, sources et dépôts dans l’onglet « Plus » et sources dans le profil (Mobile Access 0.5.1 ou plus récent). Plus de liens vers le navigateur qui ne mènent nulle part avec Gramps Desktop ; « Partager » envoie le nom et les dates de vie. Coupler à nouveau le même téléphone remplace son ancienne entrée dans le gramplet.

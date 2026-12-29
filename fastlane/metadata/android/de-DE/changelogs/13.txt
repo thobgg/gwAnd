@@ -1,0 +1,1 @@
+Mit Gramps Desktop: Orte, Quellen und Archive im Bereich „Mehr“ und Quellen im Profil (Mobile Access ab 0.5.1). Keine Links mehr in den Browser, die mit Gramps Desktop ins Leere führen; „Teilen“ schickt Name und Lebensdaten. Erneutes Koppeln desselben Handys ersetzt den alten Eintrag im Gramplet.

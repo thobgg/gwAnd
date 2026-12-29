@@ -1,0 +1,1 @@
+With Gramps Desktop: places, sources and repositories in the “More” tab and sources in the profile (Mobile Access 0.5.1 or later). No more browser links that lead nowhere with Gramps Desktop; “Share” sends name and life dates. Pairing the same phone again replaces its earlier entry in the gramplet.

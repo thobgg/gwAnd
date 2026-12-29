@@ -1,0 +1,1 @@
+Con Gramps Desktop: lugares, fuentes y archivos en la pestaña «Más» y fuentes en el perfil (Mobile Access 0.5.1 o posterior). Ya no hay enlaces al navegador que con Gramps Desktop no llevan a ninguna parte; «Compartir» envía el nombre y las fechas de vida. Volver a vincular el mismo teléfono sustituye su entrada anterior en el gramplet.
