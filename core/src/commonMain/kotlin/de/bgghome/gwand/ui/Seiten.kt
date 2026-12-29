@@ -50,6 +50,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.pending_hint
+import de.bgghome.gwand.res.pending_title
 import de.bgghome.webtrees.nativ.res.Res as WRes
 import de.bgghome.webtrees.nativ.res.anniv_in_days
 import de.bgghome.webtrees.nativ.res.anniv_living_only
@@ -84,13 +86,14 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
     if (breit) {
         // Tablet: links die Jahrestage, rechts zuletzt angesehen, Lesezeichen und zuletzt geaendert
         Row(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); jahrestageAbschnitt(s, viewModel) }
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); wartendAbschnitt(s); jahrestageAbschnitt(s, viewModel) }
             androidx.compose.material3.VerticalDivider()
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { weitereAbschnitte(s, viewModel) }
         }
     } else {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             willkommen(s, viewModel)
+            wartendAbschnitt(s)
             jahrestageAbschnitt(s, viewModel)
             weitereAbschnitte(s, viewModel)
         }
@@ -111,6 +114,26 @@ private fun LazyListScope.willkommen(s: Zustand, viewModel: GwViewModel) {
             )
             if (notiz != null) NotizAnzeige(notiz.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen,
                 stil = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** Mit Gramps Desktop: was dort noch auf „Uebernehmen" wartet (Texte in der Sprache von Gramps). */
+private fun LazyListScope.wartendAbschnitt(s: Zustand) {
+    if (s.wartend.isEmpty()) return
+    item(key = "wartend-kopf") {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            Text(stringResource(Res.string.pending_title, s.wartend.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.pending_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    items(s.wartend, key = { "wartend-" + it.id }) { v ->
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(v.titel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                Text(v.zeit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            }
+            v.zeilen.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }

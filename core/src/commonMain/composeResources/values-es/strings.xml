@@ -275,4 +275,7 @@
     <string name="oidc_failed">El inicio de sesión en el proveedor ha fallado.</string>
     <string name="oidc_account_not_active">La cuenta se ha creado, pero un administrador aún debe aprobarla.</string>
     <string name="oidc_expired">El inicio de sesión tardó demasiado o se inició en otro lugar. Vuelve a iniciar sesión.</string>
+    <string name="pending_title">Pendiente en Gramps Desktop (%1$d)</string>
+    <string name="pending_hint">Se guarda en el árbol solo después de «Aceptar» en Gramps Desktop.</string>
+    <string name="pending_person">Pendiente de «Aceptar» en Gramps Desktop:</string>
 </resources>

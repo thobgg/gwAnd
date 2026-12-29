@@ -275,4 +275,7 @@
     <string name="oidc_failed">Die Anmeldung beim Anmeldedienst ist fehlgeschlagen.</string>
     <string name="oidc_account_not_active">Das Konto ist angelegt, muss aber noch von einem Administrator freigegeben werden.</string>
     <string name="oidc_expired">Die Anmeldung hat zu lange gedauert oder wurde woanders begonnen. Bitte erneut anmelden.</string>
+    <string name="pending_title">Wartet in Gramps Desktop (%1$d)</string>
+    <string name="pending_hint">Steht erst nach „Übernehmen“ in Gramps Desktop im Stammbaum.</string>
+    <string name="pending_person">Wartet in Gramps Desktop auf „Übernehmen“:</string>
 </resources>

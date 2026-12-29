@@ -286,7 +286,14 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     suspend fun metadaten(): Metadaten = holen("/metadata/", Metadaten.serializer()).also {
         apiVersion = it.api.version
         desktopModus = it.server.name == "api4gramps-desktop"
+        vorschlaegeAbrufbar = desktopModus && "proposals" in it.server.features
     }
+
+    /** Mobile Access ab Stufe 2: wartende Vorschlaege lassen sich abfragen (aeltere Versionen antworten 501). */
+    @Volatile var vorschlaegeAbrufbar: Boolean = false
+
+    suspend fun wartendeVorschlaege(): List<WartenderVorschlag> =
+        if (!vorschlaegeAbrufbar) emptyList() else holen("/desktop/proposals/", ListSerializer(WartenderVorschlag.serializer()))
 
     /**
      * Gegenueber ist die Erweiterung api4gramps-desktop in Gramps Desktop: Schreiben legt dort nur einen Vorschlag an, den der Besitzer

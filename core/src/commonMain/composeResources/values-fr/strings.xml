@@ -275,4 +275,7 @@
     <string name="oidc_failed">La connexion auprès du fournisseur a échoué.</string>
     <string name="oidc_account_not_active">Le compte a été créé mais doit encore être approuvé par un administrateur.</string>
     <string name="oidc_expired">La connexion a pris trop de temps ou a été commencée ailleurs. Veuillez vous reconnecter.</string>
+    <string name="pending_title">En attente dans Gramps Desktop (%1$d)</string>
+    <string name="pending_hint">Enregistré dans l’arbre seulement après « Accepter » dans Gramps Desktop.</string>
+    <string name="pending_person">En attente de « Accepter » dans Gramps Desktop :</string>
 </resources>

@@ -61,6 +61,7 @@ import de.bgghome.gwand.api.GrampsPerson
 import de.bgghome.gwand.api.ZeitleistenEintrag
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.pending_person
 import de.bgghome.gwand.res.add_event_family
 import de.bgghome.gwand.res.delete
 import de.bgghome.gwand.res.edit_person
@@ -188,6 +189,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                 return@Column
             }
             Kopf(p, viewModel, flach)
+            WartendHinweis(person, s.wartend)
             val reiter = listOf(Res.string.tab_life, Res.string.tab_family, Res.string.tab_photos, Res.string.tab_sources, Res.string.tab_notes, Res.string.tab_map)
             PrimaryScrollableTabRow(selectedTabIndex = p.reiter, edgePadding = 8.dp) {
                 reiter.forEachIndexed { i, r ->
@@ -245,6 +247,23 @@ private fun Kopf(p: Profil, viewModel: GwViewModel, flach: Boolean = false) {
                 Text(stringResource(Res.string.profile_relation, p.verwandtschaft), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
             p.person?.grampsId?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline) }
+        }
+    }
+}
+
+/** Mit Gramps Desktop: Vorschlaege, die diese Person oder ihre Familien betreffen und noch auf „Uebernehmen" warten. */
+@Composable
+private fun WartendHinweis(person: GrampsPerson, wartend: List<de.bgghome.gwand.api.WartenderVorschlag>) {
+    val familien = (person.familien + person.elternfamilien).toSet()
+    val betroffen = wartend.filter { v ->
+        person.handle in v.personen || v.familien.any { it in familien } || v.neuePersonen.any { it.familie in familien }
+    }
+    if (betroffen.isEmpty()) return
+    androidx.compose.material3.Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(Res.string.pending_person), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            betroffen.flatMap { it.zeilen }.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

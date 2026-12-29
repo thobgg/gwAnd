@@ -276,4 +276,7 @@
     <string name="oidc_failed">The sign-in at the provider failed.</string>
     <string name="oidc_account_not_active">The account has been created but still has to be approved by an administrator.</string>
     <string name="oidc_expired">The sign-in took too long or was started elsewhere. Please sign in again.</string>
+    <string name="pending_title">Waiting in Gramps Desktop (%1$d)</string>
+    <string name="pending_hint">Saved in the family tree only after “Accept” in Gramps Desktop.</string>
+    <string name="pending_person">Waiting in Gramps Desktop for “Accept”:</string>
 </resources>

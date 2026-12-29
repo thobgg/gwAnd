@@ -164,6 +164,8 @@ data class Zustand(
     val startNotizHandle: String? = null,
     val startBildHandle: String? = null,
     val startNotiz: de.bgghome.gwand.api.Notiz? = null,
+    /** Mit Gramps Desktop: Vorschlaege, die dort noch auf „Uebernehmen" warten. */
+    val wartend: List<de.bgghome.gwand.api.WartenderVorschlag> = emptyList(),
 
     // Personen
     val suche: String = "",

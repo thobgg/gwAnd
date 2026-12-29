@@ -41,6 +41,8 @@ data class Datenbankangabe(val id: String = "", val name: String = "", val type:
 data class Serverangabe(
     /** Nur die Erweiterung api4gramps-desktop in Gramps Desktop setzt das; Gramps Web laesst es weg. */
     val name: String = "",
+    /** Nur Mobile Access: Faehigkeiten, z. B. "proposals" (wartende Vorschlaege abrufbar). */
+    val features: List<String> = emptyList(),
     @SerialName("multi_tree") val mehrereBaeume: Boolean = false,
     @SerialName("task_queue") val aufgabenWarteschlange: Boolean = false,
     val chat: Boolean = false,
@@ -570,3 +572,28 @@ data class Bericht(val id: String = "", val name: String = "", val category: Int
 
 /** Eine fertige Datei vom Server (Export, Bericht). */
 class Datei(val name: String, val mime: String, val daten: ByteArray)
+
+/**
+ * Ein Vorschlag, der in Gramps Desktop (Mobile Access) noch auf „Uebernehmen" wartet (`/api/desktop/proposals/`).
+ * [zeilen] sind fertige Texte in der Sprache von Gramps Desktop. [personen]/[familien]: vorhandene Objekte, die er
+ * aendert; [neuePersonen] entstehen erst mit dem Uebernehmen und sind bis dahin nicht lesbar.
+ */
+@Serializable
+data class WartenderVorschlag(
+    val id: String = "",
+    @SerialName("time") val zeit: String = "",
+    @SerialName("title") val titel: String = "",
+    @SerialName("lines") val zeilen: List<String> = emptyList(),
+    @SerialName("people") val personen: List<String> = emptyList(),
+    @SerialName("families") val familien: List<String> = emptyList(),
+    @SerialName("new_people") val neuePersonen: List<WartendePerson> = emptyList(),
+)
+
+@Serializable
+data class WartendePerson(
+    val handle: String = "",
+    val name: String = "",
+    @SerialName("family") val familie: String? = null,
+    @SerialName("family_new") val familieNeu: Boolean = false,
+    val role: String? = null,
+)

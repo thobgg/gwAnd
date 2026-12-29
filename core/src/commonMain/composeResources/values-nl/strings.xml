@@ -275,4 +275,7 @@
     <string name="oidc_failed">Aanmelden bij de aanmelddienst is mislukt.</string>
     <string name="oidc_account_not_active">Het account is aangemaakt, maar moet nog door een beheerder worden goedgekeurd.</string>
     <string name="oidc_expired">Het aanmelden duurde te lang of is ergens anders begonnen. Meld je opnieuw aan.</string>
+    <string name="pending_title">Wacht in Gramps Desktop (%1$d)</string>
+    <string name="pending_hint">Staat pas na „Overnemen” in Gramps Desktop in de stamboom.</string>
+    <string name="pending_person">Wacht in Gramps Desktop op „Overnemen”:</string>
 </resources>

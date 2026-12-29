@@ -65,7 +65,7 @@ private fun GwViewModel.speichern(schliessen: Boolean = true, nachher: (suspend 
 
 private fun GwViewModel.neuLadenNachSchreiben() {
     zustand.value.profil?.handle?.let(::profilLaden)
-    if (zustand.value.wurzel != null) neuLaden()
+    if (zustand.value.wurzel != null) neuLaden() else wartendeLaden()
 }
 
 fun GwViewModel.dialogSchliessen() = zustand.update { it.copy(dialog = null, formularFehler = null, ortVorschlaege = emptyList(), personVorschlaege = emptyList(), quellVorschlaege = emptyList()) }
@@ -95,7 +95,8 @@ fun GwViewModel.personSpeichern(d: Dialog.PersonDialog, vorname: String, nachnam
     speichern(nachher = null) {
         if (d.handle == null) {
             val h = bearbeiten.personAnlegen(NeuePerson(vorname, nachname, geschlecht, geburt?.let(Schreibhilfe::datum)))
-            profilOeffnen(h)
+            // Mit Gramps Desktop steht die Person erst nach „Uebernehmen" im Baum; sie erscheint dann unter „Wartet"
+            if (!client.desktopModus) profilOeffnen(h)
         } else {
             bearbeiten.personAendern(d.handle, d.stand, vorname, nachname, rufname, geschlecht)
         }
