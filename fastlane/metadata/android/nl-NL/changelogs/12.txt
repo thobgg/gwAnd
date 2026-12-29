@@ -1,0 +1,1 @@
+Met Gramps Desktop (Mobile Access 0.5.0 of nieuwer): wijzigingen die daar nog op „Overnemen” wachten, staan op de startpagina en als hint in het profiel; een nieuwe persoon opent geen leeg profiel meer. Het tabblad „Meer” toont een hint in plaats van een fout. Zoeken vindt ook voor- en achternaam samen („Heinrich Falkenrath”). In het datumveld breekt „Maand” niet meer af.

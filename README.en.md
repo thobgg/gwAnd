@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.6.1
+
+With Gramps Desktop (Mobile Access 0.5.0 or later): changes still waiting for “Accept” there are listed on the home page and shown as a hint in the profile; a new person no longer opens an empty profile. The “More” tab shows a hint instead of an error. Name search also finds given name and surname together (“Heinrich Falkenrath”). In the date field, “Month” no longer wraps.
+
 ## New in version 1.6
 
 Notes show formatting as in Gramps: bold, italic, underline, colours, links to people, places, sources and repositories, pictures in the text (as in Gramps Web). The home page shows the welcome note and picture that the operator set for the tree in Gramps Web. If the server cannot be reached, a message explains possible causes (Wi-Fi, Mobile Access, firewall) instead of a technical error; for an address in a home network it appears after 5 instead of 20 seconds.

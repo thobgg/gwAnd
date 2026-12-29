@@ -1,0 +1,1 @@
+Mit Gramps Desktop (Mobile Access ab 0.5.0): Was dort noch auf „Übernehmen“ wartet, steht auf der Startseite und als Hinweis im Profil; eine neue Person öffnet kein leeres Profil mehr. Der Bereich „Mehr“ zeigt einen Hinweis statt eines Fehlers. Die Namenssuche findet auch Vor- und Nachname zusammen („Heinrich Falkenrath“). Im Datumsfeld bricht „Monat“ nicht mehr um.

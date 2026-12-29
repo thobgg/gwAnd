@@ -1,0 +1,1 @@
+With Gramps Desktop (Mobile Access 0.5.0 or later): changes still waiting for “Accept” there are listed on the home page and shown as a hint in the profile; a new person no longer opens an empty profile. The “More” tab shows a hint instead of an error. Name search also finds given name and surname together (“Heinrich Falkenrath”). In the date field, “Month” no longer wraps.

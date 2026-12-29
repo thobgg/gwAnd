@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.6.1
+
+Mit Gramps Desktop (Mobile Access ab 0.5.0): Was dort noch auf „Übernehmen“ wartet, steht auf der Startseite und als Hinweis im Profil; eine neue Person öffnet kein leeres Profil mehr. Der Bereich „Mehr“ zeigt einen Hinweis statt eines Fehlers. Die Namenssuche findet auch Vor- und Nachname zusammen („Heinrich Falkenrath“). Im Datumsfeld bricht „Monat“ nicht mehr um.
+
 ## Neu in Version 1.6
 
 Notizen zeigen Formatierungen wie in Gramps: fett, kursiv, unterstrichen, Farben, Links zu Personen, Orten, Quellen und Archiven, Bilder im Text (wie in Gramps Web). Die Startseite zeigt oben die Begrüßung und das Bild, die der Betreiber in Gramps Web für den Baum festgelegt hat. Ist der Server nicht erreichbar, erklärt eine Meldung mögliche Ursachen (WLAN, Mobile Access, Firewall) statt eines technischen Fehlertextes; bei einer Adresse im Heimnetz kommt sie nach 5 statt 20 Sekunden.
