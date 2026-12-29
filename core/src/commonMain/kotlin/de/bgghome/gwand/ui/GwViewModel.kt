@@ -282,7 +282,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
@@ -584,6 +584,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun profilSchliessen() = zustand.update { it.copy(profil = null, profilVerlauf = emptyList()) }
 
     internal fun profilLaden(handle: String) {
+        wartendeLaden()
         profilJob?.cancel()
         profilJob = viewModelScope.launch(sicher) {
             try {
@@ -940,6 +941,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     fun nachschlagen(art: Nachschlagart, suche: String) {
         nachschlagJob?.cancel()
+        // Mobile Access liefert Orte, Quellen, Archive und Verlauf noch nicht (501); MehrSeite zeigt einen Hinweis
+        if (client.desktopModus) { zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return }
         if (art == Nachschlagart.Verlauf) {
             zustand.update { it.copy(nachschlagart = art, nachschlagSuche = "", detail = null) }
             verlaufLaden()

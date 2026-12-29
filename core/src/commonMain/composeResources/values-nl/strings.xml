@@ -278,4 +278,5 @@
     <string name="pending_title">Wacht in Gramps Desktop (%1$d)</string>
     <string name="pending_hint">Staat pas na „Overnemen” in Gramps Desktop in de stamboom.</string>
     <string name="pending_person">Wacht in Gramps Desktop op „Overnemen”:</string>
+    <string name="more_desktop_missing">Met Gramps Desktop zijn plaatsen, bronnen, archieven en de wijzigingsgeschiedenis nog niet beschikbaar in gwAnd.</string>
 </resources>

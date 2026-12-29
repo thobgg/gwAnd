@@ -329,7 +329,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
             "page" to "$seite", "pagesize" to "$groesse", "sort" to "name", "profile" to "self", "locale" to sprache,
             "keys" to LISTE_FELDER,
         )
-        if (suche.isNotBlank()) p["rules"] = regel("SearchName", suche.trim())
+        if (suche.isNotBlank()) p["rules"] = namensuche(suche)
         val (gesamt, liste) = sendenMitKopf(Request.Builder().url(url("/people/", p)).get().build(),
             ListSerializer(GrampsPerson.serializer()))
         return Seite(liste, seite, groesse, gesamt ?: liste.size)
@@ -763,6 +763,19 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         const val LISTE_FELDER = "handle,gramps_id,gender,private,media_list,parent_family_list,family_list,change,profile"
 
         /** Eine einzelne Filterregel als `rules`-Parameter. */
+        /**
+         * Namenssuche: SearchName prueft den ganzen Text gegen je ein Namensfeld, "Heinrich Falkenrath" traefe so nie.
+         * Daher je Wort eine Regel, verknuepft mit "and" (Filter von Gramps, wie Gramps Web und Mobile Access sie annehmen).
+         */
+        fun namensuche(suche: String): String {
+            val woerter = suche.trim().split(Regex("""\s+""")).filter { it.isNotBlank() }
+            if (woerter.size <= 1) return regel("SearchName", suche.trim())
+            return buildJsonObject {
+                put("function", "and")
+                put("rules", JsonArray(woerter.map { w -> buildJsonObject { put("name", "SearchName"); put("values", JsonArray(listOf(JsonPrimitive(w)))) } }))
+            }.toString()
+        }
+
         fun regel(name: String, vararg werte: String): String = buildJsonObject {
             put("rules", JsonArray(listOf(buildJsonObject {
                 put("name", name)

@@ -346,10 +346,10 @@ internal fun tagUnmoeglich(t: DatePart): Boolean {
 @Composable
 private fun DatumTeile(teil: DatePart, onChange: (DatePart) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(teil.day, { onChange(teil.copy(day = it.filter(Char::isDigit).take(2))) }, Modifier.width(72.dp), singleLine = true,
-            label = { Text(stringResource(Res.string.date_day)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(teil.day, { onChange(teil.copy(day = it.filter(Char::isDigit).take(2))) }, Modifier.width(80.dp), singleLine = true,
+            label = { Text(stringResource(Res.string.date_day), maxLines = 1, softWrap = false) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         OutlinedTextField(if (teil.month == 0) "" else teil.month.toString(), { t -> onChange(teil.copy(month = t.filter(Char::isDigit).take(2).toIntOrNull() ?: 0)) },
-            Modifier.width(80.dp), singleLine = true, label = { Text(stringResource(Res.string.date_month)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Modifier.width(100.dp), singleLine = true, label = { Text(stringResource(Res.string.date_month), maxLines = 1, softWrap = false) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         OutlinedTextField(teil.year, { onChange(teil.copy(year = it.filter(Char::isDigit).take(4))) }, Modifier.weight(1f), singleLine = true,
             label = { Text(stringResource(Res.string.date_year)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     }

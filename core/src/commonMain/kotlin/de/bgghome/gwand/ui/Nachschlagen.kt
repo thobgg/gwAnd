@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.more_desktop_missing
 import de.bgghome.gwand.res.call_number
 import de.bgghome.gwand.res.change_0
 import de.bgghome.gwand.res.change_1
@@ -77,6 +78,11 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
+    if (s.mitDesktop) {
+        Text(stringResource(Res.string.more_desktop_missing), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     Column(Modifier.fillMaxSize()) {
         val arten = listOf(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
             Nachschlagart.Archive to Res.string.more_repositories, Nachschlagart.Verlauf to Res.string.more_history)

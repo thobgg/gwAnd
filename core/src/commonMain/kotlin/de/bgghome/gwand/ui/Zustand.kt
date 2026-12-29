@@ -166,6 +166,8 @@ data class Zustand(
     val startNotiz: de.bgghome.gwand.api.Notiz? = null,
     /** Mit Gramps Desktop: Vorschlaege, die dort noch auf „Uebernehmen" warten. */
     val wartend: List<de.bgghome.gwand.api.WartenderVorschlag> = emptyList(),
+    /** Verbunden mit Gramps Desktop (Mobile Access) statt Gramps Web. */
+    val mitDesktop: Boolean = false,
 
     // Personen
     val suche: String = "",

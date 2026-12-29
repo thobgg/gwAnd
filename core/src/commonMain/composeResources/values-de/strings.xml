@@ -278,4 +278,5 @@
     <string name="pending_title">Wartet in Gramps Desktop (%1$d)</string>
     <string name="pending_hint">Steht erst nach „Übernehmen“ in Gramps Desktop im Stammbaum.</string>
     <string name="pending_person">Wartet in Gramps Desktop auf „Übernehmen“:</string>
+    <string name="more_desktop_missing">Mit Gramps Desktop gibt es Orte, Quellen, Archive und den Änderungsverlauf in gwAnd noch nicht.</string>
 </resources>
