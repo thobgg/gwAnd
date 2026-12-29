@@ -99,6 +99,14 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     @Volatile private var access: String? = null
 
+    /**
+     * Zufaellige Kennung dieser Installation, einmal erzeugt (UUID v4, SecureRandom) und gespeichert; verraet nichts vom Geraet.
+     * Mobile Access ersetzt damit beim erneuten Koppeln den alten Eintrag; Gramps Web ignoriert den Header.
+     */
+    val geraetekennung: String
+        get() = ablage.getString(K_GERAET, null)?.takeIf { it.isNotBlank() }
+            ?: java.util.UUID.randomUUID().toString().also { ablage.putString(K_GERAET, it) }
+
     var basisUrl: String
         get() = ablage.getString(K_BASIS, "").orEmpty()
         private set(value) = ablage.putString(K_BASIS, value)
@@ -203,7 +211,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         val basis = normalisieren(adresse)
         basisUrl = basis
         val rumpf = buildJsonObject { put("username", name); put("password", passwort) }.toString()
-        val token = senden(Request.Builder().url(url("/token/")).header(KEIN_TOKEN, "1")
+        val token = senden(Request.Builder().url(url("/token/")).header(KEIN_TOKEN, "1").header("X-Device-Id", geraetekennung)
             .post(rumpf.toRequestBody(JSON_TYP)).build(), Token.serializer())
         access = token.access
         refresh = token.refresh
@@ -287,7 +295,11 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         apiVersion = it.api.version
         desktopModus = it.server.name == "api4gramps-desktop"
         vorschlaegeAbrufbar = desktopModus && "proposals" in it.server.features
+        nachschlagbar = !desktopModus || "lookup" in it.server.features
     }
+
+    /** Orte, Quellen, Archive, Zitate lesbar: Gramps Web immer, Mobile Access ab "lookup" (davor 501). Den Verlauf hat Mobile Access nie. */
+    @Volatile var nachschlagbar: Boolean = true
 
     /** Mobile Access ab Stufe 2: wartende Vorschlaege lassen sich abfragen (aeltere Versionen antworten 501). */
     @Volatile var vorschlaegeAbrufbar: Boolean = false
@@ -506,8 +518,11 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         return url(pfad).newBuilder().addQueryParameter("square", "true").build().toString()
     }
 
-    /** Adresse der Person in Gramps Web (zum Teilen und fuer "Im Browser oeffnen"). */
-    fun webUrl(grampsId: String): String = "$basisUrl/person/$grampsId"
+    /**
+     * Adresse der Person in Gramps Web (zum Teilen und fuer "Im Browser oeffnen").
+     * Mit Gramps Desktop leer: Mobile Access hat keine Webseiten, ein Link auf das Heimnetz hilft niemandem.
+     */
+    fun webUrl(grampsId: String): String = if (desktopModus) "" else "$basisUrl/person/$grampsId"
 
     // ── Schreiben ────────────────────────────────────────────────────
     //
@@ -745,6 +760,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     companion object {
         private const val K_BASIS = "basisUrl"
+        private const val K_GERAET = "geraetekennung"
         private const val HEIMNETZ_VERBINDEN_SEKUNDEN = 5
         private const val K_BENUTZER = "benutzer"
         private const val K_REFRESH = "refreshToken"

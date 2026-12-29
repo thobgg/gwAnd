@@ -279,5 +279,6 @@
     <string name="pending_title">Waiting in Gramps Desktop (%1$d)</string>
     <string name="pending_hint">Saved in the family tree only after “Accept” in Gramps Desktop.</string>
     <string name="pending_person">Waiting in Gramps Desktop for “Accept”:</string>
-    <string name="more_desktop_missing">With Gramps Desktop, places, sources, repositories and the change history are not available in gwAnd yet.</string>
+    <string name="more_desktop_missing">With Gramps Desktop, places, sources and repositories need a newer version of Mobile Access.</string>
+    <string name="sources_desktop_missing">With Gramps Desktop, sources need a newer version of Mobile Access.</string>
 </resources>

@@ -168,6 +168,8 @@ data class Zustand(
     val wartend: List<de.bgghome.gwand.api.WartenderVorschlag> = emptyList(),
     /** Verbunden mit Gramps Desktop (Mobile Access) statt Gramps Web. */
     val mitDesktop: Boolean = false,
+    /** Orte, Quellen, Archive lesbar (Gramps Web; Mobile Access ab "lookup"). */
+    val nachschlagbar: Boolean = true,
 
     // Personen
     val suche: String = "",

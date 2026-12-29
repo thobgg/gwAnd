@@ -97,6 +97,7 @@ import de.bgghome.gwand.res.none_map
 import de.bgghome.gwand.res.none_notes
 import de.bgghome.gwand.res.none_photos
 import de.bgghome.gwand.res.none_sources
+import de.bgghome.gwand.res.sources_desktop_missing
 import de.bgghome.gwand.res.profile_back
 import de.bgghome.gwand.res.profile_bookmark
 import de.bgghome.gwand.res.profile_browser
@@ -164,7 +165,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                             DropdownMenu(menue, onDismissRequest = { menue = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.profile_tree)) }, onClick = { menue = false; viewModel.inDieMitte(p.handle) })
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.menu_start_person)) }, onClick = { menue = false; viewModel.startpersonSetzen(p.handle) })
-                                DropdownMenuItem(text = { Text(stringResource(Res.string.profile_browser)) }, onClick = { menue = false; viewModel.imBrowser() })
+                                if (!s.mitDesktop) DropdownMenuItem(text = { Text(stringResource(Res.string.profile_browser)) }, onClick = { menue = false; viewModel.imBrowser() })
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.menu_relationship)) }, onClick = { menue = false; viewModel.verwandtschaftDialog() })
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.menu_report)) }, onClick = { menue = false; viewModel.berichtDialog() })
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.menu_dna)) }, onClick = { menue = false; viewModel.dnaOeffnen() })
@@ -201,7 +202,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                     GwViewModel.REITER_LEBENSLAUF -> Lebenslauf(p.zeitleiste, viewModel, s.darfBearbeiten)
                     GwViewModel.REITER_FAMILIE -> Familie(person, p.angehoerige, viewModel, s.darfBearbeiten)
                     GwViewModel.REITER_FOTOS -> Fotos(person, viewModel, s.darfBearbeiten)
-                    GwViewModel.REITER_QUELLEN -> Quellen(p, viewModel)
+                    GwViewModel.REITER_QUELLEN -> if (s.nachschlagbar) Quellen(p, viewModel) else Leer(Res.string.sources_desktop_missing)
                     GwViewModel.REITER_NOTIZEN -> Notizen(person, viewModel)
                     GwViewModel.REITER_KARTE -> Karte(p.zeitleiste)
                 }
@@ -209,7 +210,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                     GwViewModel.REITER_LEBENSLAUF -> viewModel::neuesEreignis
                     GwViewModel.REITER_FAMILIE -> { { viewModel.verwandterDialog(angezeigt) } }
                     GwViewModel.REITER_FOTOS -> viewModel::fotoDialog
-                    GwViewModel.REITER_QUELLEN -> viewModel::zitatDialog
+                    GwViewModel.REITER_QUELLEN -> viewModel::zitatDialog.takeIf { !s.mitDesktop }
                     else -> null
                 }
                 if (plus != null) {

@@ -282,7 +282,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, nachschlagbar = client.nachschlagbar,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
@@ -659,6 +659,10 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     /** Zitate der Person und aller ihrer Ereignisse, dann die Quellen dazu. */
     private fun quellenLaden(handle: String) {
         val person = zustand.value.profil?.person ?: return
+        if (!client.nachschlagbar) {
+            zustand.update { s -> if (s.profil?.handle == handle) s.copy(profil = s.profil.copy(zitate = emptyList())) else s }
+            return
+        }
         viewModelScope.launch(sicher) {
             try {
                 val ereignisZitate = client.ereignisZitate(person.ereignisse.map { it.ref })
@@ -694,12 +698,14 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun teilen() {
         val p = zustand.value.profil?.anzeige ?: return
         val gid = zustand.value.profil?.person?.grampsId ?: return
-        plattform.teilen(p.name, "${p.name} ${p.lifespan}".trim() + "\n" + client.webUrl(gid))
+        val text = "${p.name} ${p.lifespan}".trim()
+        val url = client.webUrl(gid)
+        plattform.teilen(p.name, if (url.isEmpty()) text else text + "\n" + url)
     }
 
     fun imBrowser() {
         val gid = zustand.value.profil?.person?.grampsId ?: return
-        plattform.oeffnen(client.webUrl(gid))
+        client.webUrl(gid).takeIf { it.isNotEmpty() }?.let { plattform.oeffnen(it) }
     }
 
     /** Fotos der Person im Betrachter, bei [index] beginnend. */
@@ -917,7 +923,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             ViewerItem(
                 image = client.dateiUrl(m.handle), thumb = client.bildUrl(m.handle, null, 500).substringBefore("?"),
                 caption = m.desc.ifBlank { m.path.substringAfterLast('/') }, subtitle = m.profile?.date.orEmpty(),
-                webUrl = "${client.basisUrl}/media/${m.grampsId}", link = LinkState.Persons,
+                webUrl = if (client.desktopModus) null else "${client.basisUrl}/media/${m.grampsId}", link = LinkState.Persons,
             )
         }
         zustand.update { it.copy(betrachter = ViewerState(items, index.coerceIn(0, items.lastIndex), quelle)) }
@@ -942,7 +948,9 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun nachschlagen(art: Nachschlagart, suche: String) {
         nachschlagJob?.cancel()
         // Mobile Access liefert Orte, Quellen, Archive und Verlauf noch nicht (501); MehrSeite zeigt einen Hinweis
-        if (client.desktopModus) { zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return }
+        if (client.desktopModus && (!client.nachschlagbar || art == Nachschlagart.Verlauf)) {
+            zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return
+        }
         if (art == Nachschlagart.Verlauf) {
             zustand.update { it.copy(nachschlagart = art, nachschlagSuche = "", detail = null) }
             verlaufLaden()

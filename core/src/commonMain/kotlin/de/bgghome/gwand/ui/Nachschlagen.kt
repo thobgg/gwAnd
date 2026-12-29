@@ -78,14 +78,15 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
-    if (s.mitDesktop) {
+    if (!s.nachschlagbar) {
         Text(stringResource(Res.string.more_desktop_missing), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
     Column(Modifier.fillMaxSize()) {
-        val arten = listOf(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
-            Nachschlagart.Archive to Res.string.more_repositories, Nachschlagart.Verlauf to Res.string.more_history)
+        // Mit Gramps Desktop ohne Verlauf: Mobile Access fuehrt keine Aenderungsliste wie Gramps Web
+        val arten = listOfNotNull(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
+            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { !s.mitDesktop })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             arten.forEachIndexed { i, (art, text) ->
                 SegmentedButton(
