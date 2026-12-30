@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.profile_browser
 import de.bgghome.gwand.res.menu_appearance
 import de.bgghome.gwand.res.appearance_classic
 import de.bgghome.gwand.res.appearance_light
@@ -170,7 +171,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
 
     // Der Betrachter liegt ueber allem.
     s.betrachter?.let { b ->
-        PhotoViewer(viewer = b, onIndex = viewModel::betrachterIndex, onClose = viewModel::betrachterSchliessen, onOpenWeb = viewModel::oeffnen)
+        PhotoViewer(viewer = b, onIndex = viewModel::betrachterIndex, onClose = viewModel::betrachterSchliessen, onOpenWeb = viewModel::oeffnen, openWebLabel = stringResource(Res.string.profile_browser))
     }
     s.pdf?.let { PdfAnsicht(it, onClose = viewModel::pdfSchliessen) }
 }
