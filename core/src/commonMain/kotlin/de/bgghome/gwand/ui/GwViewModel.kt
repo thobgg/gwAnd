@@ -282,7 +282,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, nachschlagbar = client.nachschlagbar,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
@@ -593,7 +593,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                     val personA = async { client.person(handle) }
                     val zeitleisteA = async { client.zeitleiste(handle) }
                     val verwandtschaftA = async {
-                        if (startperson == null || startperson == handle) "" else runCatching { client.verwandtschaft(startperson, handle).text }.getOrDefault("")
+                        if (startperson == null || startperson == handle || !client.kann("relations")) "" else runCatching { client.verwandtschaft(startperson, handle).text }.getOrDefault("")
                     }
                     val gemerktA = async { runCatching { handle in client.lesezeichen() }.getOrDefault(false) }
                     val person = personA.await()
@@ -948,7 +948,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun nachschlagen(art: Nachschlagart, suche: String) {
         nachschlagJob?.cancel()
         // Mobile Access liefert Orte, Quellen, Archive und Verlauf noch nicht (501); MehrSeite zeigt einen Hinweis
-        if (client.desktopModus && (!client.nachschlagbar || art == Nachschlagart.Verlauf)) {
+        if (client.desktopModus && (!client.nachschlagbar || (art == Nachschlagart.Verlauf && !client.kann("history")))) {
             zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return
         }
         if (art == Nachschlagart.Verlauf) {

@@ -86,7 +86,7 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
     Column(Modifier.fillMaxSize()) {
         // Mit Gramps Desktop ohne Verlauf: Mobile Access fuehrt keine Aenderungsliste wie Gramps Web
         val arten = listOfNotNull(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
-            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { !s.mitDesktop })
+            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { s.kann("history") })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             arten.forEachIndexed { i, (art, text) ->
                 SegmentedButton(

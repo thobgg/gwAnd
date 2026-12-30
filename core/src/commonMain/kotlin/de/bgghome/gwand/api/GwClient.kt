@@ -296,7 +296,22 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         desktopModus = it.server.name == "api4gramps-desktop"
         vorschlaegeAbrufbar = desktopModus && "proposals" in it.server.features
         nachschlagbar = !desktopModus || "lookup" in it.server.features
+        faehigkeiten = it.server.features.toSet()
     }
+
+    /** Was der Server in `server.features` meldet (Mobile Access: "proposals", "lookup", spaeter z. B. "relations"). */
+    @Volatile var faehigkeiten: Set<String> = emptySet()
+
+    /**
+     * Gramps Web kann alles; Mobile Access nur, was es unter diesem Namen meldet ("relations", "export", "bookmarks", "history").
+     * Bericht, DNA, Zusammenfuehren und Loeschen haben dort noch keinen Namen und bleiben mit Desktop aus.
+     */
+    fun kann(faehigkeit: String): Boolean = !desktopModus || faehigkeit in faehigkeiten
+
+    /** Mit Gramps Desktop ohne "bookmarks": gemerkte Personen nur auf diesem Geraet, je Server und Konto. */
+    private val lesezeichenLokal: Boolean get() = !kann("bookmarks")
+    private val kLesezeichen: String get() = "lesezeichen|$basisUrl|$benutzername"
+    private fun lokaleLesezeichen(): List<String> = ablage.getString(kLesezeichen, null).orEmpty().split(',').filter { it.isNotBlank() }
 
     /** Orte, Quellen, Archive, Zitate lesbar: Gramps Web immer, Mobile Access ab "lookup" (davor 501). Den Verlauf hat Mobile Access nie. */
     @Volatile var nachschlagbar: Boolean = true
@@ -430,9 +445,19 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         mapOf("sort" to "-change", "page" to "1", "pagesize" to "$anzahl", "profile" to "self", "keys" to LISTE_FELDER, "locale" to sprache),
     )
 
-    suspend fun lesezeichen(): List<String> = holen("/bookmarks/people", ListSerializer(kotlinx.serialization.serializer<String>()))
+    suspend fun lesezeichen(): List<String> =
+        if (lesezeichenLokal) lokaleLesezeichen() else holen("/bookmarks/people", ListSerializer(kotlinx.serialization.serializer<String>()))
 
-    suspend fun lesezeichenSetzen(handle: String, an: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun lesezeichenSetzen(handle: String, an: Boolean) {
+        if (lesezeichenLokal) {
+            val l = lokaleLesezeichen().filter { it != handle } + (if (an) listOf(handle) else emptyList())
+            ablage.putString(kLesezeichen, l.joinToString(","))
+            return
+        }
+        lesezeichenAmServer(handle, an)
+    }
+
+    private suspend fun lesezeichenAmServer(handle: String, an: Boolean) = withContext(Dispatchers.IO) {
         val anfrage = Request.Builder().url(url("/bookmarks/people/$handle")).apply {
             if (an) put(ByteArray(0).toRequestBody(null)) else delete()
         }.build()

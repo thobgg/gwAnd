@@ -212,7 +212,7 @@ private fun Kopfzeile(s: Zustand, viewModel: GwViewModel, flach: Boolean = false
                     DropdownMenuItem(text = { Text(stringResource(Res.string.menu_appearance)) }, onClick = { menue = false; viewModel.einstellungDialog(EinstellungDialog.Darstellung) })
                     DropdownMenuItem(text = { Text(stringResource(WRes.string.menu_language)) }, onClick = { menue = false; viewModel.einstellungDialog(EinstellungDialog.Sprache) })
                     HorizontalDivider()
-                    DropdownMenuItem(text = { Text(stringResource(Res.string.menu_export)) }, onClick = { menue = false; viewModel.exportDialog() })
+                    if (s.kann("export")) DropdownMenuItem(text = { Text(stringResource(Res.string.menu_export)) }, onClick = { menue = false; viewModel.exportDialog() })
                     if (s.chatMoeglich) DropdownMenuItem(text = { Text(stringResource(Res.string.menu_chat)) }, onClick = { menue = false; viewModel.chatOeffnen() })
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text(stringResource(Res.string.menu_logout)) }, onClick = { menue = false; viewModel.abmelden() })

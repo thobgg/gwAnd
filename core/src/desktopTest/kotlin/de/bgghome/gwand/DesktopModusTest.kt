@@ -75,4 +75,30 @@ class DesktopModusTest {
         val anderes = GwClient(Speicher(), "gwAnd-Test").geraetekennung
         assertTrue(anderes != k1, "je Installation eigene Kennung")
     }
+
+    @Test
+    fun faehigkeitenJeName() = mitServer("""{"name":"api4gramps-desktop","features":["proposals","lookup","relations"]}""") { c, _, _, port ->
+        runBlocking { c.anmelden("127.0.0.1:$port", "gwand", "x"); c.metadaten() }
+        assertTrue(c.kann("relations"))
+        assertFalse(c.kann("export"))
+        assertFalse(c.kann("history"))
+    }
+
+    @Test
+    fun grampsWebKannAlles() = mitServer("""{"name":"Gramps Web"}""") { c, _, _, port ->
+        runBlocking { c.anmelden("127.0.0.1:$port", "gwand", "x"); c.metadaten() }
+        assertTrue(c.kann("relations") && c.kann("export") && c.kann("bookmarks") && c.kann("history"))
+    }
+
+    @Test
+    fun merkenMitDesktopNurAufDemGeraet() = mitServer("""{"name":"api4gramps-desktop","features":["proposals"]}""") { c, a, _, port ->
+        runBlocking {
+            c.anmelden("127.0.0.1:$port", "gwand", "x"); c.metadaten()
+            // Der Testserver kennt /bookmarks/ nicht: jede Anfrage dorthin wuerde scheitern
+            c.lesezeichenSetzen("h1", true); c.lesezeichenSetzen("h2", true); c.lesezeichenSetzen("h1", false)
+            assertEquals(listOf("h2"), c.lesezeichen())
+            val neu = GwClient(a, "gwAnd-Test").also { it.metadaten() }
+            assertEquals(listOf("h2"), neu.lesezeichen(), "gespeichert")
+        }
+    }
 }

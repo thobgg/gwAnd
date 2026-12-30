@@ -170,6 +170,8 @@ data class Zustand(
     val mitDesktop: Boolean = false,
     /** Orte, Quellen, Archive lesbar (Gramps Web; Mobile Access ab "lookup"). */
     val nachschlagbar: Boolean = true,
+    /** `server.features` von Mobile Access; mit Gramps Web ohne Bedeutung. */
+    val faehigkeiten: Set<String> = emptySet(),
 
     // Personen
     val suche: String = "",
@@ -212,6 +214,9 @@ data class Zustand(
     val gesichter: Gesichter? = null,
     val texterkennung: Texterkennung? = null,
 ) {
+    /** Wie [de.bgghome.gwand.api.GwClient.kann]: mit Gramps Web alles, mit Desktop nur Gemeldetes. */
+    fun kann(f: String): Boolean = !mitDesktop || f in faehigkeiten
+
     /** Bearbeiten erst ab Editor: Beitragende duerfen nur anlegen, und fast jede Ergaenzung aendert vorhandene Datensaetze. */
     val darfBearbeiten: Boolean get() = konto?.darfBearbeiten == true
 }
