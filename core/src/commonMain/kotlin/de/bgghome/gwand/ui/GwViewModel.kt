@@ -305,7 +305,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     }
 
     fun bereich(b: Bereich) {
-        zustand.update { it.copy(bereich = b, ausgewaehlt = null) }
+        zustand.update { it.copy(bereich = b, ausgewaehlt = null, detailVorProfil = null) }
         when (b) {
             Bereich.Start -> startseiteLaden()
             Bereich.Personen -> if (zustand.value.treffer.isEmpty()) suchen(zustand.value.suche)
@@ -593,6 +593,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         zustand.update {
             it.copy(
                 ausgewaehlt = null, detail = null,
+                // Aus einem Beitrag, einer Quelle usw. geoeffnet: „Zurueck" fuehrt dorthin
+                detailVorProfil = if (it.profil == null) it.detail ?: it.detailVorProfil else it.detailVorProfil,
                 profil = Profil(handle),
                 profilVerlauf = if (vorher != null && vorher != handle) it.profilVerlauf + vorher else it.profilVerlauf,
             )
@@ -603,14 +605,14 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     private fun profilZurueck() {
         val verlauf = zustand.value.profilVerlauf
         if (verlauf.isEmpty()) {
-            zustand.update { it.copy(profil = null) }
+            zustand.update { it.copy(profil = null, detail = it.detailVorProfil, detailVorProfil = null) }
         } else {
             zustand.update { it.copy(profil = Profil(verlauf.last()), profilVerlauf = verlauf.dropLast(1)) }
             profilLaden(verlauf.last())
         }
     }
 
-    fun profilSchliessen() = zustand.update { it.copy(profil = null, profilVerlauf = emptyList()) }
+    fun profilSchliessen() = zustand.update { it.copy(profil = null, profilVerlauf = emptyList(), detailVorProfil = null) }
 
     internal fun profilLaden(handle: String) {
         wartendeLaden()

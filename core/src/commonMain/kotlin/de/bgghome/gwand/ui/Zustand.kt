@@ -175,6 +175,8 @@ data class Zustand(
     val faehigkeiten: Set<String> = emptySet(),
     /** Blogbeitraege (Quellen mit Tag „Blog"), neueste zuerst; leer ohne Beitraege oder mit Desktop ohne "blog". */
     val blog: List<de.bgghome.gwand.api.Quelle> = emptyList(),
+    /** Detailseite (Beitrag, Quelle …), aus der ein Profil geoeffnet wurde; „Zurueck" aus dem Profil kehrt dorthin zurueck. */
+    val detailVorProfil: Detail? = null,
 
     // Personen
     val suche: String = "",
