@@ -1,0 +1,1 @@
+De blog lezen zoals in Gramps Web: de nieuwste berichten op de startpagina, alle onder „Meer” › Blog, met omslagafbeelding, opgemaakte tekst en afbeeldingen. Met Gramps Desktop vanaf Mobile Access 0.5.3. „Terug” vanuit een gekoppeld profiel gaat terug naar het bericht of de bron.

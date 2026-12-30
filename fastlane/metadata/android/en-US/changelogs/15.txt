@@ -1,0 +1,1 @@
+Read the blog as in Gramps Web: the latest posts on the home page, all of them under “More” › Blog, with cover image, formatted text and pictures. With Gramps Desktop from Mobile Access 0.5.3. “Back” from a linked profile returns to the post or source.

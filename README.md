@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.7
+
+Blog lesen wie in Gramps Web: Die neuesten Beiträge stehen auf der Startseite, alle unter „Mehr“ › Blog, jeweils mit Titelbild, formatiertem Text und Bildern. Mit Gramps Desktop ab Mobile Access 0.5.3. „Zurück“ aus einem verlinkten Profil führt wieder in den Beitrag oder die Quelle.
+
 ## Neu in Version 1.6.3
 
 Mit Gramps Desktop bietet gwAnd nur noch an, was Mobile Access kann; Fehlermeldungen bei Bericht, DNA, Verlauf, Export, Zusammenführen und Löschen entfallen. Verwandtschaft zwischen zwei Personen und im Profil zur Startperson mit Mobile Access ab 0.5.2. Merken geht mit Gramps Desktop auf dem Handy.

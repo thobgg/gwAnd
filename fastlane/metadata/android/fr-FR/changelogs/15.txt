@@ -1,0 +1,1 @@
+Lire le blog comme dans Gramps Web : les derniers articles sur la page d’accueil, tous dans « Plus » › Blog, avec image de couverture, texte mis en forme et images. Avec Gramps Desktop à partir de Mobile Access 0.5.3. « Retour » depuis un profil lié ramène à l’article ou à la source.

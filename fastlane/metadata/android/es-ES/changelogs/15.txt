@@ -1,0 +1,1 @@
+Leer el blog como en Gramps Web: las entradas más recientes en la página de inicio y todas en «Más» › Blog, con imagen de portada, texto con formato e imágenes. Con Gramps Desktop a partir de Mobile Access 0.5.3. «Atrás» desde un perfil enlazado vuelve a la entrada o a la fuente.

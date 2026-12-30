@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.7
+
+Read the blog as in Gramps Web: the latest posts on the home page, all of them under “More” › Blog, with cover image, formatted text and pictures. With Gramps Desktop from Mobile Access 0.5.3. “Back” from a linked profile returns to the post or source.
+
 ## New in version 1.6.3
 
 With Gramps Desktop, gwAnd only offers what Mobile Access can do; no more error messages for report, DNA, history, export, merge and delete. Relationship between two people, and to the home person in the profile, with Mobile Access 0.5.2 or later. Bookmarks work on the phone with Gramps Desktop.
