@@ -52,6 +52,8 @@ import coil3.compose.AsyncImage
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.pending_hint
 import de.bgghome.gwand.res.pending_title
+import de.bgghome.gwand.res.blog_recent
+import de.bgghome.gwand.res.blog_all
 import de.bgghome.webtrees.nativ.res.Res as WRes
 import de.bgghome.webtrees.nativ.res.anniv_in_days
 import de.bgghome.webtrees.nativ.res.anniv_living_only
@@ -86,7 +88,7 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
     if (breit) {
         // Tablet: links die Jahrestage, rechts zuletzt angesehen, Lesezeichen und zuletzt geaendert
         Row(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); wartendAbschnitt(s); jahrestageAbschnitt(s, viewModel) }
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); wartendAbschnitt(s); blogAbschnitt(s, viewModel); jahrestageAbschnitt(s, viewModel) }
             androidx.compose.material3.VerticalDivider()
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { weitereAbschnitte(s, viewModel) }
         }
@@ -94,6 +96,7 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             willkommen(s, viewModel)
             wartendAbschnitt(s)
+            blogAbschnitt(s, viewModel)
             jahrestageAbschnitt(s, viewModel)
             weitereAbschnitte(s, viewModel)
         }
@@ -117,6 +120,20 @@ private fun LazyListScope.willkommen(s: Zustand, viewModel: GwViewModel) {
         }
     }
 }
+
+/** Die neuesten Blogbeitraege wie „Neueste Beitraege" in Gramps Web; alle stehen unter „Mehr" › Blog. */
+private fun LazyListScope.blogAbschnitt(s: Zustand, viewModel: GwViewModel) {
+    if (s.blog.isEmpty()) return
+    item(key = "blog-kopf") {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.blog_recent), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (s.blog.size > BLOG_START) androidx.compose.material3.TextButton(onClick = viewModel::blogAlle) { Text(stringResource(Res.string.blog_all)) }
+        }
+    }
+    items(s.blog.take(BLOG_START), key = { "blog-" + it.handle }) { b -> BlogZeile(b, viewModel) }
+}
+
+private const val BLOG_START = 3
 
 /** Mit Gramps Desktop: was dort noch auf „Uebernehmen" wartet (Texte in der Sprache von Gramps). */
 private fun LazyListScope.wartendAbschnitt(s: Zustand) {

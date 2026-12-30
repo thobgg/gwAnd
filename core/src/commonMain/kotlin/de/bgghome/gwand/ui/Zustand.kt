@@ -21,7 +21,7 @@ enum class Bildschirm { Laden, Anmeldung, Haupt }
 /** Die Reiter unten: Start, Baum, Personen, Fotos, Mehr (Orte, Quellen, Archive, Einstellungen). */
 enum class Bereich { Start, Baum, Personen, Fotos, Mehr }
 
-enum class Nachschlagart { Orte, Quellen, Archive, Verlauf }
+enum class Nachschlagart { Orte, Quellen, Archive, Verlauf, Blog }
 
 /** Darstellung des Baums: Sanduhr (Vorfahren und Nachkommen) oder Faecher (Vorfahren im Halbkreis). */
 enum class BaumArt { Sanduhr, Faecher }
@@ -88,6 +88,7 @@ sealed interface Detail {
     data class OrtDetail(val ort: Ort) : Detail
     data class QuelleDetail(val quelle: Quelle) : Detail
     data class ArchivDetail(val archiv: Archiv, val quellen: List<Quelle>) : Detail
+    data class BlogDetail(val beitrag: Quelle) : Detail
 }
 
 data class Zustand(
@@ -172,6 +173,8 @@ data class Zustand(
     val nachschlagbar: Boolean = true,
     /** `server.features` von Mobile Access; mit Gramps Web ohne Bedeutung. */
     val faehigkeiten: Set<String> = emptySet(),
+    /** Blogbeitraege (Quellen mit Tag „Blog"), neueste zuerst; leer ohne Beitraege oder mit Desktop ohne "blog". */
+    val blog: List<de.bgghome.gwand.api.Quelle> = emptyList(),
 
     // Personen
     val suche: String = "",

@@ -280,4 +280,7 @@
     <string name="pending_person">Pendiente de «Aceptar» en Gramps Desktop:</string>
     <string name="more_desktop_missing">Con Gramps Desktop, los lugares, las fuentes y los archivos requieren una versión más reciente de Mobile Access.</string>
     <string name="sources_desktop_missing">Con Gramps Desktop, las fuentes requieren una versión más reciente de Mobile Access.</string>
+    <string name="blog_recent">Entradas recientes</string>
+    <string name="blog_all">Todas</string>
+    <string name="more_blog">Blog</string>
 </resources>

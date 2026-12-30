@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.more_blog
 import de.bgghome.gwand.res.more_desktop_missing
 import de.bgghome.gwand.res.call_number
 import de.bgghome.gwand.res.change_0
@@ -86,7 +88,8 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
     Column(Modifier.fillMaxSize()) {
         // Mit Gramps Desktop ohne Verlauf: Mobile Access fuehrt keine Aenderungsliste wie Gramps Web
         val arten = listOfNotNull(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
-            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { s.kann("history") })
+            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { s.kann("history") },
+            (Nachschlagart.Blog to Res.string.more_blog).takeIf { s.blog.isNotEmpty() })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             arten.forEachIndexed { i, (art, text) ->
                 SegmentedButton(
@@ -99,7 +102,10 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
             s.nachschlagSuche, { viewModel.nachschlagen(s.nachschlagart, it) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
             placeholder = { Text(stringResource(Res.string.more_search)) }, leadingIcon = { Icon(Icons.Default.Search, null) },
         )
-        Text(pluralStringResource(Res.plurals.entries_count, s.nachschlagGesamt, s.nachschlagGesamt),
+        val blogTreffer = if (s.nachschlagart == Nachschlagart.Blog)
+            s.blog.filter { s.nachschlagSuche.isBlank() || it.title.contains(s.nachschlagSuche.trim(), ignoreCase = true) } else emptyList()
+        val gesamt = if (s.nachschlagart == Nachschlagart.Blog) blogTreffer.size else s.nachschlagGesamt
+        Text(pluralStringResource(Res.plurals.entries_count, gesamt, gesamt),
             Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(Modifier.fillMaxSize()) {
             when (s.nachschlagart) {
@@ -111,6 +117,7 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
                     if (i >= s.quellenListe.size - 10) LaunchedEffect(s.quellenListe.size) { viewModel.weitereNachschlagen() }
                     Zeile(q.title, q.author.ifBlank { null }) { viewModel.quelleOeffnen(q.handle) }
                 }
+                Nachschlagart.Blog -> items(blogTreffer, key = { it.handle }) { b -> BlogZeile(b, viewModel) }
                 Nachschlagart.Verlauf -> {
                     if (s.verlauf.isEmpty() && !s.nachschlagLaedt) item { Text(stringResource(Res.string.history_empty), Modifier.padding(16.dp)) }
                     items(s.verlauf, key = { it.vorgang }) { v -> VerlaufZeile(v, s, viewModel) }
@@ -142,6 +149,7 @@ fun DetailSeite(d: Detail, s: Zustand, viewModel: GwViewModel) {
         is Detail.OrtDetail -> d.ort.anzeigename
         is Detail.QuelleDetail -> d.quelle.title
         is Detail.ArchivDetail -> d.archiv.name
+        is Detail.BlogDetail -> d.beitrag.title
     }
     Scaffold(
         topBar = {
@@ -157,6 +165,7 @@ fun DetailSeite(d: Detail, s: Zustand, viewModel: GwViewModel) {
                 is Detail.OrtDetail -> ort(d, s)
                 is Detail.QuelleDetail -> quelle(d, s, viewModel)
                 is Detail.ArchivDetail -> archiv(d, viewModel)
+                is Detail.BlogDetail -> blogBeitrag(d.beitrag, viewModel)
             }
         }
     }
@@ -282,4 +291,68 @@ fun VerlaufZeile(v: Verlaufseintrag, s: Zustand, viewModel: GwViewModel) {
         if (s.darfBearbeiten) androidx.compose.material3.TextButton(onClick = { viewModel.rueckgaengig(v.vorgang) }) { Text(stringResource(Res.string.undo)) }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+// ── Blog ─────────────────────────────────────────────────────────────
+
+/** „Autor · Datum" eines Beitrags wie in Gramps Web. */
+private fun blogUnterzeile(b: de.bgghome.gwand.api.Quelle): String =
+    listOfNotNull(b.author.ifBlank { null }, de.bgghome.gwand.daten.Blog.datum(b)?.let { Anzeige.anzeigeDatum(it.toString()) }).joinToString(" · ")
+
+/** Ein Beitrag in Listen (Startseite, „Mehr"): Vorschaubild, Titel, Autor und Datum. */
+@Composable
+fun BlogZeile(b: de.bgghome.gwand.api.Quelle, viewModel: GwViewModel) {
+    val bild = de.bgghome.gwand.daten.Blog.bilder(b).firstOrNull()
+    Row(Modifier.fillMaxWidth().clickable { viewModel.blogOeffnen(b.handle) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (bild != null) coil3.compose.AsyncImage(
+            model = viewModel.bildUrl(bild.first.handle, bild.second.rect, 200), contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+        )
+        Column(Modifier.weight(1f).padding(start = if (bild != null) 12.dp else 0.dp)) {
+            Text(b.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            blogUnterzeile(b).takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** Beitragsseite: Ueberschrift, Autor und Datum, Titelbild, Text mit Formaten und Bildern, weitere Bilder. */
+private fun LazyListScope.blogBeitrag(b: de.bgghome.gwand.api.Quelle, viewModel: GwViewModel) {
+    val bilder = de.bgghome.gwand.daten.Blog.bilder(b)
+    item {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(b.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            blogUnterzeile(b).takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+    }
+    bilder.firstOrNull()?.let { (m, v) ->
+        item {
+            coil3.compose.AsyncImage(
+                model = viewModel.bildUrl(m.handle, v.rect, 1000), contentDescription = m.desc.ifBlank { null },
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(220.dp).padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).clickable { viewModel.blogBild(b, 0) },
+            )
+        }
+    }
+    de.bgghome.gwand.daten.Blog.text(b)?.takeIf { it.text.string.isNotBlank() }?.let { n ->
+        item {
+            NotizAnzeige(n.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen,
+                Modifier.padding(16.dp), stil = MaterialTheme.typography.bodyLarge)
+        }
+    }
+    if (bilder.size > 1) item {
+        androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(bilder.drop(1)) { i, (m, v) ->
+                coil3.compose.AsyncImage(
+                    model = viewModel.bildUrl(m.handle, v.rect, 300), contentDescription = m.desc.ifBlank { null },
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(110.dp).clip(RoundedCornerShape(8.dp)).clickable { viewModel.blogBild(b, i + 1) },
+                )
+            }
+        }
+    }
 }

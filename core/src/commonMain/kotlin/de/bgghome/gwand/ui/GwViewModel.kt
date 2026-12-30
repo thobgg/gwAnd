@@ -401,7 +401,36 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             Geschwister.bauen(tafel, handles, personen, anzeige, cousins)
         }.getOrDefault(emptyMap())
 
-    fun neuLaden() { zustand.value.wurzel?.let(::baumLaden); wartendeLaden() }
+    fun neuLaden() { zustand.value.wurzel?.let(::baumLaden); wartendeLaden(); blogLaden() }
+
+    /** Blogbeitraege fuer Startseite und „Mehr" (still: ohne Beitraege oder bei einem Fehler bleibt die Liste, wie sie ist). */
+    fun blogLaden() {
+        if (!client.kann("blog")) { if (zustand.value.blog.isNotEmpty()) zustand.update { it.copy(blog = emptyList()) }; return }
+        viewModelScope.launch(sicher) {
+            val liste = runCatching {
+                val reihe = de.bgghome.gwand.daten.Blog.sortiert(client.blogKoepfe()).take(BLOG_HOECHSTENS).map { it.handle }
+                val voll = client.blogBeitraege(reihe).associateBy { it.handle }
+                reihe.mapNotNull { voll[it] }.filter { !it.private }
+            }.getOrNull() ?: return@launch
+            zustand.update { it.copy(blog = liste) }
+        }
+    }
+
+    fun blogOeffnen(handle: String) {
+        val b = zustand.value.blog.firstOrNull { it.handle == handle }
+        if (b != null) zustand.update { it.copy(detail = Detail.BlogDetail(b), betrachter = null) }
+        else detailLaden { Detail.BlogDetail(client.quelle(handle)) }
+    }
+
+    /** „Alle" auf der Startseite: Bereich „Mehr", Reiter Blog. */
+    fun blogAlle() {
+        bereich(Bereich.Mehr)
+        nachschlagen(Nachschlagart.Blog, "")
+    }
+
+    /** Bilder eines Beitrags im Betrachter, ab dem angetippten. */
+    fun blogBild(beitrag: de.bgghome.gwand.api.Quelle, index: Int) =
+        betrachter(de.bgghome.gwand.daten.Blog.bilder(beitrag).map { it.first }, index, ViewerSource.Profile)
 
     /** Mit Gramps Desktop: wartende Vorschlaege holen (still; ohne Faehigkeit "proposals" bleibt die Liste leer). */
     fun wartendeLaden() {
@@ -758,6 +787,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             val geaendertA = async { runCatching { client.zuletztGeaendert(8).map(anzeige::person) }.getOrNull() }
             val gesehenA = async { runCatching { gesehenLaden() }.getOrNull() }
             wartendeLaden()
+            blogLaden()
             val notizA = async { zustand.value.startNotizHandle?.let { h -> runCatching { client.notiz(h) }.getOrNull() } }
             lesezeichenLaden()
             val jahrestage = jahrestageA.await()?.let { liste ->
@@ -947,6 +977,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     fun nachschlagen(art: Nachschlagart, suche: String) {
         nachschlagJob?.cancel()
+        // Der Blog ist schon geladen; die Suche filtert nur die Titel
+        if (art == Nachschlagart.Blog) { zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false, detail = null) }; return }
         // Mobile Access liefert Orte, Quellen, Archive und Verlauf noch nicht (501); MehrSeite zeigt einen Hinweis
         if (client.desktopModus && (!client.nachschlagbar || (art == Nachschlagart.Verlauf && !client.kann("history")))) {
             zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return
@@ -981,7 +1013,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 Nachschlagart.Quellen -> client.quellen(suche, seite).let { r ->
                     zustand.update { if (!passt(it)) it else it.copy(quellenListe = (if (seite == 1) emptyList() else it.quellenListe) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
                 }
-                Nachschlagart.Verlauf -> {}
+                Nachschlagart.Verlauf, Nachschlagart.Blog -> {}
                 Nachschlagart.Archive -> client.archive(suche, seite).let { r ->
                     zustand.update { if (!passt(it)) it else it.copy(archive = (if (seite == 1) emptyList() else it.archive) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
                 }
@@ -1089,6 +1121,9 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     private fun schluessel(name: String) = "$name|${client.basisUrl}|${client.benutzername}"
 
     companion object {
+        /** So viele Beitraege laedt gwAnd vollstaendig (neueste zuerst). */
+        const val BLOG_HOECHSTENS = 50
+
         /** Fehlerkennung des Anmeldefensters: Server vor API 3.21 (ohne Code-Tausch). */
         const val OIDC_ALT = "oidc-alt"
         /**

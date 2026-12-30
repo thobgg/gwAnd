@@ -287,7 +287,15 @@ data class Quelle(
     @SerialName("reporef_list") val archivverweise: List<Archivverweis> = emptyList(),
     val profile: QuelleProfil? = null,
     val extended: QuelleErweitert? = null,
+    /** Fuer Blogbeitraege: Attribut „Date", Bilder, Reihenfolge der Notizen, letzte Aenderung (Unix-Sekunden). */
+    @SerialName("attribute_list") val attribute: List<QuellAttribut> = emptyList(),
+    @SerialName("media_list") val medien: List<Medienverweis> = emptyList(),
+    @SerialName("note_list") val notizListe: List<String> = emptyList(),
+    val change: Long = 0,
 )
+
+@Serializable
+data class QuellAttribut(val type: String = "", val value: String = "", val private: Boolean = false)
 
 @Serializable
 data class QuelleProfil(val references: Verweise = Verweise())

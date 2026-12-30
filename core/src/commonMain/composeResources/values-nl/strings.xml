@@ -280,4 +280,7 @@
     <string name="pending_person">Wacht in Gramps Desktop op „Overnemen”:</string>
     <string name="more_desktop_missing">Met Gramps Desktop is voor plaatsen, bronnen en archieven een nieuwere versie van Mobile Access nodig.</string>
     <string name="sources_desktop_missing">Met Gramps Desktop is voor bronnen een nieuwere versie van Mobile Access nodig.</string>
+    <string name="blog_recent">Recente berichten</string>
+    <string name="blog_all">Alle</string>
+    <string name="more_blog">Blog</string>
 </resources>

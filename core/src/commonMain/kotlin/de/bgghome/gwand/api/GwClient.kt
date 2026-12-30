@@ -508,6 +508,18 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     suspend fun archiv(handle: String): Archiv =
         holen("/repositories/$handle", Archiv.serializer(), mapOf("backlinks" to "true", "locale" to sprache))
 
+    /** Alle Blogbeitraege, nur Kopfdaten zum Sortieren (Gramps Web sortiert ebenso selbst, die API kann nicht nach dem Attribut sortieren). */
+    suspend fun blogKoepfe(): List<Quelle> = holen("/sources/", ListSerializer(Quelle.serializer()),
+        mapOf("rules" to de.bgghome.gwand.daten.Blog.REGELN, "keys" to "handle,gramps_id,attribute_list,change,private"))
+
+    /** Blogbeitraege vollstaendig: Notizen und Bilder ueber extend=all. */
+    suspend fun blogBeitraege(handles: Collection<String>): List<Quelle> {
+        if (handles.isEmpty()) return emptyList()
+        return handles.distinct().chunked(40).flatMap { teil ->
+            holen("/sources/", ListSerializer(Quelle.serializer()), mapOf(nachHandles(teil), "locale" to sprache, "profile" to "all", "extend" to "all"))
+        }
+    }
+
     suspend fun quellenNachHandle(handles: Collection<String>): List<Quelle> {
         if (handles.isEmpty()) return emptyList()
         return handles.distinct().chunked(40).flatMap { teil ->

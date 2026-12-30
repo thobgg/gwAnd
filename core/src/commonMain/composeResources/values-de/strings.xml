@@ -280,4 +280,7 @@
     <string name="pending_person">Wartet in Gramps Desktop auf „Übernehmen“:</string>
     <string name="more_desktop_missing">Mit Gramps Desktop braucht gwAnd für Orte, Quellen und Archive eine neuere Version von Mobile Access.</string>
     <string name="sources_desktop_missing">Mit Gramps Desktop braucht gwAnd für Quellen eine neuere Version von Mobile Access.</string>
+    <string name="blog_recent">Neueste Beiträge</string>
+    <string name="blog_all">Alle</string>
+    <string name="more_blog">Blog</string>
 </resources>
