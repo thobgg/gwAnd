@@ -1,0 +1,1 @@
+With Gramps Desktop, gwAnd only offers what Mobile Access can do; no more error messages for report, DNA, history, export, merge and delete. Relationship between two people, and to the home person in the profile, with Mobile Access 0.5.2 or later. Bookmarks work on the phone with Gramps Desktop.

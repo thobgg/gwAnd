@@ -1,0 +1,1 @@
+Mit Gramps Desktop bietet gwAnd nur noch an, was Mobile Access kann; Fehlermeldungen bei Bericht, DNA, Verlauf, Export, Zusammenführen und Löschen entfallen. Verwandtschaft zwischen zwei Personen und im Profil zur Startperson mit Mobile Access ab 0.5.2. Merken geht mit Gramps Desktop auf dem Handy.

@@ -1,0 +1,1 @@
+Con Gramps Desktop, gwAnd solo ofrece lo que Mobile Access puede hacer; desaparecen los mensajes de error en informe, ADN, historial, exportación, fusión y eliminación. Parentesco entre dos personas, y con la persona inicial en el perfil, con Mobile Access 0.5.2 o posterior. Los marcadores funcionan en el teléfono con Gramps Desktop.

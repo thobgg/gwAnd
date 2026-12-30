@@ -39,6 +39,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
+## Neu in Version 1.6.3
+
+Mit Gramps Desktop bietet gwAnd nur noch an, was Mobile Access kann; Fehlermeldungen bei Bericht, DNA, Verlauf, Export, Zusammenführen und Löschen entfallen. Verwandtschaft zwischen zwei Personen und im Profil zur Startperson mit Mobile Access ab 0.5.2. Merken geht mit Gramps Desktop auf dem Handy.
+
 ## Neu in Version 1.6.2
 
 Mit Gramps Desktop: Orte, Quellen und Archive im Bereich „Mehr“ und Quellen im Profil (Mobile Access ab 0.5.1). Keine Links mehr in den Browser, die mit Gramps Desktop ins Leere führen; „Teilen“ schickt Name und Lebensdaten. Erneutes Koppeln desselben Handys ersetzt den alten Eintrag im Gramplet.

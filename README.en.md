@@ -39,6 +39,10 @@ The app respects the account's role (guest to owner).
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
 
+## New in version 1.6.3
+
+With Gramps Desktop, gwAnd only offers what Mobile Access can do; no more error messages for report, DNA, history, export, merge and delete. Relationship between two people, and to the home person in the profile, with Mobile Access 0.5.2 or later. Bookmarks work on the phone with Gramps Desktop.
+
 ## New in version 1.6.2
 
 With Gramps Desktop: places, sources and repositories in the “More” tab and sources in the profile (Mobile Access 0.5.1 or later). No more browser links that lead nowhere with Gramps Desktop; “Share” sends name and life dates. Pairing the same phone again replaces its earlier entry in the gramplet.

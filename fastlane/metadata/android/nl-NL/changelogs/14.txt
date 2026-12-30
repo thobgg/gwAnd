@@ -1,0 +1,1 @@
+Met Gramps Desktop biedt gwAnd alleen nog aan wat Mobile Access kan; geen foutmeldingen meer bij rapport, DNA, geschiedenis, export, samenvoegen en verwijderen. Verwantschap tussen twee personen, en met de startpersoon in het profiel, met Mobile Access 0.5.2 of nieuwer. Bladwijzers werken met Gramps Desktop op de telefoon.

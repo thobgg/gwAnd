@@ -1,0 +1,1 @@
+Avec Gramps Desktop, gwAnd ne propose plus que ce que Mobile Access sait faire ; plus de messages d’erreur pour rapport, ADN, historique, export, fusion et suppression. Lien de parenté entre deux personnes, et avec la personne de départ dans le profil, avec Mobile Access 0.5.2 ou plus récent. Les favoris fonctionnent sur le téléphone avec Gramps Desktop.
