@@ -194,6 +194,8 @@ data class Zustand(
     val detailVorProfil: Detail? = null,
     /** Detailseiten, aus denen die aktuelle geoeffnet wurde (Ereignis → Ort …); „Zurueck" geht eine zurueck. */
     val detailStapel: List<Detail> = emptyList(),
+    /** Der Stapel der Detailseite unter einem Profil ([detailVorProfil]). */
+    val detailStapelVorProfil: List<Detail> = emptyList(),
     /** Suche ueber alles (Lupe oben); null = geschlossen. */
     val allesSuche: Suchansicht? = null,
     /** Listen unter „Mehr": Ereignisse, Familien, Notizen, mit gemeinsamem Filter. */

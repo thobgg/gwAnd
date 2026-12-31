@@ -57,9 +57,26 @@ object Typnamen {
     )
 
     /** Objektklassen fuer den Verlauf ("Family" -> "Familie"). */
-    fun klasse(klasse: String, sprache: String): String = if (sprache == "de") KLASSEN_DE[klasse] ?: klasse else when (klasse) {
-        "Family" -> "Family"; "Media" -> "Media object"; "Repository" -> "Repository"; else -> klasse
-    }
+    fun klasse(klasse: String, sprache: String): String = when (sprache) {
+        "de" -> KLASSEN_DE[klasse]
+        "fr" -> KLASSEN_FR[klasse]
+        "es" -> KLASSEN_ES[klasse]
+        "nl" -> KLASSEN_NL[klasse]
+        else -> if (klasse == "Media") "Media object" else null
+    } ?: klasse
+
+    private val KLASSEN_FR = mapOf(
+        "Person" to "Personne", "Family" to "Famille", "Event" to "Événement", "Place" to "Lieu", "Source" to "Source",
+        "Citation" to "Citation", "Media" to "Média", "Note" to "Note", "Repository" to "Dépôt", "Tag" to "Étiquette",
+    )
+    private val KLASSEN_ES = mapOf(
+        "Person" to "Persona", "Family" to "Familia", "Event" to "Evento", "Place" to "Lugar", "Source" to "Fuente",
+        "Citation" to "Cita", "Media" to "Medio", "Note" to "Nota", "Repository" to "Repositorio", "Tag" to "Etiqueta",
+    )
+    private val KLASSEN_NL = mapOf(
+        "Person" to "Persoon", "Family" to "Gezin", "Event" to "Gebeurtenis", "Place" to "Locatie", "Source" to "Bron",
+        "Citation" to "Citaat", "Media" to "Media", "Note" to "Notitie", "Repository" to "Bibliotheek", "Tag" to "Label",
+    )
 
     private val KLASSEN_DE = mapOf(
         "Person" to "Person", "Family" to "Familie", "Event" to "Ereignis", "Place" to "Ort", "Source" to "Quelle",

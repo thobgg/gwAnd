@@ -238,8 +238,13 @@ fun LazyListScope.familieDetail(f: FamilieVoll, s: Zustand, viewModel: GwViewMod
     if (ereignisse.isNotEmpty()) {
         ueber(Res.string.more_events)
         items(ereignisse) { e ->
-            Zeile(e.type, listOf(e.date.takeIf { it.isNotBlank() }?.let { Anzeige.anzeigeDatum(it) }.orEmpty(), e.ortsname.ifBlank { e.place })
-                .filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }) {}
+            // Das Profil eines Ereignisses hat kein Handle: nur anzeigen, nicht antippbar
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Text(e.type, style = MaterialTheme.typography.bodyLarge)
+                val zusatz = listOf(e.date.takeIf { it.isNotBlank() }?.let { Anzeige.anzeigeDatum(it) }.orEmpty(), e.ortsname.ifBlank { e.place }).filter { it.isNotBlank() }.joinToString(" · ")
+                if (zusatz.isNotBlank()) Text(zusatz, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
     val kinder = p?.children.orEmpty()
@@ -317,13 +322,20 @@ private fun LazyListScope.verweise(v: Verweise?, viewModel: GwViewModel) {
     val personen = v?.person.orEmpty().filter { it.vorhanden }
     val familien = v?.family.orEmpty().filter { it.handle.isNotBlank() }
     val ereignisse = v?.event.orEmpty()
-    if (personen.isEmpty() && familien.isEmpty() && ereignisse.isEmpty()) return
+    // Fundstellen, Orte und Medien kommen ohne Handle: als Text
+    val weitere = v?.citation.orEmpty().map { listOf(it.source.title, it.page).filter { t -> t.isNotBlank() }.joinToString(" · ").ifBlank { it.grampsId } } +
+        v?.place.orEmpty().map { it.name.ifBlank { it.grampsId } } + v?.media.orEmpty().map { it.grampsId }
+    if (personen.isEmpty() && familien.isEmpty() && ereignisse.isEmpty() && weitere.isEmpty()) return
     ueber(Res.string.detail_references)
     items(personen) { p -> Zeile(Suche.personName(p), Anzeige.lebensdaten(p.birth, p.death).ifBlank { null }) { viewModel.profilOeffnen(p.handle) } }
     items(familien) { f -> Zeile(Suche.familienName(f), null) { viewModel.familieOeffnen(f.handle) } }
     items(ereignisse) { e ->
         Text(listOf(e.summary.ifBlank { e.type }, e.date.takeIf { it.isNotBlank() }?.let { Anzeige.anzeigeDatum(it) }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · "),
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+    items(weitere) { w ->
+        Text(w, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

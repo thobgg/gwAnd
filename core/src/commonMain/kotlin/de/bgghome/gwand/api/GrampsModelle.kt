@@ -232,7 +232,16 @@ data class Verweise(
     val event: List<ProfilEreignis> = emptyList(),
     val family: List<FamilienProfil> = emptyList(),
     val citation: List<ZitatProfil> = emptyList(),
+    val place: List<OrtVerweis> = emptyList(),
+    val media: List<MedienVerweisProfil> = emptyList(),
 )
+
+/** Ort bzw. Medium in `profile.references` (ohne Handle). */
+@Serializable
+data class OrtVerweis(@SerialName("gramps_id") val grampsId: String = "", val name: String = "", val type: String = "")
+
+@Serializable
+data class MedienVerweisProfil(@SerialName("gramps_id") val grampsId: String = "", val date: String = "")
 
 @Serializable
 data class QuelleKurz(

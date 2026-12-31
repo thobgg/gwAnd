@@ -70,8 +70,14 @@ class SucheTest {
             Listen.regeln(Listenart.Ereignisse, Listenfilter(vonJahr = "1900")))
         assertEquals("""{"function":"and","rules":[{"name":"HasRelType","values":["Married"]}]}""",
             Listen.regeln(Listenart.Familien, Listenfilter(typ = "Married", text = "wird ignoriert")))
-        assertEquals("""{"function":"and","rules":[{"name":"MatchesRegexpOf","values":["a\\.b \\(c\\)"]}]}""",
-            Listen.regeln(Listenart.Notizen, Listenfilter(text = "a.b (c)")))
+        // Ohne "regex" wertet der Server den Text als Teiltext aus: unverändert senden, wie Gramps Web
+        assertEquals("""{"function":"and","rules":[{"name":"MatchesRegexpOf","values":["St. Marien (Abschrift)"]}]}""",
+            Listen.regeln(Listenart.Notizen, Listenfilter(text = " St. Marien (Abschrift) ")))
+        // Nur „bis", und vertauschte Jahre
+        assertEquals("""{"function":"and","rules":[{"name":"HasData","values":["","between 1 and 1800","",""]}]}""",
+            Listen.regeln(Listenart.Ereignisse, Listenfilter(bisJahr = "1800")))
+        assertEquals("""{"function":"and","rules":[{"name":"HasData","values":["","between 1800 and 1850","",""]}]}""",
+            Listen.regeln(Listenart.Ereignisse, Listenfilter(vonJahr = "1850", bisJahr = "1800")))
     }
 
     @Test
@@ -89,5 +95,42 @@ class SucheTest {
         val fs = ExterneSuche.SEITEN.first { it.name == "FamilySearch" }
         assertTrue(ExterneSuche.adresse(fs, w).contains("q.givenName=Johann%20Heinrich&q.surname=Falkenrath"))
         assertEquals(8, ExterneSuche.SEITEN.size)
+    }
+
+    @Test
+    fun externeSucheKodiertWerte() {
+        val p = GrampsJson.decodeFromString(de.bgghome.gwand.api.PersonProfil.serializer(), """
+            {"handle":"p","name_given":"Jörg","name_surname":"Müller & Söhne","birth":{},"death":{"date":"1901","place":"Bad Bevensen"}}""")
+        val w = ExterneSuche.werte(p)
+        // Ort aus dem Tod, wenn die Geburt keinen hat; kein zweiter Vorname
+        assertEquals("Bad Bevensen", w["place_name"])
+        assertEquals("", w["name_middle"])
+        assertEquals("", w["birth_year"])
+        val wiki = ExterneSuche.adresse(ExterneSuche.SEITEN.first { it.name == "WikiTree" }, w)
+        // Trennzeichen der Vorlage bleiben, Werte sind kodiert ("&" darf keinen neuen Parameter beginnen)
+        assertTrue(wiki.contains("Query=J%C3%B6rg+M%C3%BCller%20%26%20S%C3%B6hne&MaxProfiles"), wiki)
+        val anc = ExterneSuche.adresse(ExterneSuche.SEITEN.first { it.name == "Ancestry" }, w)
+        assertTrue(anc.contains("birth=_Bad%20Bevensen&death=1901"), anc)
+    }
+
+    @Test
+    fun klassenInAllenSprachen() {
+        for (sprache in listOf("de", "fr", "es", "nl")) for ((_, klasse) in Suche.ARTEN)
+            assertTrue(de.bgghome.gwand.daten.Typnamen.klasse(klasse, sprache).isNotBlank())
+        assertEquals("Famille", de.bgghome.gwand.daten.Typnamen.klasse("Family", "fr"))
+        assertEquals("Media object", de.bgghome.gwand.daten.Typnamen.klasse("Media", "en"))
+        assertEquals("Family", de.bgghome.gwand.daten.Typnamen.klasse("Family", "en"))
+    }
+
+    @Test
+    fun verweiseMitOrtUndMedium() {
+        val n = GrampsJson.decodeFromString(de.bgghome.gwand.api.NotizVoll.serializer(), """
+            {"handle":"n","gramps_id":"N1","type":"General","text":{"string":"x"},
+             "profile":{"references":{"place":[{"gramps_id":"P0001","name":"Celle","type":"Stadt"}],"media":[{"gramps_id":"O0001","date":""}],
+               "citation":[{"gramps_id":"C1","page":"S. 3","source":{"title":"Kirchenbuch"}}]}}}""")
+        val v = n.profile!!.references
+        assertEquals("Celle", v.place.single().name)
+        assertEquals("O0001", v.media.single().grampsId)
+        assertEquals("Kirchenbuch", v.citation.single().source.title)
     }
 }

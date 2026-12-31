@@ -108,20 +108,23 @@ object Listen {
     /**
      * Die Regeln für `rules=` in der Form von Gramps Web (filterDefinitions.js): Tag `HasTag`, Art `HasType`
      * (Familien `HasRelType`), Jahre und Beschreibung bei Ereignissen `HasData` (Datum an Stelle 1 als
-     * „between A and B", Beschreibung an Stelle 3), Notiztext `MatchesRegexpOf`. Null, wenn kein Filter gesetzt ist.
+     * „between A and B", Beschreibung an Stelle 3), Notiztext `MatchesRegexpOf` (ohne `regex`: Teiltext, Groß-/Kleinschreibung egal). Null, wenn kein Filter gesetzt ist.
      */
     fun regeln(art: Listenart, f: Listenfilter): String? {
         val regeln = mutableListOf<Pair<String, List<String>>>()
         f.tag?.let { regeln += "HasTag" to listOf(it) }
         f.typ?.let { regeln += (if (art == Listenart.Familien) "HasRelType" else "HasType") to listOf(it) }
         if (art == Listenart.Ereignisse) {
-            val von = f.vonJahr.trim().toIntOrNull()
-            val bis = f.bisJahr.trim().toIntOrNull()
+            val a = f.vonJahr.trim().toIntOrNull()
+            val b = f.bisJahr.trim().toIntOrNull()
+            // Vertauscht eingegeben: als Zeitraum in der richtigen Reihenfolge
+            val von = if (a != null && b != null) minOf(a, b) else a
+            val bis = if (a != null && b != null) maxOf(a, b) else b
             val datum = if (von != null || bis != null) "between ${von ?: 1} and ${bis ?: 9999}" else ""
             val beschreibung = f.text.trim()
             if (datum.isNotEmpty() || beschreibung.isNotEmpty()) regeln += "HasData" to listOf("", datum, "", beschreibung)
         }
-        if (art == Listenart.Notizen && f.text.isNotBlank()) regeln += "MatchesRegexpOf" to listOf(regexMaskiert(f.text.trim()))
+        if (art == Listenart.Notizen && f.text.isNotBlank()) regeln += "MatchesRegexpOf" to listOf(f.text.trim())
         if (regeln.isEmpty()) return null
         return buildJsonObject {
             put("function", "and")
@@ -136,11 +139,6 @@ object Listen {
         Listenart.Ereignisse -> "date"
         Listenart.Familien -> "surname"
         Listenart.Notizen -> "gramps_id"
-    }
-
-    /** Text für einen regulären Ausdruck in Python: Sonderzeichen mit Backslash. */
-    fun regexMaskiert(text: String): String = buildString {
-        text.forEach { c -> if (c in "\\.^$*+?{}[]|()") append('\\'); append(c) }
     }
 }
 
@@ -175,6 +173,7 @@ object ExterneSuche {
     /** Adresse einer Seite; die Werte werden für die Adresse kodiert (Leerzeichen als %20). */
     fun adresse(seite: Seite, werte: Map<String, String>): String =
         Regex("""\{\{(\w+)\}\}""").replace(seite.vorlage) { m ->
-            java.net.URLEncoder.encode(werte[m.groupValues[1]].orEmpty(), Charsets.UTF_8).replace("+", "%20")
+            // Die Fassung mit Zeichensatz-Objekt gibt es auf Android erst ab API 33
+            java.net.URLEncoder.encode(werte[m.groupValues[1]].orEmpty(), "UTF-8").replace("+", "%20")
         }
 }
