@@ -283,4 +283,24 @@
     <string name="blog_recent">Recente berichten</string>
     <string name="blog_all">Alle</string>
     <string name="more_blog">Blog</string>
+    <string name="search_all_hint">Zoeken in alle gegevens</string>
+    <string name="search_none">Geen resultaten.</string>
+    <string name="search_min">Voer minstens twee tekens in.</string>
+    <string name="more_events">Gebeurtenissen</string>
+    <string name="more_families">Gezinnen</string>
+    <string name="more_notes">Notities</string>
+    <string name="filter_tag">Label</string>
+    <string name="filter_all">Alle</string>
+    <string name="filter_years">Jaren</string>
+    <string name="year_from">van</string>
+    <string name="year_to">tot</string>
+    <string name="filter_reset">Filters wissen</string>
+    <string name="event_participants">Deelnemers</string>
+    <string name="detail_media">Media</string>
+    <string name="detail_references">Gebruikt bij</string>
+    <string name="confidence_levels">Zeer laag|Laag|Normaal|Hoog|Zeer hoog</string>
+    <string name="menu_external_search">Elders zoeken …</string>
+    <string name="ext_registration">Registratie vereist</string>
+    <string name="ext_subscription">Abonnement vereist</string>
+    <string name="col_id">ID</string>
 </resources>

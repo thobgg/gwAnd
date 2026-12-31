@@ -21,7 +21,18 @@ enum class Bildschirm { Laden, Anmeldung, Haupt }
 /** Die Reiter unten: Start, Baum, Personen, Fotos, Mehr (Orte, Quellen, Archive, Einstellungen). */
 enum class Bereich { Start, Baum, Personen, Fotos, Mehr }
 
-enum class Nachschlagart { Orte, Quellen, Archive, Verlauf, Blog }
+enum class Nachschlagart { Orte, Quellen, Archive, Ereignisse, Familien, Notizen, Verlauf, Blog }
+
+/** Suche über alles (Lupe oben): Text, gewählte Arten (leer: alle), Treffer seitenweise. */
+data class Suchansicht(
+    val text: String = "",
+    val arten: Set<String> = emptySet(),
+    val treffer: List<de.bgghome.gwand.api.Suchtreffer> = emptyList(),
+    val gesamt: Int = 0,
+    val naechste: Int? = null,
+    val laedt: Boolean = false,
+    val gesucht: Boolean = false,
+)
 
 /** Darstellung des Baums: Sanduhr (Vorfahren und Nachkommen) oder Faecher (Vorfahren im Halbkreis). */
 enum class BaumArt { Sanduhr, Faecher }
@@ -89,6 +100,10 @@ sealed interface Detail {
     data class QuelleDetail(val quelle: Quelle) : Detail
     data class ArchivDetail(val archiv: Archiv, val quellen: List<Quelle>) : Detail
     data class BlogDetail(val beitrag: Quelle) : Detail
+    data class EreignisDetail(val ereignis: de.bgghome.gwand.api.EreignisVoll) : Detail
+    data class FamilieDetail(val familie: de.bgghome.gwand.api.FamilieVoll) : Detail
+    data class NotizDetail(val notiz: de.bgghome.gwand.api.NotizVoll) : Detail
+    data class ZitatDetail(val zitat: de.bgghome.gwand.api.ZitatVoll) : Detail
 }
 
 data class Zustand(
@@ -177,6 +192,19 @@ data class Zustand(
     val blog: List<de.bgghome.gwand.api.Quelle> = emptyList(),
     /** Detailseite (Beitrag, Quelle …), aus der ein Profil geoeffnet wurde; „Zurueck" aus dem Profil kehrt dorthin zurueck. */
     val detailVorProfil: Detail? = null,
+    /** Detailseiten, aus denen die aktuelle geoeffnet wurde (Ereignis → Ort …); „Zurueck" geht eine zurueck. */
+    val detailStapel: List<Detail> = emptyList(),
+    /** Suche ueber alles (Lupe oben); null = geschlossen. */
+    val allesSuche: Suchansicht? = null,
+    /** Listen unter „Mehr": Ereignisse, Familien, Notizen, mit gemeinsamem Filter. */
+    val ereignisListe: List<de.bgghome.gwand.api.EreignisVoll> = emptyList(),
+    val familienListe: List<de.bgghome.gwand.api.FamilieVoll> = emptyList(),
+    val notizenListe: List<de.bgghome.gwand.api.NotizVoll> = emptyList(),
+    val listenfilter: de.bgghome.gwand.daten.Listenfilter = de.bgghome.gwand.daten.Listenfilter(),
+    /** Tags des Baums (Namen) und Typlisten fuer die Filter, beim ersten Oeffnen einer Liste geladen. */
+    val schlagworte: List<String> = emptyList(),
+    val notizTypen: List<String> = emptyList(),
+    val familienTypen: List<String> = emptyList(),
 
     // Personen
     val suche: String = "",
@@ -303,6 +331,8 @@ sealed interface Dialog {
     data class BerichtDialog(val person: Person, val grampsId: String, val berichte: List<de.bgghome.gwand.api.Bericht>? = null, val laeuft: String? = null) : Dialog
 
     data class ExportDialog(val laeuft: String? = null) : Dialog
+    /** Externe Suche (FamilySearch, Ancestry …) fuer die Person im Profil. */
+    data object ExterneSucheDialog : Dialog
 
     data object UeberDialog : Dialog
 

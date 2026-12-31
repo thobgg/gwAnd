@@ -483,6 +483,51 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         return Seite(eintraege, seite, groesse, gesamt ?: eintraege.size)
     }
 
+    // ── Suche über alles, Listen, Detailseiten (wie Gramps Web) ─────
+
+    /** Volltextsuche über die gewählten Objektarten (leer: alle), mit Profil für die Anzeige; Gesamtzahl aus X-Total-Count. */
+    suspend fun suche(text: String, arten: Collection<String>, seite: Int, groesse: Int = 20): Seite<Suchtreffer> {
+        val p = mapOf(
+            "query" to de.bgghome.gwand.daten.Suche.anfrage(text), "locale" to sprache, "profile" to "all",
+            "page" to "$seite", "pagesize" to "$groesse",
+            "type" to arten.ifEmpty { de.bgghome.gwand.daten.Suche.ARTEN.map { it.first } }.joinToString(","),
+        )
+        val (gesamt, liste) = sendenMitKopf(Request.Builder().url(url("/search/", p)).get().build(), ListSerializer(Suchtreffer.serializer()))
+        return Seite(liste, seite, groesse, gesamt ?: liste.size)
+    }
+
+    private suspend fun <T> objektliste(pfad: String, s: KSerializer<T>, art: de.bgghome.gwand.daten.Listenart, filter: de.bgghome.gwand.daten.Listenfilter,
+                                        seite: Int, groesse: Int, extra: Map<String, String>): Seite<T> {
+        val p = mutableMapOf("page" to "$seite", "pagesize" to "$groesse", "sort" to de.bgghome.gwand.daten.Listen.sortierung(art), "locale" to sprache) + extra
+        val mitRegeln = de.bgghome.gwand.daten.Listen.regeln(art, filter)?.let { p + ("rules" to it) } ?: p
+        val (gesamt, eintraege) = sendenMitKopf(Request.Builder().url(url(pfad, mitRegeln)).get().build(), ListSerializer(s))
+        return Seite(eintraege, seite, groesse, gesamt ?: eintraege.size)
+    }
+
+    suspend fun ereignisListe(filter: de.bgghome.gwand.daten.Listenfilter, seite: Int, groesse: Int = 60): Seite<EreignisVoll> =
+        objektliste("/events/", EreignisVoll.serializer(), de.bgghome.gwand.daten.Listenart.Ereignisse, filter, seite, groesse,
+            mapOf("profile" to "participants", "keys" to "handle,gramps_id,type,description,place,private,change,profile,extended", "extend" to "tag_list"))
+
+    suspend fun familienListe(filter: de.bgghome.gwand.daten.Listenfilter, seite: Int, groesse: Int = 60): Seite<FamilieVoll> =
+        objektliste("/families/", FamilieVoll.serializer(), de.bgghome.gwand.daten.Listenart.Familien, filter, seite, groesse,
+            mapOf("profile" to "self", "keys" to "handle,gramps_id,private,change,profile,extended", "extend" to "tag_list"))
+
+    suspend fun notizenListe(filter: de.bgghome.gwand.daten.Listenfilter, seite: Int, groesse: Int = 60): Seite<NotizVoll> =
+        objektliste("/notes/", NotizVoll.serializer(), de.bgghome.gwand.daten.Listenart.Notizen, filter, seite, groesse,
+            mapOf("keys" to "handle,gramps_id,type,text,private,change,extended", "extend" to "tag_list"))
+
+    private val voll get() = mapOf("profile" to "all", "extend" to "all", "locale" to sprache)
+
+    suspend fun ereignisVoll(handle: String): EreignisVoll = holen("/events/$handle", EreignisVoll.serializer(), voll)
+    suspend fun familieVoll(handle: String): FamilieVoll = holen("/families/$handle", FamilieVoll.serializer(), voll)
+    suspend fun notizVoll(handle: String): NotizVoll = holen("/notes/$handle", NotizVoll.serializer(), voll)
+    suspend fun zitatVoll(handle: String): ZitatVoll = holen("/citations/$handle", ZitatVoll.serializer(), voll)
+
+    suspend fun schlagworte(): List<Schlagwort> = holen("/tags/", ListSerializer(Schlagwort.serializer()))
+
+    /** Grundnamen einer Typliste ("note_types", "family_relation_types" …), englisch. */
+    suspend fun standardTypen(name: String): List<String> = holen("/types/default/$name", ListSerializer(kotlinx.serialization.serializer<String>()))
+
     suspend fun medien(seite: Int, groesse: Int = 60): Seite<Medium> =
         liste("/media/", Medium.serializer(), seite, groesse, "-change", null, "", mapOf("keys" to "handle,gramps_id,desc,mime,path,private"))
 

@@ -283,4 +283,24 @@
     <string name="blog_recent">Entradas recientes</string>
     <string name="blog_all">Todas</string>
     <string name="more_blog">Blog</string>
+    <string name="search_all_hint">Buscar en todos los datos</string>
+    <string name="search_none">Sin resultados.</string>
+    <string name="search_min">Introduzca al menos dos caracteres.</string>
+    <string name="more_events">Eventos</string>
+    <string name="more_families">Familias</string>
+    <string name="more_notes">Notas</string>
+    <string name="filter_tag">Etiqueta</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_years">Años</string>
+    <string name="year_from">desde</string>
+    <string name="year_to">hasta</string>
+    <string name="filter_reset">Restablecer filtros</string>
+    <string name="event_participants">Participantes</string>
+    <string name="detail_media">Medios</string>
+    <string name="detail_references">Referenciado por</string>
+    <string name="confidence_levels">Muy baja|Baja|Normal|Alta|Muy alta</string>
+    <string name="menu_external_search">Buscar en otros sitios …</string>
+    <string name="ext_registration">Requiere registro</string>
+    <string name="ext_subscription">Requiere suscripción</string>
+    <string name="col_id">ID</string>
 </resources>

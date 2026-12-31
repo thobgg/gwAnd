@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.profile_browser
+import de.bgghome.gwand.res.search_all_hint
 import de.bgghome.gwand.res.menu_appearance
 import de.bgghome.gwand.res.appearance_classic
 import de.bgghome.gwand.res.appearance_light
@@ -92,7 +93,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
     LaunchedEffect(s.meldung) {
         s.meldung?.let { snackbar.showSnackbar(it); viewModel.meldungGezeigt() }
     }
-    BackHandler(enabled = s.pdf != null || s.chat != null || s.dna != null || s.gesichter != null || s.betrachter != null || s.detail != null || s.profil != null || s.ausgewaehlt != null || s.bereich != Bereich.Baum || s.baumVollbild || s.wurzelVerlauf.isNotEmpty()) {
+    BackHandler(enabled = s.allesSuche != null || s.pdf != null || s.chat != null || s.dna != null || s.gesichter != null || s.betrachter != null || s.detail != null || s.profil != null || s.ausgewaehlt != null || s.bereich != Bereich.Baum || s.baumVollbild || s.wurzelVerlauf.isNotEmpty()) {
         viewModel.zurueck()
     }
     val ansicht = remember { BaumAnsicht() }
@@ -102,7 +103,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
         // Handy quer: wenig Hoehe - Kopfzeile und untere Leiste flach, die Baumleiste wandert in die Kopfzeile
         val flach = !breit && maxHeight < FLACH_HOEHE
         // Tablet: das Profil steht neben dem Baum und neben der Personenliste
-        val profilDaneben = breit && (s.bereich == Bereich.Baum || s.bereich == Bereich.Personen) && s.profil != null && s.detail == null
+        val profilDaneben = breit && (s.bereich == Bereich.Baum || s.bereich == Bereich.Personen) && s.profil != null && s.detail == null && s.allesSuche == null
 
         when {
             s.gesichter != null -> GesichterSeite(s.gesichter, s, viewModel)
@@ -111,6 +112,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
             // Vollbild-Seiten am Handy: Detail und Profil decken alles ab, mit eigener Kopfzeile und Zurueck.
             s.detail != null -> DetailSeite(s.detail, s, viewModel)
             s.profil != null && !profilDaneben -> ProfilSeite(s.profil, s, viewModel)
+            s.allesSuche != null -> SucheSeite(s.allesSuche, s, viewModel)
             // Baum im Vollbild: ohne Kopfzeile und untere Leiste
             s.bereich == Bereich.Baum && s.baumVollbild -> Box(Modifier.fillMaxSize().systemBarsPadding()) {
                 BaumSeite(s, viewModel, ansicht, kompakt = !breit)
@@ -152,7 +154,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
                 }
             }
         }
-        if (s.gesichter != null || s.detail != null || (s.profil != null && !profilDaneben)) {
+        if (s.gesichter != null || s.detail != null || s.allesSuche != null || (s.profil != null && !profilDaneben)) {
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
         }
     }
@@ -193,6 +195,7 @@ private fun Kopfzeile(s: Zustand, viewModel: GwViewModel, flach: Boolean = false
                     androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onPrimary,
                 ) { BaumWerkzeuge(s, viewModel) }
             }
+            if (s.kann("search")) IconButton(onClick = viewModel::allesSucheOeffnen) { Icon(Icons.Default.Search, stringResource(Res.string.search_all_hint)) }
             IconButton(onClick = {
                 when (s.bereich) {
                     Bereich.Start -> viewModel.startseiteLaden()

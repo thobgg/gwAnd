@@ -305,7 +305,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     }
 
     fun bereich(b: Bereich) {
-        zustand.update { it.copy(bereich = b, ausgewaehlt = null, detailVorProfil = null) }
+        zustand.update { it.copy(bereich = b, ausgewaehlt = null, detailVorProfil = null, detailStapel = emptyList()) }
         when (b) {
             Bereich.Start -> startseiteLaden()
             Bereich.Personen -> if (zustand.value.treffer.isEmpty()) suchen(zustand.value.suche)
@@ -324,8 +324,9 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             s.gesichter != null -> zustand.update { it.copy(gesichter = null) }
             s.pdf != null -> zustand.update { it.copy(pdf = null) }
             s.betrachter != null -> zustand.update { it.copy(betrachter = null) }
-            s.detail != null -> zustand.update { it.copy(detail = null) }
+            s.detail != null -> detailSchliessen()
             s.profil != null -> profilZurueck()
+            s.allesSuche != null -> zustand.update { it.copy(allesSuche = null) }
             s.ausgewaehlt != null -> zustand.update { it.copy(ausgewaehlt = null) }
             s.bereich != Bereich.Baum -> zustand.update { it.copy(bereich = Bereich.Baum) }
             s.baumVollbild -> zustand.update { it.copy(baumVollbild = false) }
@@ -605,14 +606,14 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     private fun profilZurueck() {
         val verlauf = zustand.value.profilVerlauf
         if (verlauf.isEmpty()) {
-            zustand.update { it.copy(profil = null, detail = it.detailVorProfil, detailVorProfil = null) }
+            zustand.update { it.copy(profil = null, detail = it.detailVorProfil, detailVorProfil = null, detailStapel = if (it.detailVorProfil == null) emptyList() else it.detailStapel) }
         } else {
             zustand.update { it.copy(profil = Profil(verlauf.last()), profilVerlauf = verlauf.dropLast(1)) }
             profilLaden(verlauf.last())
         }
     }
 
-    fun profilSchliessen() = zustand.update { it.copy(profil = null, profilVerlauf = emptyList(), detailVorProfil = null) }
+    fun profilSchliessen() = zustand.update { it.copy(profil = null, profilVerlauf = emptyList(), detailVorProfil = null, detailStapel = emptyList()) }
 
     internal fun profilLaden(handle: String) {
         wartendeLaden()
@@ -937,11 +938,15 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 "Source" -> quelleOeffnen(handle)
                 "Repository" -> archivOeffnen(handle)
                 "Media" -> notizbildOeffnen(handle)
-                "Family" -> {
+                // Mit Gramps Web: eigene Seiten fuer Familie, Ereignis, Notiz und Fundstelle (Mobile Access liefert sie noch nicht)
+                "Family" -> if (!client.desktopModus) familieOeffnen(handle) else {
                     val f = client.familienProfile(listOf(handle)).firstOrNull()
                     val eltern = listOfNotNull(f?.father?.handle, f?.mother?.handle).firstOrNull { it.isNotBlank() }
                     if (eltern != null) profilOeffnen(eltern) else meldung(getString(Res.string.link_not_found))
                 }
+                "Event" -> if (!client.desktopModus) ereignisOeffnen(handle) else meldung(getString(Res.string.note_link_unsupported))
+                "Note" -> if (!client.desktopModus) notizOeffnen(handle) else meldung(getString(Res.string.note_link_unsupported))
+                "Citation" -> if (!client.desktopModus) zitatOeffnen(handle) else meldung(getString(Res.string.note_link_unsupported))
                 else -> meldung(getString(Res.string.note_link_unsupported))
             }
         }
@@ -982,7 +987,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         // Der Blog ist schon geladen; die Suche filtert nur die Titel
         if (art == Nachschlagart.Blog) { zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false, detail = null) }; return }
         // Mobile Access liefert Orte, Quellen, Archive und Verlauf noch nicht (501); MehrSeite zeigt einen Hinweis
-        if (client.desktopModus && (!client.nachschlagbar || (art == Nachschlagart.Verlauf && !client.kann("history")))) {
+        if (client.desktopModus && (!client.nachschlagbar || (art == Nachschlagart.Verlauf && !client.kann("history")) || (listenart(art) != null && !client.kann("lists")))) {
             zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = false) }; return
         }
         if (art == Nachschlagart.Verlauf) {
@@ -991,9 +996,41 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             return
         }
         zustand.update { it.copy(nachschlagart = art, nachschlagSuche = suche, nachschlagLaedt = true, detail = null) }
+        if (listenart(art) != null) filterdatenLaden()
         nachschlagJob = viewModelScope.launch(sicher) {
             delay(if (suche.isBlank()) 0 else 350)
             nachschlagSeite(art, suche, 1)
+        }
+    }
+
+    private fun listenart(art: Nachschlagart): de.bgghome.gwand.daten.Listenart? = when (art) {
+        Nachschlagart.Ereignisse -> de.bgghome.gwand.daten.Listenart.Ereignisse
+        Nachschlagart.Familien -> de.bgghome.gwand.daten.Listenart.Familien
+        Nachschlagart.Notizen -> de.bgghome.gwand.daten.Listenart.Notizen
+        else -> null
+    }
+
+    /** Filter einer Liste geaendert (Tag, Art, Jahre): Art und Jahre gelten je Liste, darum beim Wechsel zurueckgesetzt. */
+    fun listenfilter(f: de.bgghome.gwand.daten.Listenfilter) {
+        zustand.update { it.copy(listenfilter = f) }
+        val s = zustand.value
+        nachschlagen(s.nachschlagart, s.nachschlagSuche)
+    }
+
+    /** Wechsel zwischen den Listen: Tag bleibt, Art und Jahre passen nur zu einer Liste. */
+    fun listeWaehlen(art: Nachschlagart) {
+        zustand.update { it.copy(listenfilter = de.bgghome.gwand.daten.Listenfilter(tag = it.listenfilter.tag)) }
+        nachschlagen(art, "")
+    }
+
+    private fun filterdatenLaden() {
+        val s = zustand.value
+        if (s.schlagworte.isNotEmpty() && s.notizTypen.isNotEmpty()) return
+        viewModelScope.launch(sicher) {
+            val tags = runCatching { client.schlagworte().map { it.name }.sortedBy { it.lowercase() } }.getOrDefault(emptyList())
+            val notiz = runCatching { client.standardTypen("note_types") }.getOrDefault(emptyList())
+            val familie = runCatching { client.standardTypen("family_relation_types") }.getOrDefault(emptyList())
+            zustand.update { it.copy(schlagworte = tags, notizTypen = notiz, familienTypen = familie) }
         }
     }
 
@@ -1016,6 +1053,15 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                     zustand.update { if (!passt(it)) it else it.copy(quellenListe = (if (seite == 1) emptyList() else it.quellenListe) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
                 }
                 Nachschlagart.Verlauf, Nachschlagart.Blog -> {}
+                Nachschlagart.Ereignisse -> client.ereignisListe(zustand.value.listenfilter.copy(text = suche), seite).let { r ->
+                    zustand.update { if (!passt(it)) it else it.copy(ereignisListe = (if (seite == 1) emptyList() else it.ereignisListe) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
+                }
+                Nachschlagart.Familien -> client.familienListe(zustand.value.listenfilter.copy(text = ""), seite).let { r ->
+                    zustand.update { if (!passt(it)) it else it.copy(familienListe = (if (seite == 1) emptyList() else it.familienListe) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
+                }
+                Nachschlagart.Notizen -> client.notizenListe(zustand.value.listenfilter.copy(text = suche), seite).let { r ->
+                    zustand.update { if (!passt(it)) it else it.copy(notizenListe = (if (seite == 1) emptyList() else it.notizenListe) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
+                }
                 Nachschlagart.Archive -> client.archive(suche, seite).let { r ->
                     zustand.update { if (!passt(it)) it else it.copy(archive = (if (seite == 1) emptyList() else it.archive) + r.eintraege, nachschlagGesamt = r.gesamt, nachschlagNaechste = r.naechste, nachschlagLaedt = false) }
                 }
@@ -1041,14 +1087,105 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         viewModelScope.launch(sicher) {
             try {
                 val d = laden()
-                zustand.update { it.copy(detail = d, betrachter = null) }
+                zustand.update { it.copy(detail = d, betrachter = null, detailStapel = if (it.detail != null) it.detailStapel + it.detail else it.detailStapel) }
             } catch (e: Exception) {
                 fehlschlag(e)
             }
         }
     }
 
-    fun detailSchliessen() = zustand.update { it.copy(detail = null) }
+    fun detailSchliessen() = zustand.update { it.copy(detail = it.detailStapel.lastOrNull(), detailStapel = it.detailStapel.dropLast(1)) }
+
+    fun ereignisOeffnen(handle: String) = detailLaden { Detail.EreignisDetail(client.ereignisVoll(handle)) }
+
+    fun familieOeffnen(handle: String) = detailLaden { Detail.FamilieDetail(client.familieVoll(handle)) }
+
+    fun notizOeffnen(handle: String) = detailLaden { Detail.NotizDetail(client.notizVoll(handle)) }
+
+    fun zitatOeffnen(handle: String) = detailLaden { Detail.ZitatDetail(client.zitatVoll(handle)) }
+
+    // ── Suche ueber alles ────────────────────────────────────────────
+
+    private var allesSucheJob: Job? = null
+
+    fun allesSucheOeffnen() = zustand.update { it.copy(allesSuche = it.allesSuche ?: Suchansicht()) }
+
+    fun allesSucheSchliessen() { allesSucheJob?.cancel(); zustand.update { it.copy(allesSuche = null) } }
+
+    /** Suchtext geaendert: ab zwei Zeichen nach kurzer Pause suchen (wie Gramps Web). */
+    fun allesSuchen(text: String) {
+        zustand.update { it.copy(allesSuche = (it.allesSuche ?: Suchansicht()).copy(text = text)) }
+        sucheStarten(350)
+    }
+
+    fun allesSucheArt(art: String) {
+        zustand.update { z -> z.allesSuche?.let { a -> z.copy(allesSuche = a.copy(arten = if (art in a.arten) a.arten - art else a.arten + art)) } ?: z }
+        sucheStarten(0)
+    }
+
+    private fun sucheStarten(pause: Long) {
+        allesSucheJob?.cancel()
+        val a = zustand.value.allesSuche ?: return
+        if (a.text.trim().length < 2) {
+            zustand.update { it.copy(allesSuche = a.copy(treffer = emptyList(), gesamt = 0, naechste = null, laedt = false, gesucht = false)) }
+            return
+        }
+        zustand.update { it.copy(allesSuche = it.allesSuche?.copy(laedt = true)) }
+        allesSucheJob = viewModelScope.launch(sicher) {
+            delay(pause)
+            sucheSeite(a.text, a.arten, 1)
+        }
+    }
+
+    fun weitereSuche() {
+        val a = zustand.value.allesSuche ?: return
+        val n = a.naechste ?: return
+        if (a.laedt) return
+        zustand.update { it.copy(allesSuche = a.copy(laedt = true)) }
+        allesSucheJob = viewModelScope.launch(sicher) { sucheSeite(a.text, a.arten, n) }
+    }
+
+    private suspend fun sucheSeite(text: String, arten: Set<String>, seite: Int) {
+        try {
+            val r = client.suche(text, arten, seite)
+            zustand.update { z ->
+                val a = z.allesSuche
+                if (a == null || a.text != text || a.arten != arten) z
+                else z.copy(allesSuche = a.copy(treffer = (if (seite == 1) emptyList() else a.treffer) + r.eintraege, gesamt = r.gesamt,
+                    naechste = r.naechste, laedt = false, gesucht = true))
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            zustand.update { it.copy(allesSuche = it.allesSuche?.copy(laedt = false)) }
+            fehlschlag(e)
+        }
+    }
+
+    /** Ein Treffer der Suche: die passende Seite oeffnen. */
+    fun trefferOeffnen(t: de.bgghome.gwand.api.Suchtreffer) {
+        when (t.art) {
+            "person" -> profilOeffnen(t.handle)
+            "family" -> familieOeffnen(t.handle)
+            "event" -> ereignisOeffnen(t.handle)
+            "place" -> ortOeffnen(t.handle)
+            "source" -> quelleOeffnen(t.handle)
+            "citation" -> zitatOeffnen(t.handle)
+            "repository" -> archivOeffnen(t.handle)
+            "note" -> notizOeffnen(t.handle)
+            "media" -> notizbildOeffnen(t.handle)
+        }
+    }
+
+    // ── Externe Suche ────────────────────────────────────────────────
+
+    fun externeSucheDialog() = zustand.update { it.copy(dialog = Dialog.ExterneSucheDialog) }
+
+    fun externSuchen(seite: de.bgghome.gwand.daten.ExterneSuche.Seite) {
+        val p = zustand.value.profil?.person?.profile ?: return
+        zustand.update { it.copy(dialog = null) }
+        plattform.oeffnen(de.bgghome.gwand.daten.ExterneSuche.adresse(seite, de.bgghome.gwand.daten.ExterneSuche.werte(p)))
+    }
 
     /** Ein Ort aus der Zeitleiste oder Personenliste: Ortsseite oeffnen. */
     fun ortAusZeitleiste(handle: String) = ortOeffnen(handle)

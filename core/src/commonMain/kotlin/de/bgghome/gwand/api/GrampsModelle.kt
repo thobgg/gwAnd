@@ -605,3 +605,102 @@ data class WartendePerson(
     @SerialName("family_new") val familieNeu: Boolean = false,
     val role: String? = null,
 )
+
+// ── Suche über alles, Listen, Detailseiten (1.8) ─────────────────────
+
+/** Ein Treffer der Volltextsuche (`/search/`): Objektart ("person", "note" …), Handle und das Objekt mit `profile`. */
+@Serializable
+data class Suchtreffer(
+    @SerialName("object_type") val art: String = "",
+    val handle: String = "",
+    @SerialName("object") val objekt: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()),
+)
+
+/** Ein Tag (Schlagwort) des Baums. */
+@Serializable
+data class Schlagwort(val handle: String = "", val name: String = "", val color: String = "")
+
+/** Was `extend=all` bzw. `extend=tag_list` an Objekten mitliefert. */
+@Serializable
+data class ObjektErweitert(
+    val notes: List<Notiz> = emptyList(),
+    val citations: List<Zitat> = emptyList(),
+    val media: List<Medium> = emptyList(),
+    val tags: List<Schlagwort> = emptyList(),
+)
+
+/** Wer auf ein Objekt verweist (`profile=all` ergänzt `references` bei jeder Objektart). */
+@Serializable
+data class NurVerweise(val references: Verweise = Verweise())
+
+@Serializable
+data class EreignisProfilVoll(
+    val type: String = "",
+    val date: String = "",
+    val place: String = "",
+    @SerialName("place_name") val ortsname: String = "",
+    val summary: String = "",
+    val participants: Teilnehmende = Teilnehmende(),
+    val references: Verweise = Verweise(),
+)
+
+/** Ein Ereignis für Liste und Detailseite. [place] ist das Handle des Orts. */
+@Serializable
+data class EreignisVoll(
+    val handle: String = "",
+    @SerialName("gramps_id") val grampsId: String = "",
+    val type: String = "",
+    val description: String = "",
+    val place: String = "",
+    val private: Boolean = false,
+    val change: Long = 0,
+    val profile: EreignisProfilVoll? = null,
+    val extended: ObjektErweitert? = null,
+)
+
+/** Eine Familie für Liste und Detailseite. */
+@Serializable
+data class FamilieVoll(
+    val handle: String = "",
+    @SerialName("gramps_id") val grampsId: String = "",
+    val private: Boolean = false,
+    val change: Long = 0,
+    @SerialName("media_list") val medien: List<Medienverweis> = emptyList(),
+    val profile: FamilienProfil? = null,
+    val extended: ObjektErweitert? = null,
+)
+
+/** Eine Notiz für Liste und Detailseite. */
+@Serializable
+data class NotizVoll(
+    val handle: String = "",
+    @SerialName("gramps_id") val grampsId: String = "",
+    val text: Text = Text(),
+    val type: String = "",
+    val private: Boolean = false,
+    val change: Long = 0,
+    val profile: NurVerweise? = null,
+    val extended: ObjektErweitert? = null,
+)
+
+@Serializable
+data class ZitatProfilVoll(
+    @SerialName("gramps_id") val grampsId: String = "",
+    val page: String = "",
+    val date: String = "",
+    val source: QuelleKurz = QuelleKurz(),
+    val references: Verweise = Verweise(),
+)
+
+/** Ein Zitat (Fundstelle) für die Detailseite. */
+@Serializable
+data class ZitatVoll(
+    val handle: String = "",
+    @SerialName("gramps_id") val grampsId: String = "",
+    val page: String = "",
+    val confidence: Int = 2,
+    @SerialName("source_handle") val quelle: String = "",
+    val private: Boolean = false,
+    val profile: ZitatProfilVoll? = null,
+    val extended: ObjektErweitert? = null,
+)

@@ -69,6 +69,7 @@ import de.bgghome.gwand.res.move_down
 import de.bgghome.gwand.res.move_up
 import de.bgghome.gwand.res.menu_history
 import de.bgghome.gwand.res.menu_relationship
+import de.bgghome.gwand.res.menu_external_search
 import de.bgghome.gwand.res.menu_report
 import de.bgghome.gwand.res.menu_dna
 import de.bgghome.gwand.res.menu_merge
@@ -167,6 +168,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                                 DropdownMenuItem(text = { Text(stringResource(Res.string.menu_start_person)) }, onClick = { menue = false; viewModel.startpersonSetzen(p.handle) })
                                 if (!s.mitDesktop) DropdownMenuItem(text = { Text(stringResource(Res.string.profile_browser)) }, onClick = { menue = false; viewModel.imBrowser() })
                                 // Mit Gramps Desktop nur, was Mobile Access meldet; sonst gaebe es 501
+                                DropdownMenuItem(text = { Text(stringResource(Res.string.menu_external_search)) }, onClick = { menue = false; viewModel.externeSucheDialog() })
                                 if (s.kann("relations")) DropdownMenuItem(text = { Text(stringResource(Res.string.menu_relationship)) }, onClick = { menue = false; viewModel.verwandtschaftDialog() })
                                 if (!s.mitDesktop) DropdownMenuItem(text = { Text(stringResource(Res.string.menu_report)) }, onClick = { menue = false; viewModel.berichtDialog() })
                                 if (!s.mitDesktop) DropdownMenuItem(text = { Text(stringResource(Res.string.menu_dna)) }, onClick = { menue = false; viewModel.dnaOeffnen() })

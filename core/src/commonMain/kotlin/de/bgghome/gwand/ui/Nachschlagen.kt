@@ -45,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.more_blog
+import de.bgghome.gwand.res.more_events
+import de.bgghome.gwand.res.more_families
+import de.bgghome.gwand.res.more_notes
 import de.bgghome.gwand.res.more_desktop_missing
 import de.bgghome.gwand.res.call_number
 import de.bgghome.gwand.res.change_0
@@ -85,23 +88,33 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val breit = maxWidth >= 700.dp
     Column(Modifier.fillMaxSize()) {
-        // Mit Gramps Desktop ohne Verlauf: Mobile Access fuehrt keine Aenderungsliste wie Gramps Web
+        // Mit Gramps Desktop nur, was Mobile Access meldet (Verlauf "history", Listen "lists")
+        val listen = s.kann("lists")
         val arten = listOfNotNull(Nachschlagart.Orte to Res.string.more_places, Nachschlagart.Quellen to Res.string.more_sources,
-            Nachschlagart.Archive to Res.string.more_repositories, (Nachschlagart.Verlauf to Res.string.more_history).takeIf { s.kann("history") },
+            Nachschlagart.Archive to Res.string.more_repositories,
+            (Nachschlagart.Ereignisse to Res.string.more_events).takeIf { listen }, (Nachschlagart.Familien to Res.string.more_families).takeIf { listen },
+            (Nachschlagart.Notizen to Res.string.more_notes).takeIf { listen },
+            (Nachschlagart.Verlauf to Res.string.more_history).takeIf { s.kann("history") },
             (Nachschlagart.Blog to Res.string.more_blog).takeIf { s.blog.isNotEmpty() })
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            arten.forEachIndexed { i, (art, text) ->
-                SegmentedButton(
-                    selected = s.nachschlagart == art, onClick = { viewModel.nachschlagen(art, "") },
-                    shape = SegmentedButtonDefaults.itemShape(i, arten.size),
-                ) { Text(stringResource(text), maxLines = 1) }
+        // Acht Arten passen am Handy nicht nebeneinander: Chips zum Wischen
+        androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(arten) { (art, text) ->
+                androidx.compose.material3.FilterChip(
+                    selected = s.nachschlagart == art,
+                    onClick = { if (art in LISTEN) viewModel.listeWaehlen(art) else viewModel.nachschlagen(art, "") },
+                    label = { Text(stringResource(text), maxLines = 1) },
+                )
             }
         }
-        if (s.nachschlagart != Nachschlagart.Verlauf) OutlinedTextField(
+        if (s.nachschlagart != Nachschlagart.Verlauf && s.nachschlagart != Nachschlagart.Familien) OutlinedTextField(
             s.nachschlagSuche, { viewModel.nachschlagen(s.nachschlagart, it) }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
             placeholder = { Text(stringResource(Res.string.more_search)) }, leadingIcon = { Icon(Icons.Default.Search, null) },
         )
+        if (s.nachschlagart in LISTEN) ListenFilter(s, viewModel)
         val blogTreffer = if (s.nachschlagart == Nachschlagart.Blog)
             s.blog.filter { s.nachschlagSuche.isBlank() || it.title.contains(s.nachschlagSuche.trim(), ignoreCase = true) } else emptyList()
         val gesamt = if (s.nachschlagart == Nachschlagart.Blog) blogTreffer.size else s.nachschlagGesamt
@@ -118,6 +131,7 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
                     Zeile(q.title, q.author.ifBlank { null }) { viewModel.quelleOeffnen(q.handle) }
                 }
                 Nachschlagart.Blog -> items(blogTreffer, key = { it.handle }) { b -> BlogZeile(b, viewModel) }
+                Nachschlagart.Ereignisse, Nachschlagart.Familien, Nachschlagart.Notizen -> listenEintraege(s, viewModel, breit)
                 Nachschlagart.Verlauf -> {
                     if (s.verlauf.isEmpty() && !s.nachschlagLaedt) item { Text(stringResource(Res.string.history_empty), Modifier.padding(16.dp)) }
                     items(s.verlauf, key = { it.vorgang }) { v -> VerlaufZeile(v, s, viewModel) }
@@ -130,10 +144,13 @@ fun MehrSeite(s: Zustand, viewModel: GwViewModel) {
             if (s.nachschlagLaedt) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
         }
     }
+    }
 }
 
+private val LISTEN = setOf(Nachschlagart.Ereignisse, Nachschlagart.Familien, Nachschlagart.Notizen)
+
 @Composable
-private fun Zeile(titel: String, untertitel: String?, onClick: () -> Unit) {
+internal fun Zeile(titel: String, untertitel: String?, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(titel, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         untertitel?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -150,6 +167,10 @@ fun DetailSeite(d: Detail, s: Zustand, viewModel: GwViewModel) {
         is Detail.QuelleDetail -> d.quelle.title
         is Detail.ArchivDetail -> d.archiv.name
         is Detail.BlogDetail -> d.beitrag.title
+        is Detail.EreignisDetail -> d.ereignis.profile?.summary?.ifBlank { null } ?: (s.typen[d.ereignis.type] ?: d.ereignis.type)
+        is Detail.FamilieDetail -> d.familie.profile?.let(de.bgghome.gwand.daten.Suche::familienName)?.ifBlank { null } ?: d.familie.grampsId
+        is Detail.NotizDetail -> s.typen[d.notiz.type] ?: d.notiz.type
+        is Detail.ZitatDetail -> d.zitat.profile?.source?.title?.ifBlank { null } ?: d.zitat.grampsId
     }
     Scaffold(
         topBar = {
@@ -166,12 +187,16 @@ fun DetailSeite(d: Detail, s: Zustand, viewModel: GwViewModel) {
                 is Detail.QuelleDetail -> quelle(d, s, viewModel)
                 is Detail.ArchivDetail -> archiv(d, viewModel)
                 is Detail.BlogDetail -> blogBeitrag(d.beitrag, viewModel)
+                is Detail.EreignisDetail -> ereignisDetail(d.ereignis, s, viewModel)
+                is Detail.FamilieDetail -> familieDetail(d.familie, s, viewModel)
+                is Detail.NotizDetail -> notizDetail(d.notiz, s, viewModel)
+                is Detail.ZitatDetail -> zitatDetail(d.zitat, s, viewModel)
             }
         }
     }
 }
 
-private fun LazyListScope.kopf(titel: String, zeilen: List<String>) {
+internal fun LazyListScope.kopf(titel: String, zeilen: List<String>) {
     item {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(titel, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -180,7 +205,7 @@ private fun LazyListScope.kopf(titel: String, zeilen: List<String>) {
     }
 }
 
-private fun LazyListScope.ueber(text: StringResource) {
+internal fun LazyListScope.ueber(text: StringResource) {
     item { Text(stringResource(text), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
 }
 

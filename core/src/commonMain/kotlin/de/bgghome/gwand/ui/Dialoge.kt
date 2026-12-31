@@ -169,6 +169,26 @@ fun BearbeitenDialoge(s: Zustand, viewModel: GwViewModel) {
             },
             confirmButton = { TextButton(onClick = viewModel::dialogSchliessen) { Text(stringResource(Res.string.cancel)) } },
         )
+        is Dialog.ExterneSucheDialog -> AlertDialog(
+            onDismissRequest = viewModel::dialogSchliessen,
+            title = { Text(stringResource(Res.string.menu_external_search).removeSuffix("…").trimEnd()) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    de.bgghome.gwand.daten.ExterneSuche.SEITEN.forEach { seite ->
+                        Column(Modifier.fillMaxWidth().clickable { viewModel.externSuchen(seite) }.padding(vertical = 10.dp)) {
+                            Text(seite.name, style = MaterialTheme.typography.bodyLarge)
+                            val hinweis = when {
+                                seite.abo -> stringResource(Res.string.ext_subscription)
+                                seite.anmeldung -> stringResource(Res.string.ext_registration)
+                                else -> null
+                            }
+                            hinweis?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = viewModel::dialogSchliessen) { Text(stringResource(Res.string.cancel)) } },
+        )
         is Dialog.DnaNeuDialog -> DnaNeuFormular(d, s, viewModel)
         is Dialog.GeburtAnbieten -> AlertDialog(
             onDismissRequest = viewModel::dialogSchliessen,
