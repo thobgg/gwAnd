@@ -162,7 +162,7 @@ fun BearbeitenDialoge(s: Zustand, viewModel: GwViewModel) {
                 if (d.laeuft != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(Modifier.size(24.dp)); Text(stringResource(Res.string.export_running))
                 } else Column {
-                    listOf("ged" to Res.string.export_ged, "ged7" to Res.string.export_ged7, "gramps" to Res.string.export_gramps, "csv" to Res.string.export_csv).forEach { (f, t) ->
+                    listOfNotNull("ged" to Res.string.export_ged, ("ged7" to Res.string.export_ged7).takeIf { !s.mitDesktop }, "gramps" to Res.string.export_gramps, "csv" to Res.string.export_csv).forEach { (f, t) ->
                         Text(stringResource(t), Modifier.fillMaxWidth().clickable { viewModel.exportieren(f) }.padding(vertical = 12.dp), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
