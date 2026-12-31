@@ -10,6 +10,7 @@ import de.bgghome.gwand.daten.Suche
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -56,6 +57,16 @@ class SucheTest {
         assertEquals("abc", Suche.anriss("\n\nabc\nzweite"))
         assertEquals(10, Suche.anriss("x".repeat(50), 10).length)
         assertTrue(Suche.anriss("x".repeat(50), 10).endsWith("…"))
+    }
+
+    @Test
+    fun importnotizInJederSprache() {
+        // Gramps speichert die Art in der Sprache des Imports
+        assertTrue(de.bgghome.gwand.daten.Importnotiz.ist("GEDCOM import"))
+        assertTrue(de.bgghome.gwand.daten.Importnotiz.ist("GEDCOM-Import"))
+        assertTrue(de.bgghome.gwand.daten.Importnotiz.ist("Importation GEDCOM"))
+        assertFalse(de.bgghome.gwand.daten.Importnotiz.ist("Person Note"))
+        assertFalse(de.bgghome.gwand.daten.Importnotiz.ist("General"))
     }
 
     @Test

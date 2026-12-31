@@ -121,9 +121,6 @@ import de.bgghome.webtrees.nativ.ui.karte.KartenPin
 import de.bgghome.webtrees.nativ.ui.karte.KartenZustand
 import org.jetbrains.compose.resources.stringResource
 
-/** Notizen dieses Typs schreibt Gramps beim GEDCOM-Import: Protokolle, keine Forschungsnotizen. */
-private const val IMPORT_NOTIZ = "GEDCOM import"
-
 /**
  * Das Profil einer Person. Am Handy eine eigene Seite mit Zurueck, am Tablet neben dem Baum ([eingebettet]).
  */
@@ -468,7 +465,7 @@ private fun Quellen(p: Profil, viewModel: GwViewModel) {
 
 @Composable
 private fun Notizen(person: GrampsPerson, viewModel: GwViewModel) {
-    val notizen = person.extended?.notes.orEmpty().filter { !it.private && it.type != IMPORT_NOTIZ && it.text.string.isNotBlank() }
+    val notizen = person.extended?.notes.orEmpty().filter { !it.private && !de.bgghome.gwand.daten.Importnotiz.ist(it.type) && it.text.string.isNotBlank() }
     if (notizen.isEmpty()) { Leer(Res.string.none_notes); return }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(notizen, key = { it.handle }) { n -> NotizAnzeige(n.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen) }

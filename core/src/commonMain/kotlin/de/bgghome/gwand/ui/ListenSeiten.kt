@@ -296,7 +296,7 @@ private fun LazyListScope.textZeile(text: String) {
 
 /** Notizen, Fundstellen und Medien eines Objekts (aus `extend=all`), private ausgelassen. */
 private fun LazyListScope.erweitert(x: ObjektErweitert?, viewModel: GwViewModel) {
-    val notizen = x?.notes.orEmpty().filter { !it.private && it.type != "GEDCOM import" && it.text.string.isNotBlank() }
+    val notizen = x?.notes.orEmpty().filter { !it.private && !de.bgghome.gwand.daten.Importnotiz.ist(it.type) && it.text.string.isNotBlank() }
     if (notizen.isNotEmpty()) {
         ueber(Res.string.tab_notes)
         items(notizen) { n -> NotizAnzeige(n.text, viewModel::verweisOeffnen, { viewModel.bildUrl(it, null, 800) }, viewModel::notizbildOeffnen, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
