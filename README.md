@@ -41,7 +41,7 @@ Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
 
 ## Neu in Version 1.8
 
-Suche über den ganzen Baum wie in Gramps Web: Die Lupe oben findet Personen, Familien, Ereignisse, Orte, Quellen, Fundstellen, Archive, Notizen und Medien, auch in Notiztexten, mit Filter nach Art. Unter „Mehr“ gibt es neue Listen für Ereignisse, Familien und Notizen mit Filtern nach Tag, Art, Jahren und Text; am Tablet sind es Tabellen mit sortierbaren Spalten. Ereignis, Familie, Notiz und Fundstelle haben eigene Seiten. Im Profilmenü öffnet „Extern suchen …“ die Person bei FamilySearch, CompGen und sechs weiteren Seiten. Mit Gramps Desktop erscheinen Suche und Listen erst, wenn Mobile Access sie anbietet; der Export bietet dort kein GEDCOM 7 mehr an, weil Gramps Desktop es nicht schreibt.
+Suche über den ganzen Baum wie in Gramps Web: Die Lupe oben findet Personen, Familien, Ereignisse, Orte, Quellen, Fundstellen, Archive, Notizen und Medien, auch in Notiztexten, mit Filter nach Art. Unter „Mehr“ gibt es neue Listen für Ereignisse, Familien und Notizen mit Filtern nach Tag, Art, Jahren und Text; am Tablet sind es Tabellen mit sortierbaren Spalten. Ereignis, Familie, Notiz und Fundstelle haben eigene Seiten. Im Profilmenü öffnet „Extern suchen …“ die Person bei FamilySearch, CompGen und sechs weiteren Seiten. Mit Gramps Desktop ab Mobile Access 0.6.0; der Export bietet dort kein GEDCOM 7 mehr an, weil Gramps Desktop es nicht schreibt.
 
 ## Neu in Version 1.7
 

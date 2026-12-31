@@ -41,7 +41,7 @@ The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (Ger
 
 ## New in version 1.8
 
-Search the whole tree as in Gramps Web: the magnifier at the top finds people, families, events, places, sources, citations, repositories, notes and media, including note texts, with a filter by type. Under “More” there are new lists of events, families and notes with filters by tag, type, years and text; on tablets they are tables with sortable columns. Event, family, note and citation have their own pages. In the profile menu, “External search …” opens the person at FamilySearch, CompGen and six other sites. With Gramps Desktop, search and lists appear once Mobile Access offers them; export no longer offers GEDCOM 7 there because Gramps Desktop does not write it.
+Search the whole tree as in Gramps Web: the magnifier at the top finds people, families, events, places, sources, citations, repositories, notes and media, including note texts, with a filter by type. Under “More” there are new lists of events, families and notes with filters by tag, type, years and text; on tablets they are tables with sortable columns. Event, family, note and citation have their own pages. In the profile menu, “External search …” opens the person at FamilySearch, CompGen and six other sites. With Gramps Desktop from Mobile Access 0.6.0; export no longer offers GEDCOM 7 there because Gramps Desktop does not write it.
 
 ## New in version 1.7
 
