@@ -143,6 +143,9 @@ data class Zustand(
     val faecherFarbe: de.bgghome.gwand.daten.FaecherFarbe = de.bgghome.gwand.daten.FaecherFarbe.Standard,
     val faecherZweiWege: Boolean = false,
     val faecherFamilie: Int = 0,
+    /** Lebensspannen: Vorfahren-Generationen (gemerkt) und das geladene Diagramm; null = noch nicht geladen. */
+    val spannenGenerationen: Int = de.bgghome.gwand.daten.Lebensspannen.GENERATIONEN_VORGABE,
+    val lebensspannen: de.bgghome.gwand.daten.Spannendiagramm? = null,
     /** Werte der Farbschemata je Handle; null = mit diesem Baum nicht abgefragt. */
     val faecherWerte: Map<String, de.bgghome.gwand.daten.FaecherWerte>? = null,
     /** Kein Netz: die App zeigt den zuletzt geladenen Stand. */

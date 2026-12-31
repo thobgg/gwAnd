@@ -4,6 +4,7 @@ import de.bgghome.gwand.daten.BaumArt
 import de.bgghome.gwand.daten.Baumbedarf
 import de.bgghome.gwand.daten.FaecherFarbe
 import de.bgghome.gwand.daten.FaecherWerte
+import de.bgghome.gwand.daten.Lebensspannen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.bgghome.gwand.api.AnmeldungAbgelaufen
@@ -109,6 +110,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             kannErinnern = plattform.kannErinnern, erinnerung = ablage.getBoolean(K_ERINNERUNG, false),
             baumArt = BaumArt.entries.firstOrNull { it.name == ablage.getString(K_BAUMART, null) } ?: BaumArt.Sanduhr,
             faecherZweiWege = ablage.getBoolean(K_ZWEIWEGE, false),
+            spannenGenerationen = (ablage.getString(K_SPANNEN, null)?.toIntOrNull() ?: Lebensspannen.GENERATIONEN_VORGABE)
+                .coerceIn(Lebensspannen.GENERATIONEN_MIN, Lebensspannen.GENERATIONEN_MAX),
         ),
     )
     val state: StateFlow<Zustand> = zustand
@@ -352,11 +355,12 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         val s = zustand.value
         // Je Diagrammart nur holen, was sie zeigt: der Vorfahrenbaum nichts unter der Mitte, der Nachkommenbaum nichts darueber
         val b = bedarf(s)
-        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false, faecherWerte = null, faecherFamilie = 0) }
+        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false, faecherWerte = null, faecherFamilie = 0, lebensspannen = null) }
         baumJob = viewModelScope.launch(sicher) {
             try {
                 val wurzel = client.personenNachHandle(listOf(handle), mitFamilien = true, farbdaten = b.farbdaten).firstOrNull()
                 if (wurzel == null) { mitteFehlt(handle); return@launch }
+                if (b.spannen) { spannenLaden(handle, wurzel.grampsId, b.ahnen); return@launch }
                 var werte: Map<String, FaecherWerte>? = null
                 val (vorfahren, tafel, baum) = coroutineScope {
                     val vorfahrenA = async { if (b.ahnen > 0) client.vorfahren(wurzel.grampsId, b.ahnen, b.farbdaten) else listOf(wurzel) }
@@ -384,6 +388,28 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 zustand.update { if (it.wurzel == handle) it.copy(baumFehler = true) else it }
                 fehlschlag(e)
             }
+        }
+    }
+
+    /**
+     * Lebensspannen wie in Gramps Web in zwei Schritten (components/GrampsjsLifespanChart.js:139-180): erst die Personen, dann
+     * die Heiraten als Ereignisse der Familien. Das Diagramm steht schon nach dem ersten Schritt; scheitert der zweite oder
+     * kann der Server ihn nicht (Mobile Access ohne "lists"), bleibt es ohne Heirats-Markierungen.
+     */
+    private suspend fun spannenLaden(handle: String, grampsId: String, generationen: Int) {
+        val personen = client.spannenPersonen(grampsId, generationen)
+        val heute = java.time.LocalDate.now()
+        zustand.update { if (it.wurzel == handle) it.copy(lebensspannen = Lebensspannen.bauen(handle, personen, generationen, emptyMap(), heute)) else it }
+        if (!client.kann("lists")) return
+        val ereignisse = try {
+            client.familienEreignisse(Lebensspannen.familienEreignisse(personen))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyMap()
+        }
+        if (ereignisse.isNotEmpty()) {
+            zustand.update { if (it.wurzel == handle) it.copy(lebensspannen = Lebensspannen.bauen(handle, personen, generationen, ereignisse, heute)) else it }
         }
     }
 
@@ -484,7 +510,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     fun baumVollbild(an: Boolean) = zustand.update { it.copy(baumVollbild = an) }
 
-    private fun bedarf(s: Zustand) = Baumbedarf.fuer(s.baumArt, s.ahnenGenerationen, s.nachkommenGenerationen, s.zeigeGeschwister, s.faecherZweiWege, s.faecherFarbe)
+    private fun bedarf(s: Zustand) = Baumbedarf.fuer(s.baumArt, s.ahnenGenerationen, s.nachkommenGenerationen, s.zeigeGeschwister, s.faecherZweiWege, s.faecherFarbe, s.spannenGenerationen)
 
     /** Zustand aendern und den Baum nur dann neu holen, wenn die neue Einstellung andere Daten braucht. */
     private fun baumEinstellung(aendern: (Zustand) -> Zustand) {
@@ -521,6 +547,13 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         nachkommen?.let { ablage.putString(K_NACHKOMMEN, it.toString()) }
         zustand.update { it.copy(ahnenGenerationen = ahnen ?: it.ahnenGenerationen, nachkommenGenerationen = nachkommen ?: it.nachkommenGenerationen) }
         neuLaden()
+    }
+
+    /** Vorfahren-Generationen der Lebensspannen (Gramps Web: eigene Einstellung `lifespanChartAnc`, Vorgabe 3); gemerkt. */
+    fun spannenGenerationen(n: Int) {
+        val wert = n.coerceIn(Lebensspannen.GENERATIONEN_MIN, Lebensspannen.GENERATIONEN_MAX)
+        ablage.putString(K_SPANNEN, wert.toString())
+        baumEinstellung { it.copy(spannenGenerationen = wert) }
     }
 
     fun einstellungDialog(d: EinstellungDialog?) = zustand.update { it.copy(einstellungDialog = d) }
@@ -1368,6 +1401,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         private const val K_NACHKOMMEN = "nachkommenGenerationen"
         private const val K_BAUMART = "baumArt"
         private const val K_ZWEIWEGE = "faecherZweiWege"
+        private const val K_SPANNEN = "spannenGenerationen"
         const val K_ERINNERUNG = "erinnerung"
     }
 }

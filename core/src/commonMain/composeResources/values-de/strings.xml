@@ -321,4 +321,11 @@
     <string name="fan_unknown">Unbekannt</string>
     <string name="fan_family_n">Familie %1$d von %2$d</string>
     <string name="fan_children_n">Kinder (%1$d)</string>
+    <string name="tree_lifespans">Lebensspannen</string>
+    <string name="span_central">Mittelperson</string>
+    <string name="span_parents">Eltern</string>
+    <string name="span_grandparents">Großeltern</string>
+    <string name="span_great_grandparents">Urgroßeltern</string>
+    <string name="span_generation">Vorfahren, Generation %1$d</string>
+    <string name="span_children">Kinder</string>
 </resources>

@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import de.bgghome.gwand.daten.BaumArt
 import de.bgghome.gwand.daten.Baumbedarf
+import de.bgghome.gwand.daten.Lebensspannen
+import de.bgghome.gwand.res.tree_lifespans
 import de.bgghome.gwand.res.tree_ancestors
 import de.bgghome.gwand.res.tree_descendants
 import de.bgghome.gwand.res.tree_kind
@@ -92,7 +94,7 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Box(Modifier.fillMaxSize()) {
-        if (s.baumFehler && layout == null) {
+        if (s.baumFehler && layout == null && s.lebensspannen == null) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(Res.string.tree_load_failed), style = MaterialTheme.typography.bodyLarge)
@@ -101,6 +103,8 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
             }
         } else if (s.baumArt == BaumArt.Faecher) {
             FaecherAnsicht(s, viewModel, kompakt)
+        } else if (s.baumArt == BaumArt.Lebensspannen) {
+            LebensspannenAnsicht(s, viewModel)
         } else {
             FamilyTreeView(
                 layout = layout,
@@ -133,6 +137,7 @@ internal fun BaumArt.text(): org.jetbrains.compose.resources.StringResource = wh
     BaumArt.Vorfahren -> Res.string.tree_ancestors
     BaumArt.Nachkommen -> Res.string.tree_descendants
     BaumArt.Faecher -> Res.string.tree_fan
+    BaumArt.Lebensspannen -> Res.string.tree_lifespans
 }
 
 /**
@@ -166,7 +171,7 @@ private fun Artwahl(gewaehlt: BaumArt, waehlen: (BaumArt) -> Unit, modifier: Mod
     }
 }
 
-/** Kleines Sinnbild der Diagrammart: Punkte fuer Personen, Linien fuer die Abstammung, Halbringe fuer den Faecher. */
+/** Kleines Sinnbild der Diagrammart: Punkte fuer Personen, Linien fuer die Abstammung, Halbringe fuer den Faecher, versetzte Balken fuer die Lebensspannen. */
 @Composable
 private fun ArtSymbol(art: BaumArt) {
     val farbe = androidx.compose.material3.LocalContentColor.current
@@ -189,6 +194,13 @@ private fun ArtSymbol(art: BaumArt) {
                 listOf(0.26f, 0.44f).forEach { r ->
                     drawArc(farbe, 180f, 180f, false, androidx.compose.ui.geometry.Offset(mitte.x - w * r, mitte.y - w * r),
                         androidx.compose.ui.geometry.Size(2 * w * r, 2 * w * r), style = androidx.compose.ui.graphics.drawscope.Stroke(strich))
+                }
+            }
+            BaumArt.Lebensspannen -> {
+                val dick = w * 0.16f
+                listOf(Triple(0.08f, 0.6f, 0.2f), Triple(0.3f, 0.92f, 0.5f), Triple(0.5f, 0.86f, 0.8f)).forEach { (von, bis, y) ->
+                    drawLine(farbe, androidx.compose.ui.geometry.Offset(w * von, w * y), androidx.compose.ui.geometry.Offset(w * bis, w * y), dick,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round)
                 }
             }
         }
@@ -251,16 +263,29 @@ private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
     val nurNachkommen = s.baumArt == BaumArt.Nachkommen
     val mitNachkommen = s.baumArt == BaumArt.Sanduhr || nurNachkommen
     val nachkommenGewaehlt = if (nurNachkommen) maxOf(Baumbedarf.NACHKOMMEN_MIN, s.nachkommenGenerationen) else s.nachkommenGenerationen
+    // Die Lebensspannen haben ihre eigene Zahl der Vorfahren-Generationen (Gramps Web: `lifespanChartAnc`, Vorgabe 3, mindestens 1)
+    val spannen = s.baumArt == BaumArt.Lebensspannen
     Box {
         TextButton(onClick = { offen = true },
             colors = if (textFarbe == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.ButtonDefaults.textButtonColors()
             else androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = textFarbe)) {
             // Der Nachkommenbaum hat keine Vorfahren: dort steht die Zahl seiner Generationen
-            val zahl = if (nurNachkommen) nachkommenGewaehlt else s.ahnenGenerationen
+            val zahl = if (nurNachkommen) nachkommenGewaehlt else if (spannen) s.spannenGenerationen else s.ahnenGenerationen
             Text(if (kurz) "$zahl" else generationenText(zahl), maxLines = 1, softWrap = false)
             Icon(Icons.Default.ArrowDropDown, null)
         }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
+            if (spannen) {
+                Ueberschrift(stringResource(WRes.string.tree_ancestors_head))
+                (Lebensspannen.GENERATIONEN_MIN..Lebensspannen.GENERATIONEN_MAX).forEach { n ->
+                    DropdownMenuItem(
+                        text = { Text(generationenText(n)) },
+                        leadingIcon = { RadioButton(s.spannenGenerationen == n, onClick = null) },
+                        onClick = { offen = false; viewModel.spannenGenerationen(n) },
+                    )
+                }
+                return@DropdownMenu
+            }
             if (!nurNachkommen) {
                 Ueberschrift(stringResource(WRes.string.tree_ancestors_head))
                 (2..6).forEach { n ->
@@ -290,10 +315,10 @@ private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
 private fun Ueberschrift(text: String) = Text(text, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-/** Zahnrad: in der Sanduhr Geschwister, Cousins und deren Partner, im Faecher der 2-Wege-Faecher; sonst gibt es nichts einzustellen. */
+/** Zahnrad: in der Sanduhr Geschwister, Cousins und deren Partner, im Faecher der 2-Wege-Faecher; sonst (auch in den Lebensspannen) gibt es nichts einzustellen. */
 @Composable
 private fun Baumansicht(s: Zustand, viewModel: GwViewModel) {
-    if (s.baumArt == BaumArt.Vorfahren || s.baumArt == BaumArt.Nachkommen) return
+    if (s.baumArt == BaumArt.Vorfahren || s.baumArt == BaumArt.Nachkommen || s.baumArt == BaumArt.Lebensspannen) return
     var offen by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { offen = true }) { Icon(Icons.Default.Settings, stringResource(WRes.string.tree_settings)) }

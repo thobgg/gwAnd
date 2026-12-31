@@ -387,6 +387,41 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         ),
     )
 
+    /**
+     * Die Personen des Lebensspannen-Diagramms in einer Abfrage, wie Gramps Web sie stellt (views/treeChartDefinitions.js:53-86,
+     * 504-507): Vorfahren samt Mittelperson ODER Nachkommen, je mit Ereignissen, Elternfamilie und Partnerfamilien. Gramps Web
+     * fragt die Nachkommen mit dem Wert 2 ab und zeichnet davon nur die Kinder; hier 1, das sind genau die Kinder.
+     * Mobile Access kennt die Verknuepfung "or" und `extend` als Liste seit seinen ersten Baumabfragen.
+     */
+    suspend fun spannenPersonen(grampsId: String, generationen: Int): List<GrampsPerson> = holen(
+        "/people/", ListSerializer(GrampsPerson.serializer()), mapOf(
+            "rules" to buildJsonObject {
+                put("function", "or")
+                put("rules", JsonArray(listOf(
+                    buildJsonObject { put("name", "IsLessThanNthGenerationAncestorOf"); put("values", JsonArray(listOf(JsonPrimitive(grampsId), JsonPrimitive("${generationen + 1}")))) },
+                    buildJsonObject { put("name", "IsLessThanNthGenerationDescendantOf"); put("values", JsonArray(listOf(JsonPrimitive(grampsId), JsonPrimitive("1")))) },
+                )))
+            }.toString(),
+            "profile" to "self", "extend" to "event_ref_list,primary_parent_family,family_list",
+            "keys" to "$LISTE_FELDER,extended,event_ref_list,birth_ref_index,death_ref_index", "locale" to sprache,
+        ),
+    )
+
+    /**
+     * Ereignisse der Familien (Heiraten) nach Handle, nur Art und Datum: Gramps Web fragt
+     * `/events/?handles=…&keys=handle,type,date` (components/GrampsjsLifespanChart.js:156-180). Mobile Access wertet `handles`
+     * nicht aus und gaebe alle Ereignisse zurueck; dort darum der Filter nach Handle, den es von den Zitaten her kennt.
+     */
+    suspend fun familienEreignisse(handles: Collection<String>): Map<String, Ereignis> {
+        if (handles.isEmpty()) return emptyMap()
+        return handles.distinct().chunked(40).flatMap { teil ->
+            holen("/events/", ListSerializer(Ereignis.serializer()), mapOf(
+                if (desktopModus) nachHandles(teil) else "handles" to teil.joinToString(","),
+                "keys" to "handle,type,date",
+            ))
+        }.associateBy { it.handle }
+    }
+
     /** Mehrere Personen nach Handle in einer Abfrage (Abfragesprache von Gramps Web). */
     suspend fun personenNachHandle(handles: Collection<String>, mitFamilien: Boolean = false, farbdaten: Boolean = false): List<GrampsPerson> {
         if (handles.isEmpty()) return emptyList()

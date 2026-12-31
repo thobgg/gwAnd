@@ -386,9 +386,14 @@ data class GrampsDatum(
     val year: Int = 0,
     val modifier: Int = 0,
     val quality: Int = 0,
+    /** Sortierwert: Julianische Tageszahl, 0 = kein gueltiges Datum. */
+    val sortval: Long = 0,
 ) {
-    val tag: Int get() = (dateval.getOrNull(0) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
-    val monat: Int get() = (dateval.getOrNull(1) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
+    val tag: Int get() = teil(0)
+    val monat: Int get() = teil(1)
+
+    /** Zahl an der Stelle [i] von `dateval` (Tag, Monat, Jahr, Schraegstrich; bei Zeitraeumen folgen Tag, Monat, Jahr des Endes), sonst 0. */
+    fun teil(i: Int): Int = (dateval.getOrNull(i) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
 }
 
 /** Ein Ereignis mit Teilnehmern (fuer Jahrestage). `type` ist der englische Grundname ("Birth"). */

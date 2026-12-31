@@ -321,4 +321,11 @@
     <string name="fan_unknown">Onbekend</string>
     <string name="fan_family_n">Gezin %1$d van %2$d</string>
     <string name="fan_children_n">Kinderen (%1$d)</string>
+    <string name="tree_lifespans">Levensduren</string>
+    <string name="span_central">Centrale persoon</string>
+    <string name="span_parents">Ouders</string>
+    <string name="span_grandparents">Grootouders</string>
+    <string name="span_great_grandparents">Overgrootouders</string>
+    <string name="span_generation">Voorouders, generatie %1$d</string>
+    <string name="span_children">Kinderen</string>
 </resources>

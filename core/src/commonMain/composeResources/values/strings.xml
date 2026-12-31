@@ -322,4 +322,11 @@
     <string name="fan_unknown">Unknown</string>
     <string name="fan_family_n">Family %1$d of %2$d</string>
     <string name="fan_children_n">Children (%1$d)</string>
+    <string name="tree_lifespans">Lifespans</string>
+    <string name="span_central">Central person</string>
+    <string name="span_parents">Parents</string>
+    <string name="span_grandparents">Grandparents</string>
+    <string name="span_great_grandparents">Great-grandparents</string>
+    <string name="span_generation">Ancestors, generation %1$d</string>
+    <string name="span_children">Children</string>
 </resources>

@@ -342,7 +342,7 @@ private fun ringstueck(plan: FaecherPlan, x0: Double, x1: Double, r1: Double, r2
 }
 
 @Composable
-private fun Rundknopf(zeichen: String, beschreibung: String, onClick: () -> Unit) {
+internal fun Rundknopf(zeichen: String, beschreibung: String, onClick: () -> Unit) {
     FilledTonalIconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = beschreibung }) {
         Text(zeichen, style = MaterialTheme.typography.titleLarge)
     }
