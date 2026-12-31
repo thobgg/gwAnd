@@ -18,7 +18,7 @@ Not an official Gramps or Gramps Web project.
 
 - **Tree:** hourglass chart with ancestors, partners and descendants, pan and zoom freely; fan chart across several generations. Choose the number of generations, full screen, back to the previous centre person. Add relatives right from the "+" on a card.
 - **Profile:** timeline including marriage and births of children, family, photos, sources, associations, map of places.
-- **Search** across all people, plus places, sources, repositories and recent changes.
+- **Search** across all people and across the whole tree (families, events, places, sources, notes, media). Lists of places, sources, repositories, events, families, notes and recent changes, shown as tables on tablets.
 - **Editing:** people, events, family events, parents, partners, children, citations and associations. If someone else has changed the same record in the meantime, the app notices.
 - **Photos and documents:** take or pick, attach to people, set the main picture; photo overview with viewer, PDFs in a built-in viewer.
 - **Faces:** the server's face detection suggests boxes, one tap assigns the person.
@@ -38,6 +38,10 @@ The app respects the account's role (guest to owner).
 </p>
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
+
+## New in version 1.8
+
+Search the whole tree as in Gramps Web: the magnifier at the top finds people, families, events, places, sources, citations, repositories, notes and media, including note texts, with a filter by type. Under “More” there are new lists of events, families and notes with filters by tag, type, years and text; on tablets they are tables with sortable columns. Event, family, note and citation have their own pages. In the profile menu, “External search …” opens the person at FamilySearch, CompGen and six other sites. With Gramps Desktop, search and lists appear once Mobile Access offers them; export no longer offers GEDCOM 7 there because Gramps Desktop does not write it.
 
 ## New in version 1.7
 

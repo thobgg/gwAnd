@@ -18,7 +18,7 @@ Kein offizielles Projekt von Gramps oder Gramps Web.
 
 - **Baum:** Sanduhr mit Vorfahren, Partnern und Nachkommen, frei verschieben und zoomen; Fächerdiagramm über mehrere Generationen. Generationen wählbar, Vollbild, zurück zur vorigen Mittelperson. Verwandte direkt über das „+“ an der Karte anlegen.
 - **Profil:** Zeitleiste mit Heirat und Geburten der Kinder, Familie, Fotos, Quellen, Beziehungen, Karte der Lebensstationen.
-- **Suche** über alle Personen, dazu Orte, Quellen, Archive und die letzten Änderungen.
+- **Suche** über alle Personen und über den ganzen Baum (Familien, Ereignisse, Orte, Quellen, Notizen, Medien). Listen für Orte, Quellen, Archive, Ereignisse, Familien, Notizen und die letzten Änderungen, am Tablet als Tabellen.
 - **Bearbeiten:** Personen, Ereignisse, Familienereignisse, Eltern, Partner, Kinder, Zitate und Beziehungen. Hat jemand anderes denselben Datensatz inzwischen geändert, merkt die App das.
 - **Fotos und Dokumente:** aufnehmen oder auswählen, an Personen hängen, Hauptbild festlegen; Fotoübersicht mit Betrachter, PDFs im eigenen Betrachter.
 - **Gesichter:** die Gesichtserkennung des Servers schlägt Rahmen vor, ein Tipp ordnet die Person zu.
@@ -38,6 +38,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 </p>
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
+
+## Neu in Version 1.8
+
+Suche über den ganzen Baum wie in Gramps Web: Die Lupe oben findet Personen, Familien, Ereignisse, Orte, Quellen, Fundstellen, Archive, Notizen und Medien, auch in Notiztexten, mit Filter nach Art. Unter „Mehr“ gibt es neue Listen für Ereignisse, Familien und Notizen mit Filtern nach Tag, Art, Jahren und Text; am Tablet sind es Tabellen mit sortierbaren Spalten. Ereignis, Familie, Notiz und Fundstelle haben eigene Seiten. Im Profilmenü öffnet „Extern suchen …“ die Person bei FamilySearch, CompGen und sechs weiteren Seiten. Mit Gramps Desktop erscheinen Suche und Listen erst, wenn Mobile Access sie anbietet; der Export bietet dort kein GEDCOM 7 mehr an, weil Gramps Desktop es nicht schreibt.
 
 ## Neu in Version 1.7
 
