@@ -329,4 +329,12 @@
     <string name="span_great_grandparents">Great-grandparents</string>
     <string name="span_generation">Ancestors, generation %1$d</string>
     <string name="span_children">Children</string>
+    <string name="tree_relationship">Relationship</string>
+    <string name="rel_separation">Degree of separation</string>
+    <string name="rel_separation_n">Degree %1$d</string>
+    <string name="rel_connect">Connection to …</string>
+    <string name="rel_blood_only">Blood relatives only</string>
+    <string name="rel_no_connection">No connection found</string>
+    <string name="rel_show_chart">Show as chart</string>
+    <string name="rel_disconnect">Remove connection</string>
 </resources>

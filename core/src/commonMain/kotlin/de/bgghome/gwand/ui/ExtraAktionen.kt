@@ -23,6 +23,9 @@ fun GwViewModel.verwandtschaftDialog() {
     zustand.update { it.copy(dialog = Dialog.VerwandtschaftDialog(p), personVorschlaege = emptyList()) }
 }
 
+/** Beziehungsdiagramm: die zweite Person fuer "Verbindung zu …" suchen. */
+fun GwViewModel.verbindungDialog() = zustand.update { it.copy(dialog = Dialog.VerbindungDialog, personVorschlaege = emptyList()) }
+
 fun GwViewModel.verwandtschaftBerechnen(d: Dialog.VerwandtschaftDialog, zu: Person) {
     zustand.update { it.copy(dialog = d.copy(zu = zu, wege = null, laedt = true, fehler = null)) }
     viewModelScope.launch(sicher) {

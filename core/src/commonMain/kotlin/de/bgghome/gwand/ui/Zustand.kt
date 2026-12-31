@@ -146,6 +146,16 @@ data class Zustand(
     /** Lebensspannen: Vorfahren-Generationen (gemerkt) und das geladene Diagramm; null = noch nicht geladen. */
     val spannenGenerationen: Int = de.bgghome.gwand.daten.Lebensspannen.GENERATIONEN_VORGABE,
     val lebensspannen: de.bgghome.gwand.daten.Spannendiagramm? = null,
+    /**
+     * Beziehungsdiagramm: Trennungsgrad (gemerkt), die zweite Person einer Verbindung und "nur Blutsverwandte" (beides nicht
+     * gemerkt, wie in Gramps Web), dazu das geladene Diagramm; null = noch nicht geladen.
+     */
+    val beziehungGrad: Int = de.bgghome.gwand.daten.Beziehung.GRAD_VORGABE,
+    val verbindung: Person? = null,
+    val nurBlut: Boolean = false,
+    val beziehung: Beziehungsstand? = null,
+    /** Der Server kennt die Regel mit dem Schalter "nur Blutsverwandte" (Gramps Web API ab 3.27). */
+    val blutFilter: Boolean = false,
     /** Werte der Farbschemata je Handle; null = mit diesem Baum nicht abgefragt. */
     val faecherWerte: Map<String, de.bgghome.gwand.daten.FaecherWerte>? = null,
     /** Kein Netz: die App zeigt den zuletzt geladenen Stand. */
@@ -332,6 +342,9 @@ sealed interface Dialog {
     /** Verlauf einer Person im Profil; [eintraege] null = laedt. */
     data class ObjektVerlaufDialog(val titel: String, val eintraege: List<Verlaufseintrag>? = null) : Dialog
 
+    /** Beziehungsdiagramm: die zweite Person fuer "Verbindung zu …" suchen. */
+    data object VerbindungDialog : Dialog
+
     /** Verwandtschaft zwischen [von] und einer gewaehlten Person; [wege] null = noch nicht berechnet. */
     data class VerwandtschaftDialog(val von: Person, val zu: Person? = null, val wege: List<Pair<String, List<Person>>>? = null, val laedt: Boolean = false,
         /** Die Abfrage ist gescheitert: Meldung statt "keine Verwandtschaft gefunden". */
@@ -351,6 +364,12 @@ sealed interface Dialog {
     /** Zusammenfuehren: [bleibt] ist die Person im Profil, [geht] die gewaehlte zweite. */
     data class ZusammenfuehrenDialog(val bleibt: Person, val geht: Person? = null) : Dialog
 }
+
+/**
+ * Das geladene Beziehungsdiagramm: [plan] null = der Server hat niemanden gefunden (keine Verbindung); [personen] sind die
+ * Karten nach Handle.
+ */
+class Beziehungsstand(val plan: de.bgghome.gwand.daten.Beziehungsplan?, val personen: Map<String, Person>)
 
 data class OidcFenster(val url: String, val anbieter: String)
 

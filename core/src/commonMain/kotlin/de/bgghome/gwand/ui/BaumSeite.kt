@@ -45,6 +45,10 @@ import de.bgghome.gwand.daten.BaumArt
 import de.bgghome.gwand.daten.Baumbedarf
 import de.bgghome.gwand.daten.Lebensspannen
 import de.bgghome.gwand.res.tree_lifespans
+import de.bgghome.gwand.res.tree_relationship
+import de.bgghome.gwand.res.rel_separation
+import de.bgghome.gwand.res.rel_separation_n
+import de.bgghome.gwand.daten.Beziehung
 import de.bgghome.gwand.res.tree_ancestors
 import de.bgghome.gwand.res.tree_descendants
 import de.bgghome.gwand.res.tree_kind
@@ -94,7 +98,7 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Box(Modifier.fillMaxSize()) {
-        if (s.baumFehler && layout == null && s.lebensspannen == null) {
+        if (s.baumFehler && layout == null && s.lebensspannen == null && s.beziehung == null) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(Res.string.tree_load_failed), style = MaterialTheme.typography.bodyLarge)
@@ -105,6 +109,8 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
             FaecherAnsicht(s, viewModel, kompakt)
         } else if (s.baumArt == BaumArt.Lebensspannen) {
             LebensspannenAnsicht(s, viewModel)
+        } else if (s.baumArt == BaumArt.Beziehung) {
+            BeziehungAnsicht(s, viewModel, kompakt)
         } else {
             FamilyTreeView(
                 layout = layout,
@@ -126,7 +132,8 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
             )
         }
         // Unten links, neben den runden Knoepfen der Baumansicht: oben wuerde er Karten verdecken
-        Artwahl(s.baumArt, viewModel::baumArt, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (flach) 8.dp else 20.dp))
+        // Mit Gramps Desktop gibt es das Beziehungsdiagramm nur, wenn der Server es meldet (siehe GwClient.beziehungPersonen)
+        Artwahl(s.baumArt, BaumArt.entries.filter { it != BaumArt.Beziehung || s.kann("connections") }, viewModel::baumArt, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (flach) 8.dp else 20.dp))
     }
 }
 }
@@ -138,6 +145,7 @@ internal fun BaumArt.text(): org.jetbrains.compose.resources.StringResource = wh
     BaumArt.Nachkommen -> Res.string.tree_descendants
     BaumArt.Faecher -> Res.string.tree_fan
     BaumArt.Lebensspannen -> Res.string.tree_lifespans
+    BaumArt.Beziehung -> Res.string.tree_relationship
 }
 
 /**
@@ -146,7 +154,7 @@ internal fun BaumArt.text(): org.jetbrains.compose.resources.StringResource = wh
  * views/GrampsjsViewTree.js:530-555).
  */
 @Composable
-private fun Artwahl(gewaehlt: BaumArt, waehlen: (BaumArt) -> Unit, modifier: Modifier = Modifier) {
+private fun Artwahl(gewaehlt: BaumArt, arten: List<BaumArt>, waehlen: (BaumArt) -> Unit, modifier: Modifier = Modifier) {
     var offen by remember { mutableStateOf(false) }
     val titel = stringResource(Res.string.tree_kind)
     Box(modifier) {
@@ -159,7 +167,7 @@ private fun Artwahl(gewaehlt: BaumArt, waehlen: (BaumArt) -> Unit, modifier: Mod
         }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
             Ueberschrift(titel)
-            BaumArt.entries.forEach { art ->
+            arten.forEach { art ->
                 DropdownMenuItem(
                     text = { Text(stringResource(art.text())) },
                     leadingIcon = { ArtSymbol(art) },
@@ -171,7 +179,10 @@ private fun Artwahl(gewaehlt: BaumArt, waehlen: (BaumArt) -> Unit, modifier: Mod
     }
 }
 
-/** Kleines Sinnbild der Diagrammart: Punkte fuer Personen, Linien fuer die Abstammung, Halbringe fuer den Faecher, versetzte Balken fuer die Lebensspannen. */
+/**
+ * Kleines Sinnbild der Diagrammart: Punkte fuer Personen, Linien fuer die Abstammung, Halbringe fuer den Faecher, versetzte
+ * Balken fuer die Lebensspannen, ein Paar mit Kindern und einem Verwandten daneben fuer das Beziehungsdiagramm.
+ */
 @Composable
 private fun ArtSymbol(art: BaumArt) {
     val farbe = androidx.compose.material3.LocalContentColor.current
@@ -195,6 +206,11 @@ private fun ArtSymbol(art: BaumArt) {
                     drawArc(farbe, 180f, 180f, false, androidx.compose.ui.geometry.Offset(mitte.x - w * r, mitte.y - w * r),
                         androidx.compose.ui.geometry.Size(2 * w * r, 2 * w * r), style = androidx.compose.ui.graphics.drawscope.Stroke(strich))
                 }
+            }
+            BaumArt.Beziehung -> {
+                linie(0.2f, 0.18f, 0.6f, 0.18f); linie(0.4f, 0.18f, 0.4f, 0.5f); linie(0.15f, 0.5f, 0.65f, 0.5f)
+                linie(0.15f, 0.5f, 0.15f, 0.85f); linie(0.65f, 0.5f, 0.65f, 0.85f); linie(0.65f, 0.85f, 0.9f, 0.85f)
+                punkt(0.2f, 0.18f); punkt(0.6f, 0.18f); punkt(0.15f, 0.85f); punkt(0.65f, 0.85f); punkt(0.9f, 0.85f)
             }
             BaumArt.Lebensspannen -> {
                 val dick = w * 0.16f
@@ -265,16 +281,32 @@ private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
     val nachkommenGewaehlt = if (nurNachkommen) maxOf(Baumbedarf.NACHKOMMEN_MIN, s.nachkommenGenerationen) else s.nachkommenGenerationen
     // Die Lebensspannen haben ihre eigene Zahl der Vorfahren-Generationen (Gramps Web: `lifespanChartAnc`, Vorgabe 3, mindestens 1)
     val spannen = s.baumArt == BaumArt.Lebensspannen
+    // Das Beziehungsdiagramm hat statt der Generationen den Trennungsgrad (Gramps Web: "Max Degree of Separation", Vorgabe 2,
+    // mindestens 0); mit einer Verbindung zu einer zweiten Person gilt er nicht, die Regel der Verbindung ersetzt ihn
+    val beziehung = s.baumArt == BaumArt.Beziehung
+    if (beziehung && s.verbindung != null) return
     Box {
         TextButton(onClick = { offen = true },
             colors = if (textFarbe == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.ButtonDefaults.textButtonColors()
             else androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = textFarbe)) {
             // Der Nachkommenbaum hat keine Vorfahren: dort steht die Zahl seiner Generationen
             val zahl = if (nurNachkommen) nachkommenGewaehlt else if (spannen) s.spannenGenerationen else s.ahnenGenerationen
-            Text(if (kurz) "$zahl" else generationenText(zahl), maxLines = 1, softWrap = false)
+            Text(if (kurz) "${if (beziehung) s.beziehungGrad else zahl}" else if (beziehung) stringResource(Res.string.rel_separation_n, s.beziehungGrad)
+                else generationenText(zahl), maxLines = 1, softWrap = false)
             Icon(Icons.Default.ArrowDropDown, null)
         }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
+            if (beziehung) {
+                Ueberschrift(stringResource(Res.string.rel_separation))
+                (Beziehung.GRAD_MIN..Beziehung.GRAD_MAX).forEach { n ->
+                    DropdownMenuItem(
+                        text = { Text("$n") },
+                        leadingIcon = { RadioButton(s.beziehungGrad == n, onClick = null) },
+                        onClick = { offen = false; viewModel.beziehungGrad(n) },
+                    )
+                }
+                return@DropdownMenu
+            }
             if (spannen) {
                 Ueberschrift(stringResource(WRes.string.tree_ancestors_head))
                 (Lebensspannen.GENERATIONEN_MIN..Lebensspannen.GENERATIONEN_MAX).forEach { n ->
@@ -315,10 +347,10 @@ private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
 private fun Ueberschrift(text: String) = Text(text, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-/** Zahnrad: in der Sanduhr Geschwister, Cousins und deren Partner, im Faecher der 2-Wege-Faecher; sonst (auch in den Lebensspannen) gibt es nichts einzustellen. */
+/** Zahnrad: in der Sanduhr Geschwister, Cousins und deren Partner, im Faecher der 2-Wege-Faecher; sonst (auch in den Lebensspannen und im Beziehungsdiagramm) gibt es nichts einzustellen. */
 @Composable
 private fun Baumansicht(s: Zustand, viewModel: GwViewModel) {
-    if (s.baumArt == BaumArt.Vorfahren || s.baumArt == BaumArt.Nachkommen || s.baumArt == BaumArt.Lebensspannen) return
+    if (s.baumArt == BaumArt.Vorfahren || s.baumArt == BaumArt.Nachkommen || s.baumArt == BaumArt.Lebensspannen || s.baumArt == BaumArt.Beziehung) return
     var offen by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { offen = true }) { Icon(Icons.Default.Settings, stringResource(WRes.string.tree_settings)) }

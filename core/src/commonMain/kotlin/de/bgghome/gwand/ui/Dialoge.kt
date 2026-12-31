@@ -112,6 +112,10 @@ fun BearbeitenDialoge(s: Zustand, viewModel: GwViewModel) {
         )
         is Dialog.ZusammenfuehrenDialog -> ZusammenfuehrenFormular(d, s, viewModel)
         is Dialog.VerwandtschaftDialog -> VerwandtschaftFenster(d, s, viewModel)
+        // Beziehungsdiagramm: die zweite Person waehlen (Gramps Web: Personenauswahl "Connection to another person")
+        Dialog.VerbindungDialog -> Formular(Res.string.rel_connect, s, viewModel, speichernAktiv = false, onSpeichern = {}) {
+            PersonSuche(s.copy(personVorschlaege = s.personVorschlaege.filter { it.xref != s.wurzel }), viewModel, s.verbindung) { viewModel.verbindungZu(it) }
+        }
         is Dialog.BerichtDialog -> AlertDialog(
             onDismissRequest = viewModel::dialogSchliessen,
             title = { Text(stringResource(Res.string.report_title)) },
@@ -622,6 +626,10 @@ private fun VerwandtschaftFenster(d: Dialog.VerwandtschaftDialog, s: Zustand, vi
                     }
                     HorizontalDivider()
                 }
+            }
+            // Auch ohne gefundene Verwandtschaft: das Diagramm zeigt ebenso Verbindungen ueber Partner
+            if (!d.laedt && wege != null && d.fehler == null && zu.xref != d.von.xref && s.kann("connections")) {
+                OutlinedButton(onClick = { viewModel.verbindungZeigen(d.von, zu) }) { Text(stringResource(Res.string.rel_show_chart)) }
             }
         }
         PersonSuche(s, viewModel, zu) { viewModel.verwandtschaftBerechnen(d, it) }

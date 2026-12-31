@@ -446,6 +446,8 @@ data class Familie(
 @Serializable
 data class PersonErweitert(
     @SerialName("primary_parent_family") val elternfamilie: Familie? = null,
+    /** Alle Elternfamilien (nur mit `extend=parent_family_list`): das Beziehungsdiagramm zeigt auch Adoptiv- und Pflegeeltern. */
+    @SerialName("parent_families") val elternfamilien: List<Familie> = emptyList(),
     val families: List<Familie> = emptyList(),
     val media: List<Medium> = emptyList(),
     val notes: List<Notiz> = emptyList(),

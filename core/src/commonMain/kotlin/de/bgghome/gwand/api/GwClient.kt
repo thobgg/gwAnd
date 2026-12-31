@@ -408,6 +408,45 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     )
 
     /**
+     * Ab Gramps Web API 3.27 gibt es die schnelle Regel `ConnectionPathBetween`; davor nur `RelationshipPathBetween`
+     * (Gramps Web: components/GrampsjsPersonRelationship.js:15-17, `hasConnectionRule`).
+     */
+    val mitVerbindungsregel: Boolean get() = versionMindestens(apiVersion, 3, 27)
+
+    /**
+     * Beziehungsdiagramm: alle Personen bis zum Trennungsgrad [grad] um die Person, wie Gramps Web sie holt
+     * (views/treeChartDefinitions.js:421-433): Regel `DegreesOfSeparation [grampsId, grad]`, dazu Elternfamilie,
+     * Partnerfamilien und alle Elternfamilien (`parent_family_list`, fuer Adoptiveltern). Die Ereignisse, die Gramps Web
+     * mit abfragt (`event_ref_list`), braucht die Karte hier nicht.
+     *
+     * Mit Gramps Desktop nur bei kann("connections") - der Name ist vorlaeufig. Der Server muss dafuer koennen:
+     * die Regeln `DegreesOfSeparation [grampsId, grad]` und, je nach gemeldeter API-Version, `ConnectionPathBetween
+     * [id1, id2, "1"|"0"]` (ab 3.27) oder `RelationshipPathBetween [id1, id2]`, jeweils in der Form
+     * `{"function":"or","rules":[…]}`; dazu `extend=primary_parent_family,family_list,parent_family_list`, das je Person
+     * `extended.primary_parent_family`, `extended.families` und `extended.parent_families` als ganze Familien liefert
+     * (mit `father_handle`, `mother_handle`, `child_ref_list` samt `frel`/`mrel`), und `keys` samt `profile=self`.
+     */
+    suspend fun beziehungPersonen(grampsId: String, grad: Int): List<GrampsPerson> =
+        beziehungAbfrage("DegreesOfSeparation", JsonPrimitive(grampsId), JsonPrimitive(grad))
+
+    /**
+     * Die Personen auf den Ketten zwischen zwei Personen (components/GrampsjsConnectionChart.js:34-46, `connectionRule`):
+     * `ConnectionPathBetween [id1, id2, "1"|"0"]`, mit [nurBlut] nur ueber Blutsverwandte; vor API 3.27
+     * `RelationshipPathBetween [id1, id2]` (kennt [nurBlut] nicht). Leer, wenn nichts die beiden verbindet.
+     */
+    suspend fun verbindungPersonen(grampsId1: String, grampsId2: String, nurBlut: Boolean): List<GrampsPerson> =
+        if (mitVerbindungsregel) beziehungAbfrage("ConnectionPathBetween", JsonPrimitive(grampsId1), JsonPrimitive(grampsId2), JsonPrimitive(if (nurBlut) "1" else "0"))
+        else beziehungAbfrage("RelationshipPathBetween", JsonPrimitive(grampsId1), JsonPrimitive(grampsId2))
+
+    private suspend fun beziehungAbfrage(regel: String, vararg werte: JsonPrimitive): List<GrampsPerson> = holen(
+        "/people/", ListSerializer(GrampsPerson.serializer()), mapOf(
+            "rules" to beziehungRegel(regel, *werte),
+            "profile" to "self", "extend" to "primary_parent_family,family_list,parent_family_list",
+            "keys" to "$LISTE_FELDER,extended", "locale" to sprache,
+        ),
+    )
+
+    /**
      * Ereignisse der Familien (Heiraten) nach Handle, nur Art und Datum: Gramps Web fragt
      * `/events/?handles=…&keys=handle,type,date` (components/GrampsjsLifespanChart.js:156-180). Mobile Access wertet `handles`
      * nicht aus und gaebe alle Ereignisse zurueck; dort darum der Filter nach Handle, den es von den Zitaten her kennt.
@@ -916,6 +955,15 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
                 put("rules", JsonArray(woerter.map { w -> buildJsonObject { put("name", "SearchName"); put("values", JsonArray(listOf(JsonPrimitive(w)))) } }))
             }.toString()
         }
+
+        /** Regel des Beziehungsdiagramms in der Form, in der Gramps Web sie schickt: `{"function":"or","rules":[{name, values}]}`. */
+        fun beziehungRegel(name: String, vararg werte: JsonPrimitive): String = buildJsonObject {
+            put("function", "or")
+            put("rules", JsonArray(listOf(buildJsonObject {
+                put("name", name)
+                put("values", JsonArray(werte.toList()))
+            })))
+        }.toString()
 
         fun regel(name: String, vararg werte: String): String = buildJsonObject {
             put("rules", JsonArray(listOf(buildJsonObject {

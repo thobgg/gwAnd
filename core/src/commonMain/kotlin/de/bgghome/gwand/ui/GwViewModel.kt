@@ -5,6 +5,7 @@ import de.bgghome.gwand.daten.Baumbedarf
 import de.bgghome.gwand.daten.FaecherFarbe
 import de.bgghome.gwand.daten.FaecherWerte
 import de.bgghome.gwand.daten.Lebensspannen
+import de.bgghome.gwand.daten.Beziehung
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.bgghome.gwand.api.AnmeldungAbgelaufen
@@ -110,6 +111,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             kannErinnern = plattform.kannErinnern, erinnerung = ablage.getBoolean(K_ERINNERUNG, false),
             baumArt = BaumArt.entries.firstOrNull { it.name == ablage.getString(K_BAUMART, null) } ?: BaumArt.Sanduhr,
             faecherZweiWege = ablage.getBoolean(K_ZWEIWEGE, false),
+            beziehungGrad = (ablage.getString(K_GRAD, null)?.toIntOrNull() ?: Beziehung.GRAD_VORGABE).coerceIn(Beziehung.GRAD_MIN, Beziehung.GRAD_MAX),
             spannenGenerationen = (ablage.getString(K_SPANNEN, null)?.toIntOrNull() ?: Lebensspannen.GENERATIONEN_VORGABE)
                 .coerceIn(Lebensspannen.GENERATIONEN_MIN, Lebensspannen.GENERATIONEN_MAX),
         ),
@@ -291,7 +293,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, blutFilter = client.mitVerbindungsregel, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
@@ -352,15 +354,22 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     /** Den Baum um [handle] laden: Vorfahren, Nachkommen, Partner, Heiraten und Geschwister. */
     fun baumLaden(handle: String) {
         baumJob?.cancel()
+        // Gemerkte Art "Beziehung" an einem Gramps Desktop, das sie nicht kann: dort die Sanduhr. Und eine Verbindung der
+        // Mittelperson mit sich selbst gibt es nicht.
+        zustand.update {
+            if (it.baumArt == BaumArt.Beziehung && !client.kann("connections")) it.copy(baumArt = BaumArt.Sanduhr, verbindung = null)
+            else if (it.verbindung?.xref == handle) it.copy(verbindung = null) else it
+        }
         val s = zustand.value
         // Je Diagrammart nur holen, was sie zeigt: der Vorfahrenbaum nichts unter der Mitte, der Nachkommenbaum nichts darueber
         val b = bedarf(s)
-        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false, faecherWerte = null, faecherFamilie = 0, lebensspannen = null) }
+        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false, faecherWerte = null, faecherFamilie = 0, lebensspannen = null, beziehung = null) }
         baumJob = viewModelScope.launch(sicher) {
             try {
                 val wurzel = client.personenNachHandle(listOf(handle), mitFamilien = true, farbdaten = b.farbdaten).firstOrNull()
                 if (wurzel == null) { mitteFehlt(handle); return@launch }
                 if (b.spannen) { spannenLaden(handle, wurzel.grampsId, b.ahnen); return@launch }
+                if (b.beziehung) { beziehungLaden(handle, wurzel.grampsId, s.verbindung, s.nurBlut, s.beziehungGrad); return@launch }
                 var werte: Map<String, FaecherWerte>? = null
                 val (vorfahren, tafel, baum) = coroutineScope {
                     val vorfahrenA = async { if (b.ahnen > 0) client.vorfahren(wurzel.grampsId, b.ahnen, b.farbdaten) else listOf(wurzel) }
@@ -411,6 +420,26 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         if (ereignisse.isNotEmpty()) {
             zustand.update { if (it.wurzel == handle) it.copy(lebensspannen = Lebensspannen.bauen(handle, personen, generationen, ereignisse, heute)) else it }
         }
+    }
+
+    /**
+     * Beziehungsdiagramm: die Personen bis zum Trennungsgrad oder, mit einer zweiten Person, die Personen auf den Ketten
+     * zwischen beiden (Gramps Web: views/treeChartDefinitions.js:421-433). Findet der Server fuer eine Verbindung niemanden,
+     * bleibt der Plan leer und die Ansicht sagt "Keine Verbindung gefunden" (views/GrampsjsViewTree.js:571-579).
+     */
+    private suspend fun beziehungLaden(handle: String, grampsId: String, zweite: Person?, nurBlut: Boolean, grad: Int) {
+        val personen = if (zweite == null) client.beziehungPersonen(grampsId, grad) else {
+            // Die Regel verlangt Gramps-IDs; die zweite Person kommt aus der Suche mit ihrem Handle
+            val id2 = client.personenNachHandle(listOf(zweite.xref)).firstOrNull()?.grampsId
+            if (id2.isNullOrEmpty()) emptyList() else client.verbindungPersonen(grampsId, id2, nurBlut)
+        }
+        val stand = if (personen.none { it.handle == handle }) Beziehungsstand(null, emptyMap()) else {
+            val plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                Beziehung.bauen(personen, handle, de.bgghome.gwand.daten.Beziehungsmasse(de.bgghome.webtrees.nativ.ui.tree.TreeLayout.BOX_W.toDouble(), de.bgghome.webtrees.nativ.ui.tree.TreeLayout.BOX_H.toDouble()))
+            }
+            Beziehungsstand(plan, personen.associate { it.handle to anzeige.person(it) })
+        }
+        zustand.update { if (it.wurzel == handle) it.copy(beziehung = stand) else it }
     }
 
     /**
@@ -526,7 +555,36 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     /** Diagrammart waehlen; gemerkt und beim naechsten Start wieder da. */
     fun baumArt(art: BaumArt) {
         ablage.putString(K_BAUMART, art.name)
-        baumEinstellung { it.copy(baumArt = art) }
+        // Die Verbindung gehoert zum Beziehungsdiagramm: mit einer anderen Art endet sie (Gramps Web: views/GrampsjsViewTree.js:1024-1030)
+        baumEinstellung { it.copy(baumArt = art, verbindung = if (art == BaumArt.Beziehung) it.verbindung else null) }
+    }
+
+    /** Trennungsgrad des Beziehungsdiagramms (Gramps Web: `relationshipChartAnc`, Vorgabe 2, mindestens 0); gemerkt. */
+    fun beziehungGrad(n: Int) {
+        val wert = n.coerceIn(Beziehung.GRAD_MIN, Beziehung.GRAD_MAX)
+        ablage.putString(K_GRAD, wert.toString())
+        zustand.update { it.copy(beziehungGrad = wert) }
+        zustand.value.wurzel?.let(::baumLaden)
+    }
+
+    /** Beziehungsdiagramm: Verbindung zu [person] zeigen, null entfernt sie; nicht gemerkt. */
+    fun verbindungZu(person: Person?) {
+        zustand.update { it.copy(verbindung = person?.takeIf { p -> p.xref != it.wurzel }, dialog = if (it.dialog is Dialog.VerbindungDialog) null else it.dialog, personVorschlaege = emptyList()) }
+        zustand.value.wurzel?.let(::baumLaden)
+    }
+
+    /** Verbindung nur ueber Blutsverwandte (Gramps Web: Chip "Blood relatives only", nicht gemerkt). */
+    fun nurBlut(an: Boolean) {
+        zustand.update { it.copy(nurBlut = an) }
+        if (zustand.value.verbindung != null) zustand.value.wurzel?.let(::baumLaden)
+    }
+
+    /** Aus dem Verwandtschaftsdialog: das Beziehungsdiagramm um [von] mit der Verbindung zu [zu] oeffnen. */
+    fun verbindungZeigen(von: Person, zu: Person) {
+        if (!client.kann("connections") || von.xref == zu.xref) return
+        ablage.putString(K_BAUMART, BaumArt.Beziehung.name)
+        zustand.update { it.copy(dialog = null, personVorschlaege = emptyList(), baumArt = BaumArt.Beziehung, verbindung = zu) }
+        inDieMitte(von.xref)
     }
 
     /** Farbschema des Faechers; nicht gemerkt (wie in Gramps Web, views/GrampsjsViewTree.js:343-349). */
@@ -1402,6 +1460,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         private const val K_BAUMART = "baumArt"
         private const val K_ZWEIWEGE = "faecherZweiWege"
         private const val K_SPANNEN = "spannenGenerationen"
+        private const val K_GRAD = "beziehungGrad"
         const val K_ERINNERUNG = "erinnerung"
     }
 }
