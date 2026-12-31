@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import de.bgghome.gwand.daten.BaumArt
 import de.bgghome.gwand.daten.Baumbedarf
@@ -157,12 +158,14 @@ internal fun BaumArt.text(): org.jetbrains.compose.resources.StringResource = wh
 private fun Artwahl(gewaehlt: BaumArt, arten: List<BaumArt>, waehlen: (BaumArt) -> Unit, modifier: Modifier = Modifier) {
     var offen by remember { mutableStateOf(false) }
     val titel = stringResource(Res.string.tree_kind)
+    val gewaehltText = stringResource(gewaehlt.text())
     Box(modifier) {
         androidx.compose.material3.FilledTonalButton(onClick = { offen = true },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 6.dp),
-            modifier = Modifier.semantics { contentDescription = titel }) {
+            // Fuer Vorleser: die Bezeichnung und die gewaehlte Art
+            modifier = Modifier.semantics { contentDescription = "$titel: $gewaehltText" }) {
             ArtSymbol(gewaehlt)
-            Text(stringResource(gewaehlt.text()), Modifier.padding(start = 8.dp), maxLines = 1)
+            Text(gewaehltText, Modifier.padding(start = 8.dp), maxLines = 1)
             Icon(Icons.Default.ArrowDropDown, null)
         }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
@@ -173,6 +176,7 @@ private fun Artwahl(gewaehlt: BaumArt, arten: List<BaumArt>, waehlen: (BaumArt) 
                     leadingIcon = { ArtSymbol(art) },
                     trailingIcon = { RadioButton(gewaehlt == art, onClick = null) },
                     onClick = { offen = false; if (art != gewaehlt) waehlen(art) },
+                    modifier = Modifier.semantics { selected = art == gewaehlt },
                 )
             }
         }

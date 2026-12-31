@@ -101,6 +101,31 @@ object Beziehung {
     fun bauen(personen: List<GrampsPerson>, wurzel: String, masse: Beziehungsmasse = Beziehungsmasse()): Beziehungsplan =
         anordnen(modell(personen), wurzel, masse)
 
+    /**
+     * Haengen [a] und [b] in [liste] zusammen, ueber Eltern, Kinder und Partner, die selbst in der Liste stehen?
+     * Fuer die Antwort auf "Verbindung zu …": zwei Personen ohne Kette dazwischen sind keine Verbindung.
+     */
+    fun verbunden(liste: List<GrampsPerson>, a: String, b: String): Boolean {
+        val dabei = liste.mapTo(HashSet()) { it.handle }
+        if (a !in dabei || b !in dabei) return false
+        val nachbarn = HashMap<String, MutableSet<String>>()
+        for (p in liste) {
+            val e = p.extended ?: continue
+            for (f in e.families + listOfNotNull(e.elternfamilie) + e.elternfamilien) {
+                val kreis = (listOf(f.vater, f.mutter) + f.kinder.map { it.ref }).filterNotNull().filter { it in dabei }
+                for (x in kreis) nachbarn.getOrPut(x) { HashSet() } += kreis
+            }
+        }
+        val gesehen = hashSetOf(a)
+        val offen = ArrayDeque(listOf(a))
+        while (offen.isNotEmpty()) {
+            val x = offen.removeFirst()
+            if (x == b) return true
+            nachbarn[x]?.forEach { if (gesehen.add(it)) offen += it }
+        }
+        return false
+    }
+
     // ── Modell (wie in der Quelle) ───────────────────────────────────
 
     private class Paar(val familie: Familie, val partner: String)
@@ -406,8 +431,9 @@ object Beziehung {
         val linksAussen = ebenen.minOf { it.first().x }
         val gasse = umwege.withIndex().associate { (i, v) -> v to linksAussen - RAND - i * SPUR }
         val jeRaum = HashMap<Int, MutableList<Balken>>()
+        val normalJeQuelle = verlaeufe.filter { it.art == Art.Normal }.groupBy { it.quelle }
         for (q in quellen.values) {
-            val ziele = verlaeufe.filter { it.quelle === q && it.art == Art.Normal }
+            val ziele = normalJeQuelle[q].orEmpty()
             val tiefste = ziele.maxOfOrNull { it.ziel.ebene } ?: continue
             for (e in q.knoten.ebene until tiefste) {
                 val (oben, obenDx) = q.auf(e)

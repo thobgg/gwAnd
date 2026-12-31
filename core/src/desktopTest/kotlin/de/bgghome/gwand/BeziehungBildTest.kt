@@ -56,6 +56,30 @@ class BeziehungBildTest {
         }
     }
 
+    /**
+     * Ein sehr breites Diagramm (600 Kinder in einer Ebene, bei Dichte 3 ueber 370000 Bildpunkte): mehr, als Compose als
+     * Groesse einer Flaeche angeben kann. Es muss sich trotzdem zeichnen lassen.
+     */
+    @Test
+    fun sehrBreit() {
+        val kinder = (1..600).map { "k$it" }
+        val f = fam("F", "vater", "mutter", *kinder.toTypedArray())
+        val roh = (listOf("vater", "mutter") + kinder).map { h ->
+            GrampsPerson(handle = h, extended = PersonErweitert(elternfamilie = f.takeIf { h in kinder }, elternfamilien = listOfNotNull(f.takeIf { h in kinder }),
+                families = listOfNotNull(f.takeIf { h !in kinder })))
+        }
+        val plan = Beziehung.bauen(roh, "vater", Beziehungsmasse(TreeLayout.BOX_W.toDouble(), TreeLayout.BOX_H.toDouble()))
+        assertTrue(plan.breite * 3 > 262143, "Das Diagramm ist nicht breit genug fuer die Pruefung: ${plan.breite}")
+        val personen = roh.associate { it.handle to Person(xref = it.handle, name = it.handle, sex = "M", lifespanServer = "1900–1970") }
+        ImageComposeScene(1080, 1900, Density(3f)) {
+            MaterialTheme { Surface { BeziehungFlaeche(plan, personen, hervor = setOf("vater"), gewaehlt = null, vollbild = false, kompakt = true, onPerson = {}, onMitte = {}, onVollbild = {}) } }
+        }.use { szene ->
+            val daten = szene.render().encodeToData(EncodedImageFormat.PNG)!!.bytes
+            System.getProperty("gwand.bilder")?.let { File(it).apply { mkdirs() }.resolve("beziehung-breit.png").writeBytes(daten) }
+            assertTrue(daten.size > 5_000, "Bild ist leer (${daten.size} Bytes)")
+        }
+    }
+
     @Test fun handyHoch() = bild("beziehung-handy", 1080, 1900, 2.75f, kompakt = true)
     @Test fun tabletQuer() = bild("beziehung-tablet", 1600, 1000, 1.5f, kompakt = false)
 }

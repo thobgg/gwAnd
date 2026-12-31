@@ -126,10 +126,10 @@ internal fun SpannenFlaeche(d: Spannendiagramm, vollbild: Boolean, onPerson: (St
     val dichte = LocalDensity.current
     val koepfe = d.zeilen.map { it.generation }.distinct().associateWith { kopftext(it) }
 
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var versatz by remember { mutableFloatStateOf(0f) }
-    var rollen by remember { mutableFloatStateOf(0f) }
-    var zentriert by remember { mutableStateOf<Any?>(null) }
+    val stand = LocalDiagramme.current?.spannen ?: remember { Flaechenstand() }
+    var zoom by stand.massstab
+    var versatz by stand.grenze
+    var rollen by stand.rollen
 
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds().background(grund)) {
         val b = constraints.maxWidth.toFloat()
@@ -145,8 +145,9 @@ internal fun SpannenFlaeche(d: Spannendiagramm, vollbild: Boolean, onPerson: (St
 
         // Neue Mittelperson oder andere Generationenzahl: auf die Zeile der Mittelperson (GrampsjsLifespanChart.js:126-130)
         val schluessel = listOf(d.mitte, d.zeilen.size)
-        if (zentriert != schluessel && h > 0) {
-            zentriert = schluessel
+        if (stand.schluessel != schluessel && h > 0) {
+            stand.schluessel = schluessel
+            zoom = 1f; versatz = 0f
             rollen = (plan.balkenMitte["p"] ?: 0f) * e - h / 2
         }
         rollen = rollen.coerceIn(0f, rollenMax)

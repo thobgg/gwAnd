@@ -100,22 +100,26 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     )
     private val bau = BaumBau(anzeige)
 
-    internal val zustand = MutableStateFlow(
-        Zustand(
-            adresse = client.basisUrl, benutzername = client.namensvorschlag, version = plattform.versionName,
-            zeigeGeschwister = ablage.getBoolean(K_GESCHWISTER, true), zeigeCousins = ablage.getBoolean(K_COUSINS, true),
-            zeigeCousinPartner = ablage.getBoolean(K_COUSINPARTNER, true),
-            nurLebende = ablage.getBoolean(K_NURLEBENDE, false),
-            darstellung = Darstellung.entries.firstOrNull { it.name == ablage.getString(K_DARSTELLUNG, null) } ?: Darstellung.Klassisch,
-            ahnenGenerationen = (ablage.getString(K_AHNEN, null)?.toIntOrNull() ?: 4).coerceIn(2, 6), nachkommenGenerationen = (ablage.getString(K_NACHKOMMEN, null)?.toIntOrNull() ?: 2).coerceIn(0, 4),
-            kannErinnern = plattform.kannErinnern, erinnerung = ablage.getBoolean(K_ERINNERUNG, false),
-            baumArt = BaumArt.entries.firstOrNull { it.name == ablage.getString(K_BAUMART, null) } ?: BaumArt.Sanduhr,
-            faecherZweiWege = ablage.getBoolean(K_ZWEIWEGE, false),
-            beziehungGrad = (ablage.getString(K_GRAD, null)?.toIntOrNull() ?: Beziehung.GRAD_VORGABE).coerceIn(Beziehung.GRAD_MIN, Beziehung.GRAD_MAX),
-            spannenGenerationen = (ablage.getString(K_SPANNEN, null)?.toIntOrNull() ?: Lebensspannen.GENERATIONEN_VORGABE)
-                .coerceIn(Lebensspannen.GENERATIONEN_MIN, Lebensspannen.GENERATIONEN_MAX),
-        ),
+    /**
+     * Der Zustand vor der Anmeldung mit allem, was in der Ablage gemerkt ist. Auch nach dem Abmelden und nach einer
+     * abgelaufenen Anmeldung: sonst gaelten bis zum naechsten Start der App wieder die Vorgaben.
+     */
+    private fun anfangszustand() = Zustand(
+        adresse = client.basisUrl, benutzername = client.namensvorschlag, version = plattform.versionName,
+        zeigeGeschwister = ablage.getBoolean(K_GESCHWISTER, true), zeigeCousins = ablage.getBoolean(K_COUSINS, true),
+        zeigeCousinPartner = ablage.getBoolean(K_COUSINPARTNER, true),
+        nurLebende = ablage.getBoolean(K_NURLEBENDE, false),
+        darstellung = Darstellung.entries.firstOrNull { it.name == ablage.getString(K_DARSTELLUNG, null) } ?: Darstellung.Klassisch,
+        ahnenGenerationen = (ablage.getString(K_AHNEN, null)?.toIntOrNull() ?: 4).coerceIn(2, 6), nachkommenGenerationen = (ablage.getString(K_NACHKOMMEN, null)?.toIntOrNull() ?: 2).coerceIn(0, 4),
+        kannErinnern = plattform.kannErinnern, erinnerung = ablage.getBoolean(K_ERINNERUNG, false),
+        baumArt = BaumArt.entries.firstOrNull { it.name == ablage.getString(K_BAUMART, null) } ?: BaumArt.Sanduhr,
+        faecherZweiWege = ablage.getBoolean(K_ZWEIWEGE, false),
+        beziehungGrad = (ablage.getString(K_GRAD, null)?.toIntOrNull() ?: Beziehung.GRAD_VORGABE).coerceIn(Beziehung.GRAD_MIN, Beziehung.GRAD_MAX),
+        spannenGenerationen = (ablage.getString(K_SPANNEN, null)?.toIntOrNull() ?: Lebensspannen.GENERATIONEN_VORGABE)
+            .coerceIn(Lebensspannen.GENERATIONEN_MIN, Lebensspannen.GENERATIONEN_MAX),
     )
+
+    internal val zustand = MutableStateFlow(anfangszustand())
     val state: StateFlow<Zustand> = zustand
 
     /** Netz fuer alles, was ein Ladevorgang nicht selbst abfaengt: eine Meldung statt eines Absturzes. */
@@ -311,7 +315,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         client.abmelden()
         plattform.anmeldedatenVergessen()
         baumJob?.cancel(); profilJob?.cancel(); allesSucheJob?.cancel(); detailJob?.cancel(); filterdatenJob?.cancel(); filterdatenJob = null
-        zustand.update { Zustand(bildschirm = Bildschirm.Anmeldung, adresse = client.basisUrl, benutzername = client.namensvorschlag, version = plattform.versionName) }
+        zustand.update { anfangszustand().copy(bildschirm = Bildschirm.Anmeldung) }
         oidcPruefen(client.basisUrl)
     }
 
@@ -403,13 +407,14 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     /**
      * Lebensspannen wie in Gramps Web in zwei Schritten (components/GrampsjsLifespanChart.js:139-180): erst die Personen, dann
      * die Heiraten als Ereignisse der Familien. Das Diagramm steht schon nach dem ersten Schritt; scheitert der zweite oder
-     * kann der Server ihn nicht (Mobile Access ohne "lists"), bleibt es ohne Heirats-Markierungen.
+     * kann der Server ihn nicht (Mobile Access ohne "lookup": der Filter nach Handle kam dort mit dieser Faehigkeit), bleibt
+     * es ohne Heirats-Markierungen.
      */
     private suspend fun spannenLaden(handle: String, grampsId: String, generationen: Int) {
         val personen = client.spannenPersonen(grampsId, generationen)
         val heute = java.time.LocalDate.now()
         zustand.update { if (it.wurzel == handle) it.copy(lebensspannen = Lebensspannen.bauen(handle, personen, generationen, emptyMap(), heute)) else it }
-        if (!client.kann("lists")) return
+        if (!client.nachschlagbar) return
         val ereignisse = try {
             client.familienEreignisse(Lebensspannen.familienEreignisse(personen))
         } catch (e: CancellationException) {
@@ -425,7 +430,10 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     /**
      * Beziehungsdiagramm: die Personen bis zum Trennungsgrad oder, mit einer zweiten Person, die Personen auf den Ketten
      * zwischen beiden (Gramps Web: views/treeChartDefinitions.js:421-433). Findet der Server fuer eine Verbindung niemanden,
-     * bleibt der Plan leer und die Ansicht sagt "Keine Verbindung gefunden" (views/GrampsjsViewTree.js:571-579).
+     * bleibt der Plan leer und die Ansicht sagt "Keine Verbindung gefunden" (views/GrampsjsViewTree.js:571-579). Die Regel
+     * RelationshipPathBetween (vor API 3.27) liefert die beiden Personen selbst auch dann, wenn nichts sie verbindet
+     * (gramps/gen/filters/rules/person/_relationshippathbetween.py, init_list); darum zaehlt eine Antwort nur, wenn die
+     * beiden darin ueber Eltern, Kinder und Partner zusammenhaengen.
      */
     private suspend fun beziehungLaden(handle: String, grampsId: String, zweite: Person?, nurBlut: Boolean, grad: Int) {
         val personen = if (zweite == null) client.beziehungPersonen(grampsId, grad) else {
@@ -433,7 +441,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             val id2 = client.personenNachHandle(listOf(zweite.xref)).firstOrNull()?.grampsId
             if (id2.isNullOrEmpty()) emptyList() else client.verbindungPersonen(grampsId, id2, nurBlut)
         }
-        val stand = if (personen.none { it.handle == handle }) Beziehungsstand(null, emptyMap()) else {
+        val stand = if (personen.none { it.handle == handle } || (zweite != null && !Beziehung.verbunden(personen, handle, zweite.xref))) Beziehungsstand(null, emptyMap()) else {
             val plan = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 Beziehung.bauen(personen, handle, de.bgghome.gwand.daten.Beziehungsmasse(de.bgghome.webtrees.nativ.ui.tree.TreeLayout.BOX_W.toDouble(), de.bgghome.webtrees.nativ.ui.tree.TreeLayout.BOX_H.toDouble()))
             }
@@ -654,7 +662,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             try {
                 val p = client.personenNachHandle(listOf(xref)).firstOrNull() ?: return@launch
                 val neu = client.vorfahren(p.grampsId, AST_AHNEN)
-                if (zustand.value.wurzel != wurzel) return@launch
+                // Inzwischen eine andere Mittelperson oder eine Diagrammart ohne Vorfahren ueber der Mitte: nichts dazulegen
+                if (zustand.value.wurzel != wurzel || zustand.value.baumArt !in setOf(BaumArt.Sanduhr, BaumArt.Vorfahren)) return@launch
                 vorfahrenRoh = (vorfahrenRoh + neu).distinctBy { it.handle }
                 val tafel = bau.ahnentafel(wurzel, vorfahrenRoh)
                 zustand.update { if (it.wurzel == wurzel) it.copy(ahnentafel = tafel) else it }
@@ -1400,7 +1409,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     internal suspend fun fehlschlag(e: Exception) {
         if (e is AnmeldungAbgelaufen) {
             client.abmelden()
-            zustand.update { Zustand(bildschirm = Bildschirm.Anmeldung, adresse = client.basisUrl, benutzername = client.namensvorschlag, fehler = getString(Res.string.error_expired), version = plattform.versionName) }
+            val abgelaufen = getString(Res.string.error_expired)
+            zustand.update { anfangszustand().copy(bildschirm = Bildschirm.Anmeldung, fehler = abgelaufen) }
             return
         }
         zustand.update { it.copy(fehlerDialog = FehlerDialog(text(e), details(e))) }

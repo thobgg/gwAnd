@@ -31,6 +31,7 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -94,6 +96,9 @@ private const val ZOOM_GROESST = 2.5f
 private const val LESBAR = 0.45f
 /** Darunter sind die Karten nur noch Kaesten in der Farbe des Geschlechts. */
 private const val NUR_KASTEN = 0.3f
+
+/** Groesste Seite der Zeichenflaeche in Bildpunkten, die Compose in jedem Fall angeben kann (15 Bit je Seite). */
+private const val GROESSTE_SEITE = 32000f
 
 /**
  * Beziehungsdiagramm nach Gramps Web ("Relationship Graph", components/GrampsjsRelationshipChart.js,
@@ -165,16 +170,21 @@ internal fun BeziehungFlaeche(
     val kb = plan.masse.karteB.toFloat()
     val kh = plan.masse.karteH.toFloat()
 
-    var massstab by remember { mutableFloatStateOf(1f) }
-    var versatz by remember { mutableStateOf(Offset.Zero) }
-    var kleinster by remember { mutableFloatStateOf(ZOOM_KLEINST) }
-    var eingepasst by remember { mutableStateOf<Any?>(null) }
+    val stand = LocalDiagramme.current?.beziehung ?: remember { Flaechenstand() }
+    var massstab by stand.massstab
+    var versatz by stand.versatz
+    var kleinster by stand.grenze
 
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val b = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
         val pb = plan.breite.toFloat() * dichte
         val ph = plan.hoehe.toFloat() * dichte
+        // Sehr grosse Diagramme: Compose kann die Groesse einer Flaeche nur begrenzt angeben (je Seite bis 32767 Bildpunkte
+        // ist immer moeglich, androidx.compose.ui.unit.Constraints). Darueber wird die Flaeche in groeberen Einheiten
+        // aufgebaut und entsprechend staerker vergroessert gezeichnet; das Bild bleibt gleich.
+        val grob = max(1f, max(pb, ph) / GROESSTE_SEITE)
+        val innen = dichte / grob
         val passung = min(b / pb, h / ph)
 
         // Wie "Fit to window" in Gramps Web (charts/ChartViewport.js:250-254): verkleinert, vergroessert nie ueber 1:1
@@ -189,9 +199,12 @@ internal fun BeziehungFlaeche(
             massstab = m
             versatz = Offset(b / 2 - (k.x.toFloat() + kb / 2) * dichte * m, h / 2 - (k.y.toFloat() + kh / 2) * dichte * m)
         }
-        // Neues Diagramm oder andere Flaeche (Vollbild, gedreht): ganz zeigen, solange es lesbar bleibt, sonst die Mittelperson
-        val schluessel = listOf(plan, b, h)
-        if (eingepasst != schluessel) { eingepasst = schluessel; if (passung >= LESBAR) allesZeigen() else zurMitte(if (kompakt) 0.8f else 1f) }
+        // Neues Diagramm: ganz zeigen, solange es lesbar bleibt, sonst die Mittelperson. Bei anderer Flaeche (Profil
+        // daneben, Vollbild, gedreht) bleibt der Ausschnitt.
+        if (stand.schluessel !== plan) {
+            stand.schluessel = plan; stand.flaeche = Offset(b, h)
+            if (passung >= LESBAR) allesZeigen() else zurMitte(if (kompakt) 0.8f else 1f)
+        } else stand.flaecheAnpassen(b, h)
 
         fun zoom(faktor: Float, um: Offset) {
             val neu = (massstab * faktor).coerceIn(min(kleinster, massstab), ZOOM_GROESST)
@@ -232,10 +245,11 @@ internal fun BeziehungFlaeche(
                     )
                 },
         ) {
+            CompositionLocalProvider(LocalDensity provides Density(innen, LocalDensity.current.fontScale)) {
             Box(
                 Modifier
                     .graphicsLayer {
-                        scaleX = massstab; scaleY = massstab
+                        scaleX = massstab * grob; scaleY = massstab * grob
                         translationX = versatz.x; translationY = versatz.y
                         transformOrigin = TransformOrigin(0f, 0f)
                     }
@@ -243,6 +257,9 @@ internal fun BeziehungFlaeche(
                     .requiredSize(plan.breite.dp, plan.hoehe.dp),
             ) {
                 Canvas(Modifier.fillMaxSize()) {
+                    // In den Einheiten der Flaeche: Dichte und Zoom, wie sie hier gelten
+                    val dichte = innen
+                    val massstab = massstab * grob
                     fun Punkt.ort() = Offset(x.toFloat() * dichte, y.toFloat() * dichte)
                     fun pfad(punkte: List<Punkt>) = Path().apply {
                         punkte.forEachIndexed { i, p -> val o = p.ort(); if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }
@@ -275,6 +292,7 @@ internal fun BeziehungFlaeche(
                     val person = personen[k.handle] ?: return@forEach
                     key(k.handle) { Karte(k, person, kb, kh, mitte = k.handle in hervor, gewaehlt = k.handle == gewaehlt, nurKasten = nurKasten) }
                 }
+            }
             }
         }
 

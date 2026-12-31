@@ -72,6 +72,26 @@ class BeziehungTest {
 
     private fun Beziehungsplan.mitte(handle: String) = karte(handle)!!.x + masse.karteB / 2
 
+    /** "Verbindung zu …" vor API 3.27: die Regel liefert die beiden Personen auch ohne Kette dazwischen; das ist keine Verbindung. */
+    @Test
+    fun verbundenNurUeberEineKette() {
+        val w = Welt().apply {
+            familie("F1", "opa", "oma", "vater", "tante"); familie("F2", "vater", "mutter", "ich"); familie("F3", "onkel", "tante", "cousin")
+            familie("F9", "fremd", "fremde", "fremdkind")
+        }
+        // Blutsverwandt ueber die Grosseltern
+        assertTrue(Beziehung.verbunden(w.personen("ich", "vater", "opa", "oma", "tante", "cousin"), "ich", "cousin"))
+        // Angeheiratet: die Kette laeuft ueber die Ehe der Tante
+        assertTrue(Beziehung.verbunden(w.personen("ich", "vater", "opa", "tante", "onkel"), "ich", "onkel"))
+        // Nur die beiden Endpunkte: der Onkel ist nicht blutsverwandt, die Zwischenpersonen fehlen
+        assertFalse(Beziehung.verbunden(w.personen("ich", "onkel"), "ich", "onkel"))
+        assertFalse(Beziehung.verbunden(w.personen("ich", "fremdkind"), "ich", "fremdkind"))
+        // Eine der beiden fehlt in der Antwort
+        assertFalse(Beziehung.verbunden(w.personen("ich", "vater"), "ich", "cousin"))
+        // Eltern und Kind unmittelbar
+        assertTrue(Beziehung.verbunden(w.personen("ich", "vater"), "ich", "vater"))
+    }
+
     @Test
     fun einPaarMitKindern() {
         val w = Welt().apply { familie("F1", "vater", "mutter", "k1", "k2", "k3") }

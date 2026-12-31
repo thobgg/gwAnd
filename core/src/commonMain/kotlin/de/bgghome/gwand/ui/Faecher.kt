@@ -155,25 +155,32 @@ internal fun FaecherFlaeche(
     val belegt = remember(plan) { plan.felder.filter { !it.nachkomme }.map { it.schluessel }.toSet() }
     val haptik = LocalHapticFeedback.current
 
-    var massstab by remember { mutableFloatStateOf(1f) }
-    var versatz by remember { mutableStateOf(Offset.Zero) }
-    var passung by remember { mutableFloatStateOf(1f) }
-    var eingepasst by remember { mutableStateOf<Any?>(null) }
+    val stand = LocalDiagramme.current?.faecher ?: remember { Flaechenstand() }
+    var massstab by stand.massstab
+    var versatz by stand.versatz
+    var passung by stand.grenze
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val b = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
         val r = plan.rahmen
 
+        fun einpassen() = min(b / r.breite.toFloat(), h / r.hoehe.toFloat()) * 0.96f
         fun allesZeigen() {
-            val rand = 0.96f
-            passung = min(b / r.breite.toFloat(), h / r.hoehe.toFloat()) * rand
+            passung = einpassen()
             massstab = passung
             versatz = Offset(b / 2f - ((r.xMin + r.xMax) / 2).toFloat() * massstab, h / 2f - ((r.yMin + r.yMax) / 2).toFloat() * massstab)
         }
-        // Neue Mittelperson, andere Form oder andere Flaeche (Vollbild, gedreht): wieder ganz zeigen
-        val schluessel = listOf(plan.felder.firstOrNull()?.person?.xref, plan.oeffnung, plan.ringe, b, h)
-        if (eingepasst != schluessel) { eingepasst = schluessel; allesZeigen() }
+        // Neue Mittelperson oder andere Form: wieder ganz zeigen. Bei anderer Flaeche (Profil daneben, Vollbild, gedreht)
+        // bleibt ein gewaehlter Ausschnitt; war alles zu sehen, bleibt alles zu sehen.
+        val schluessel = listOf(plan.felder.firstOrNull()?.person?.xref, plan.oeffnung, plan.ringe)
+        if (stand.schluessel != schluessel) {
+            stand.schluessel = schluessel; stand.flaeche = Offset(b, h)
+            allesZeigen()
+        } else {
+            val ganz = massstab == passung
+            if (stand.flaecheAnpassen(b, h)) { if (ganz) allesZeigen() else passung = einpassen() }
+        }
 
         fun zoom(faktor: Float, um: Offset) {
             val neu = (massstab * faktor).coerceIn(passung * ZOOM_KLEINST, passung * ZOOM_GROESST)

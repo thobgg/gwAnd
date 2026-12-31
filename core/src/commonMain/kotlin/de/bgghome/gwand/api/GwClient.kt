@@ -432,7 +432,8 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     /**
      * Die Personen auf den Ketten zwischen zwei Personen (components/GrampsjsConnectionChart.js:34-46, `connectionRule`):
      * `ConnectionPathBetween [id1, id2, "1"|"0"]`, mit [nurBlut] nur ueber Blutsverwandte; vor API 3.27
-     * `RelationshipPathBetween [id1, id2]` (kennt [nurBlut] nicht). Leer, wenn nichts die beiden verbindet.
+     * `RelationshipPathBetween [id1, id2]` (kennt [nurBlut] nicht). ConnectionPathBetween antwortet leer, wenn nichts die
+     * beiden verbindet; RelationshipPathBetween liefert dann nur die beiden Personen selbst.
      */
     suspend fun verbindungPersonen(grampsId1: String, grampsId2: String, nurBlut: Boolean): List<GrampsPerson> =
         if (mitVerbindungsregel) beziehungAbfrage("ConnectionPathBetween", JsonPrimitive(grampsId1), JsonPrimitive(grampsId2), JsonPrimitive(if (nurBlut) "1" else "0"))

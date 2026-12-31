@@ -97,13 +97,16 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
         viewModel.zurueck()
     }
     val ansicht = remember { BaumAnsicht() }
+    val diagramme = remember { Diagrammstaende() }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalDiagramme provides diagramme) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val breit = maxWidth >= TABLET_BREITE
         // Handy quer: wenig Hoehe - Kopfzeile und untere Leiste flach, die Baumleiste wandert in die Kopfzeile
         val flach = !breit && maxHeight < FLACH_HOEHE
         // Tablet: das Profil steht neben dem Baum und neben der Personenliste
-        val profilDaneben = breit && (s.bereich == Bereich.Baum || s.bereich == Bereich.Personen) && s.profil != null && s.detail == null && s.allesSuche == null
+        // Im Vollbild des Baums hat das Profil daneben keinen Platz: dort deckt es wie am Handy alles ab, Zurueck fuehrt ins Vollbild
+        val profilDaneben = breit && (s.bereich == Bereich.Personen || (s.bereich == Bereich.Baum && !s.baumVollbild)) && s.profil != null && s.detail == null && s.allesSuche == null
 
         when {
             s.gesichter != null -> GesichterSeite(s.gesichter, s, viewModel)
@@ -157,6 +160,7 @@ fun HauptBildschirm(s: Zustand, viewModel: GwViewModel) {
         if (s.gesichter != null || s.detail != null || s.allesSuche != null || (s.profil != null && !profilDaneben)) {
             SnackbarHost(snackbar, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(16.dp))
         }
+    }
     }
 
     BearbeitenDialoge(s, viewModel)
