@@ -59,6 +59,17 @@ class SucheTest {
     }
 
     @Test
+    fun sortierungVorgabeUndSpalte() {
+        assertEquals("-date", Listen.sortierung(Listenart.Ereignisse))
+        assertEquals("surname", Listen.sortierung(Listenart.Familien))
+        assertEquals("type", Listen.sortierung(Listenart.Ereignisse, Listenfilter(sortierung = "type")))
+        // erstes Antippen aufsteigend, zweites absteigend, andere Spalte wieder aufsteigend
+        assertEquals("date", Listen.umsortiert("-date", "date"))
+        assertEquals("-date", Listen.umsortiert("date", "date"))
+        assertEquals("place", Listen.umsortiert("-date", "place"))
+    }
+
+    @Test
     fun listenregelnWieFilterDefinitions() {
         assertNull(Listen.regeln(Listenart.Ereignisse, Listenfilter()))
         assertEquals(

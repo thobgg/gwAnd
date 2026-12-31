@@ -47,6 +47,8 @@ import de.bgghome.gwand.api.ObjektErweitert
 import de.bgghome.gwand.api.Verweise
 import de.bgghome.gwand.daten.Anzeige
 import de.bgghome.gwand.daten.Suche
+import de.bgghome.gwand.daten.Listen
+import de.bgghome.gwand.daten.Listenart
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.col_id
 import de.bgghome.gwand.res.confidence_levels
@@ -100,7 +102,7 @@ fun ListenFilter(s: Zustand, viewModel: GwViewModel) {
             }
         }
         if (f.tag != null || f.typ != null || f.vonJahr.isNotBlank() || f.bisJahr.isNotBlank()) item {
-            TextButton(onClick = { viewModel.listenfilter(de.bgghome.gwand.daten.Listenfilter()) }) { Text(stringResource(Res.string.filter_reset)) }
+            TextButton(onClick = { viewModel.listenfilter(de.bgghome.gwand.daten.Listenfilter(sortierung = f.sortierung)) }) { Text(stringResource(Res.string.filter_reset)) }
         }
     }
 }
@@ -136,7 +138,7 @@ private fun Jahrfeld(titel: StringResource, wert: String, aendern: (String) -> U
 fun LazyListScope.listenEintraege(s: Zustand, viewModel: GwViewModel, breit: Boolean) {
     when (s.nachschlagart) {
         Nachschlagart.Ereignisse -> {
-            if (breit) item { Kopfzeile(listOf(Res.string.col_id to 0.6f, Res.string.field_type to 1f, Res.string.field_date to 1f, Res.string.field_place to 1.5f, Res.string.event_participants to 2f)) }
+            if (breit) item { Kopfzeile(Listenart.Ereignisse, s, viewModel, listOf(Spalte(Res.string.col_id, 0.6f, "gramps_id"), Spalte(Res.string.field_type, 1f, "type"), Spalte(Res.string.field_date, 1f, "date"), Spalte(Res.string.field_place, 1.5f, "place"), Spalte(Res.string.event_participants, 2f))) }
             itemsIndexed(s.ereignisListe, key = { _, e -> e.handle }) { i, e ->
                 if (i >= s.ereignisListe.size - 10) LaunchedEffect(s.ereignisListe.size) { viewModel.weitereNachschlagen() }
                 val p = e.profile
@@ -151,7 +153,7 @@ fun LazyListScope.listenEintraege(s: Zustand, viewModel: GwViewModel, breit: Boo
             }
         }
         Nachschlagart.Familien -> {
-            if (breit) item { Kopfzeile(listOf(Res.string.col_id to 0.6f, Res.string.rel_father to 1.5f, Res.string.rel_mother to 1.5f, Res.string.field_date to 1f, Res.string.family_children to 0.6f)) }
+            if (breit) item { Kopfzeile(Listenart.Familien, s, viewModel, listOf(Spalte(Res.string.col_id, 0.6f, "gramps_id"), Spalte(Res.string.rel_father, 1.5f, "surname"), Spalte(Res.string.rel_mother, 1.5f), Spalte(Res.string.field_date, 1f), Spalte(Res.string.family_children, 0.6f))) }
             itemsIndexed(s.familienListe, key = { _, f -> f.handle }) { i, f ->
                 if (i >= s.familienListe.size - 10) LaunchedEffect(s.familienListe.size) { viewModel.weitereNachschlagen() }
                 val p = f.profile
@@ -163,7 +165,7 @@ fun LazyListScope.listenEintraege(s: Zustand, viewModel: GwViewModel, breit: Boo
             }
         }
         Nachschlagart.Notizen -> {
-            if (breit) item { Kopfzeile(listOf(Res.string.col_id to 0.6f, Res.string.field_type to 1f, Res.string.tab_notes to 4f)) }
+            if (breit) item { Kopfzeile(Listenart.Notizen, s, viewModel, listOf(Spalte(Res.string.col_id, 0.6f, "gramps_id"), Spalte(Res.string.field_type, 1f, "type"), Spalte(Res.string.tab_notes, 4f, "text"))) }
             itemsIndexed(s.notizenListe, key = { _, n -> n.handle }) { i, n ->
                 if (i >= s.notizenListe.size - 10) LaunchedEffect(s.notizenListe.size) { viewModel.weitereNachschlagen() }
                 val typ = s.typen[n.type] ?: n.type
@@ -176,12 +178,19 @@ fun LazyListScope.listenEintraege(s: Zustand, viewModel: GwViewModel, breit: Boo
     }
 }
 
+/** Eine Tabellenspalte; mit [schluessel] lässt sie sich wie in Gramps Web durch Antippen sortieren. */
+private class Spalte(val titel: StringResource, val gewicht: Float, val schluessel: String? = null)
+
 @Composable
-private fun Kopfzeile(spalten: List<Pair<StringResource, Float>>) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        spalten.forEach { (t, g) ->
-            Text(stringResource(t), Modifier.weight(g), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun Kopfzeile(art: Listenart, s: Zustand, viewModel: GwViewModel, spalten: List<Spalte>) {
+    val sortiert = Listen.sortierung(art, s.listenfilter)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        spalten.forEach { sp ->
+            val pfeil = when (sortiert) { sp.schluessel -> " ▲"; "-${sp.schluessel}" -> " ▼"; else -> "" }
+            Text(stringResource(sp.titel) + pfeil,
+                Modifier.weight(sp.gewicht).let { m -> sp.schluessel?.let { k -> m.clickable { viewModel.listeSortieren(art, k) } } ?: m }.padding(vertical = 8.dp),
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                color = if (pfeil.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     HorizontalDivider()

@@ -1031,6 +1031,12 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         nachschlagen(art, "")
     }
 
+    /** Spaltenkopf angetippt: nach dieser Spalte sortieren, beim zweiten Mal umgekehrt. */
+    fun listeSortieren(art: de.bgghome.gwand.daten.Listenart, schluessel: String) {
+        val f = zustand.value.listenfilter
+        listenfilter(f.copy(sortierung = de.bgghome.gwand.daten.Listen.umsortiert(de.bgghome.gwand.daten.Listen.sortierung(art, f), schluessel)))
+    }
+
     private var filterdatenJob: Job? = null
 
     /** Tags und Typlisten einmal je Anmeldung; ein Baum ohne Tags gilt auch als geladen. */

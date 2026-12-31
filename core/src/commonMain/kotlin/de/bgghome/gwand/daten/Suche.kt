@@ -100,6 +100,8 @@ data class Listenfilter(
     val vonJahr: String = "",
     val bisJahr: String = "",
     val text: String = "",
+    /** Sortierschlüssel der angetippten Spalte, mit „-" davor absteigend; leer = Vorgabe der Liste. */
+    val sortierung: String = "",
 ) {
     val aktiv: Boolean get() = tag != null || typ != null || vonJahr.isNotBlank() || bisJahr.isNotBlank() || text.isNotBlank()
 }
@@ -134,12 +136,20 @@ object Listen {
         }.toString()
     }
 
-    /** Sortierung wie die erste sinnvolle Spalte in Gramps Web: Ereignisse nach Datum, Familien nach Nachname, Notizen nach ID. */
-    fun sortierung(art: Listenart): String = when (art) {
-        Listenart.Ereignisse -> "date"
-        Listenart.Familien -> "surname"
-        Listenart.Notizen -> "gramps_id"
+    /**
+     * Sortierung für `sort=`: die angetippte Spalte, sonst die Vorgabe. Ereignisse beginnen mit den neuesten
+     * (aufsteigend stünden die undatierten vorn), Familien nach Nachname, Notizen nach ID.
+     */
+    fun sortierung(art: Listenart, f: Listenfilter = Listenfilter()): String = f.sortierung.ifEmpty {
+        when (art) {
+            Listenart.Ereignisse -> "-date"
+            Listenart.Familien -> "surname"
+            Listenart.Notizen -> "gramps_id"
+        }
     }
+
+    /** Antippen einer Spalte wie in Gramps Web: zuerst aufsteigend, beim zweiten Mal absteigend. */
+    fun umsortiert(aktuell: String, schluessel: String): String = if (aktuell == schluessel) "-$schluessel" else schluessel
 }
 
 /**

@@ -498,7 +498,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     private suspend fun <T> objektliste(pfad: String, s: KSerializer<T>, art: de.bgghome.gwand.daten.Listenart, filter: de.bgghome.gwand.daten.Listenfilter,
                                         seite: Int, groesse: Int, extra: Map<String, String>): Seite<T> {
-        val p = mutableMapOf("page" to "$seite", "pagesize" to "$groesse", "sort" to de.bgghome.gwand.daten.Listen.sortierung(art), "locale" to sprache) + extra
+        val p = mutableMapOf("page" to "$seite", "pagesize" to "$groesse", "sort" to de.bgghome.gwand.daten.Listen.sortierung(art, filter), "locale" to sprache) + extra
         val mitRegeln = de.bgghome.gwand.daten.Listen.regeln(art, filter)?.let { p + ("rules" to it) } ?: p
         val (gesamt, eintraege) = sendenMitKopf(Request.Builder().url(url(pfad, mitRegeln)).get().build(), ListSerializer(s))
         return Seite(eintraege, seite, groesse, gesamt ?: eintraege.size)
