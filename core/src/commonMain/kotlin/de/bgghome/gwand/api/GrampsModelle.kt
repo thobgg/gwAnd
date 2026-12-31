@@ -447,6 +447,12 @@ data class PersonErweitert(
     val citations: List<Zitat> = emptyList(),
     /** Personen aus `person_ref_list` (Paten, Zeugen, Freunde …). */
     val people: List<GrampsPerson> = emptyList(),
+    /**
+     * Ereignisse der Person in der Reihenfolge von `event_ref_list` (nur mit `extend=event_ref_list` oder `all`), roh: der
+     * Faecher liest daraus Jahr, Art und Beschreibung (siehe [de.bgghome.gwand.daten.FaecherWerte]). Als JSON belassen, damit
+     * ein unerwarteter Eintrag den Baum nicht scheitern laesst.
+     */
+    val events: List<kotlinx.serialization.json.JsonElement> = emptyList(),
 )
 
 /** Eine Person, wie die API sie liefert; welche Felder gefuellt sind, haengt von `keys`, `profile` und `extend` ab. */
@@ -462,6 +468,14 @@ data class GrampsPerson(
     @SerialName("family_list") val familien: List<String> = emptyList(),
     @SerialName("event_ref_list") val ereignisse: List<Ereignisverweis> = emptyList(),
     @SerialName("person_ref_list") val personenverweise: List<Personenverweis> = emptyList(),
+    /** Nur fuer die Farben des Faechers abgefragt (siehe [de.bgghome.gwand.api.GwClient.FARB_FELDER]); sonst leer. */
+    @SerialName("note_list") val notizen: List<String> = emptyList(),
+    /** Stelle des Geburts- und Sterbeereignisses in `event_ref_list`, -1 = keines oder nicht abgefragt. */
+    @SerialName("birth_ref_index") val geburtIndex: Int = -1,
+    @SerialName("death_ref_index") val todIndex: Int = -1,
+    /** Hauptname und weitere Namen, roh (der Faecher liest daraus den Nachnamen des Geburtsnamens). */
+    @SerialName("primary_name") val hauptname: kotlinx.serialization.json.JsonElement? = null,
+    @SerialName("alternate_names") val weitereNamen: kotlinx.serialization.json.JsonElement? = null,
     val change: Long = 0,
     val profile: PersonProfil? = null,
     val extended: PersonErweitert? = null,

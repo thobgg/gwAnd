@@ -303,4 +303,22 @@
     <string name="ext_registration">Requiere registro</string>
     <string name="ext_subscription">Requiere suscripción</string>
     <string name="col_id">ID</string>
+    <string name="tree_ancestors">Antepasados</string>
+    <string name="tree_descendants">Descendientes</string>
+    <string name="tree_kind">Tipo de diagrama</string>
+    <string name="fan_color">Colorear por</string>
+    <string name="fan_color_default">Predeterminado</string>
+    <string name="fan_color_events">Número de eventos</string>
+    <string name="fan_color_notes">Número de notas</string>
+    <string name="fan_color_birth">Año de nacimiento</string>
+    <string name="fan_color_death">Año de defunción</string>
+    <string name="fan_color_age">Edad</string>
+    <string name="fan_color_surname">Apellido</string>
+    <string name="fan_color_religion">Religión</string>
+    <string name="fan_color_paths">Frecuencia de los antepasados</string>
+    <string name="fan_other">Otros</string>
+    <string name="fan_two_way">Abanico de dos sentidos</string>
+    <string name="fan_unknown">Desconocido</string>
+    <string name="fan_family_n">Familia %1$d de %2$d</string>
+    <string name="fan_children_n">Hijos (%1$d)</string>
 </resources>

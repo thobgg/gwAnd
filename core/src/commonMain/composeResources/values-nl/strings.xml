@@ -303,4 +303,22 @@
     <string name="ext_registration">Registratie vereist</string>
     <string name="ext_subscription">Abonnement vereist</string>
     <string name="col_id">ID</string>
+    <string name="tree_ancestors">Voorouders</string>
+    <string name="tree_descendants">Nakomelingen</string>
+    <string name="tree_kind">Diagramtype</string>
+    <string name="fan_color">Kleuren op</string>
+    <string name="fan_color_default">Standaard</string>
+    <string name="fan_color_events">Aantal gebeurtenissen</string>
+    <string name="fan_color_notes">Aantal notities</string>
+    <string name="fan_color_birth">Geboortejaar</string>
+    <string name="fan_color_death">Overlijdensjaar</string>
+    <string name="fan_color_age">Leeftijd</string>
+    <string name="fan_color_surname">Achternaam</string>
+    <string name="fan_color_religion">Religie</string>
+    <string name="fan_color_paths">Frequentie van voorouders</string>
+    <string name="fan_other">Overige</string>
+    <string name="fan_two_way">Tweerichtingswaaier</string>
+    <string name="fan_unknown">Onbekend</string>
+    <string name="fan_family_n">Gezin %1$d van %2$d</string>
+    <string name="fan_children_n">Kinderen (%1$d)</string>
 </resources>

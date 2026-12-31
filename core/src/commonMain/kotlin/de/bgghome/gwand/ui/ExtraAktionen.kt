@@ -16,8 +16,6 @@ const val QUELLCODE = "https://github.com/thobgg/gwAnd"
 const val PROJEKTSEITE = "https://gwand.bgg-home.de/"
 const val AUTOR = "© 2026 Thomas Bugge"
 
-fun GwViewModel.baumArt(art: BaumArt) = zustand.update { it.copy(baumArt = art) }
-
 // ── Verwandtschaft ───────────────────────────────────────────────────
 
 fun GwViewModel.verwandtschaftDialog() {

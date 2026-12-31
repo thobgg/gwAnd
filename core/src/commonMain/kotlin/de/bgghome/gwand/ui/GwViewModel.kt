@@ -1,5 +1,9 @@
 package de.bgghome.gwand.ui
 
+import de.bgghome.gwand.daten.BaumArt
+import de.bgghome.gwand.daten.Baumbedarf
+import de.bgghome.gwand.daten.FaecherFarbe
+import de.bgghome.gwand.daten.FaecherWerte
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.bgghome.gwand.api.AnmeldungAbgelaufen
@@ -103,6 +107,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             darstellung = Darstellung.entries.firstOrNull { it.name == ablage.getString(K_DARSTELLUNG, null) } ?: Darstellung.Klassisch,
             ahnenGenerationen = (ablage.getString(K_AHNEN, null)?.toIntOrNull() ?: 4).coerceIn(2, 6), nachkommenGenerationen = (ablage.getString(K_NACHKOMMEN, null)?.toIntOrNull() ?: 2).coerceIn(0, 4),
             kannErinnern = plattform.kannErinnern, erinnerung = ablage.getBoolean(K_ERINNERUNG, false),
+            baumArt = BaumArt.entries.firstOrNull { it.name == ablage.getString(K_BAUMART, null) } ?: BaumArt.Sanduhr,
+            faecherZweiWege = ablage.getBoolean(K_ZWEIWEGE, false),
         ),
     )
     val state: StateFlow<Zustand> = zustand
@@ -344,24 +350,31 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     fun baumLaden(handle: String) {
         baumJob?.cancel()
         val s = zustand.value
-        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false) }
+        // Je Diagrammart nur holen, was sie zeigt: der Vorfahrenbaum nichts unter der Mitte, der Nachkommenbaum nichts darueber
+        val b = bedarf(s)
+        zustand.update { it.copy(wurzel = handle, ahnentafel = null, nachkommen = null, geschwister = emptyMap(), baumFehler = false, faecherWerte = null, faecherFamilie = 0) }
         baumJob = viewModelScope.launch(sicher) {
             try {
-                val wurzel = client.personenNachHandle(listOf(handle), mitFamilien = true).firstOrNull()
+                val wurzel = client.personenNachHandle(listOf(handle), mitFamilien = true, farbdaten = b.farbdaten).firstOrNull()
                 if (wurzel == null) { mitteFehlt(handle); return@launch }
+                var werte: Map<String, FaecherWerte>? = null
                 val (vorfahren, tafel, baum) = coroutineScope {
-                    val vorfahrenA = async { client.vorfahren(wurzel.grampsId, s.ahnenGenerationen) }
-                    val nachkommenA = async { client.nachkommen(wurzel.grampsId, s.nachkommenGenerationen) }
+                    val vorfahrenA = async { if (b.ahnen > 0) client.vorfahren(wurzel.grampsId, b.ahnen, b.farbdaten) else listOf(wurzel) }
+                    val nachkommenA = async { if (b.familien) client.nachkommen(wurzel.grampsId, b.nachkommen, b.farbdaten) else emptyList() }
                     val unten = nachkommenA.await()
                     val alle = unten + wurzel
-                    val partnerA = async { client.personenNachHandle(BaumBau.fehlendePartner(alle)) }
-                    val heiratenA = async { heiraten(BaumBau.familien(alle)) }
+                    val partnerA = async { if (b.familien) client.personenNachHandle(BaumBau.fehlendePartner(alle), farbdaten = b.farbdaten) else emptyList() }
+                    val heiratenA = async { if (b.familien) heiraten(BaumBau.familien(alle)) else emptyMap() }
                     val vorfahren = vorfahrenA.await()
-                    Triple(vorfahren, bau.ahnentafel(handle, vorfahren), bau.nachkommen(wurzel, unten, partnerA.await(), heiratenA.await()))
+                    val partner = partnerA.await()
+                    if (b.farbdaten) werte = (vorfahren + alle + partner).associate { it.handle to FaecherWerte.aus(it) }
+                    val unterhalb = if (b.familien) bau.nachkommen(wurzel, unten, partner, heiratenA.await())
+                    else de.bgghome.webtrees.nativ.api.DescendantNode(anzeige.person(wurzel))
+                    Triple(vorfahren, bau.ahnentafel(handle, vorfahren), unterhalb)
                 }
                 vorfahrenRoh = vorfahren
-                zustand.update { if (it.wurzel == handle) it.copy(ahnentafel = tafel, nachkommen = baum) else it }
-                if (s.zeigeGeschwister) {
+                zustand.update { if (it.wurzel == handle) it.copy(ahnentafel = tafel, nachkommen = baum, faecherWerte = werte) else it }
+                if (b.geschwister) {
                     val geschwister = geschwisterLaden(tafel, vorfahren, s.zeigeCousins)
                     zustand.update { if (it.wurzel == handle) it.copy(geschwister = geschwister) else it }
                 }
@@ -471,6 +484,37 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
 
     fun baumVollbild(an: Boolean) = zustand.update { it.copy(baumVollbild = an) }
 
+    private fun bedarf(s: Zustand) = Baumbedarf.fuer(s.baumArt, s.ahnenGenerationen, s.nachkommenGenerationen, s.zeigeGeschwister, s.faecherZweiWege, s.faecherFarbe)
+
+    /** Zustand aendern und den Baum nur dann neu holen, wenn die neue Einstellung andere Daten braucht. */
+    private fun baumEinstellung(aendern: (Zustand) -> Zustand) {
+        val vorher = bedarf(zustand.value)
+        zustand.update(aendern)
+        val s = zustand.value
+        val jetzt = bedarf(s)
+        // Farbdaten, die schon da sind, bleiben gueltig; nachgeholt werden sie nur, wenn ein Farbschema sie braucht
+        val andereDaten = jetzt.copy(farbdaten = false) != vorher.copy(farbdaten = false)
+        if (andereDaten || (jetzt.farbdaten && s.faecherWerte == null)) s.wurzel?.let(::baumLaden)
+    }
+
+    /** Diagrammart waehlen; gemerkt und beim naechsten Start wieder da. */
+    fun baumArt(art: BaumArt) {
+        ablage.putString(K_BAUMART, art.name)
+        baumEinstellung { it.copy(baumArt = art) }
+    }
+
+    /** Farbschema des Faechers; nicht gemerkt (wie in Gramps Web, views/GrampsjsViewTree.js:343-349). */
+    fun faecherFarbe(farbe: FaecherFarbe) = baumEinstellung { it.copy(faecherFarbe = farbe) }
+
+    /** 2-Wege-Faecher: Partner und Kinder unter der Mittelperson; gemerkt. */
+    fun faecherZweiWege(an: Boolean) {
+        ablage.putBoolean(K_ZWEIWEGE, an)
+        baumEinstellung { it.copy(faecherZweiWege = an, faecherFamilie = 0) }
+    }
+
+    /** 2-Wege-Faecher: welche Partnerfamilie der Mittelperson unten steht. */
+    fun faecherFamilie(index: Int) = zustand.update { it.copy(faecherFamilie = index) }
+
     /** Vorfahren 2 bis 6, Nachkommen 0 (nur das Paar) bis 4; gemerkt. */
     fun generationen(ahnen: Int? = null, nachkommen: Int? = null) {
         ahnen?.let { ablage.putString(K_AHNEN, it.toString()) }
@@ -524,7 +568,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
                 val tafel = bau.ahnentafel(wurzel, vorfahrenRoh)
                 zustand.update { if (it.wurzel == wurzel) it.copy(ahnentafel = tafel) else it }
                 val s = zustand.value
-                if (s.zeigeGeschwister) {
+                if (bedarf(s).geschwister) {
                     val geschwister = geschwisterLaden(tafel, vorfahrenRoh, s.zeigeCousins)
                     zustand.update { if (it.wurzel == wurzel) it.copy(geschwister = geschwister) else it }
                 }
@@ -1322,6 +1366,8 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
         private const val K_NURLEBENDE = "jahrestageNurLebende"
         private const val K_AHNEN = "ahnenGenerationen"
         private const val K_NACHKOMMEN = "nachkommenGenerationen"
+        private const val K_BAUMART = "baumArt"
+        private const val K_ZWEIWEGE = "faecherZweiWege"
         const val K_ERINNERUNG = "erinnerung"
     }
 }

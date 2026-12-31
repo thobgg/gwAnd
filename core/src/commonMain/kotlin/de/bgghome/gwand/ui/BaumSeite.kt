@@ -38,9 +38,15 @@ import de.bgghome.webtrees.nativ.res.tree_show_cousin_spouses
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import de.bgghome.gwand.daten.BaumArt
+import de.bgghome.gwand.daten.Baumbedarf
+import de.bgghome.gwand.res.tree_ancestors
+import de.bgghome.gwand.res.tree_descendants
+import de.bgghome.gwand.res.tree_kind
+import de.bgghome.gwand.res.fan_two_way
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -60,8 +66,9 @@ import de.bgghome.webtrees.nativ.ui.tree.TreeLayout
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Der Baum: als Sanduhr mit der geteilten Baumansicht (Tipp oeffnet das Profil, langer Druck setzt die Person in die
- * Mitte, die Symbole ueber und unter den Karten laden weitere Generationen) oder als Faecher der Vorfahren.
+ * Der Baum: als Sanduhr, nur Vorfahren oder nur Nachkommen mit der geteilten Baumansicht (Tipp oeffnet das Profil, langer
+ * Druck setzt die Person in die Mitte, die Symbole ueber und unter den Karten laden weitere Generationen) oder als Faecher.
+ * Was je Art geladen wird, steht in [Baumbedarf]: so bleibt die jeweils andere Haelfte leer.
  */
 @Composable
 fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt: Boolean, flach: Boolean = false) {
@@ -93,7 +100,7 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
                 androidx.compose.material3.Button(onClick = { s.wurzel?.let(viewModel::baumLaden) }) { Text(stringResource(Res.string.action_retry)) }
             }
         } else if (s.baumArt == BaumArt.Faecher) {
-            s.ahnentafel?.let { FaecherAnsicht(it, onPerson = { p -> viewModel.profilOeffnen(p.xref) }) }
+            FaecherAnsicht(s, viewModel, kompakt)
         } else {
             FamilyTreeView(
                 layout = layout,
@@ -114,17 +121,78 @@ fun BaumSeite(s: Zustand, viewModel: GwViewModel, ansicht: BaumAnsicht, kompakt:
                 feste = remember(s.jahrestage) { de.bgghome.gwand.daten.Jahrestage.fuerBaum(s.jahrestage, java.time.LocalDate.now()) },
             )
         }
-        val arten = listOf(BaumArt.Sanduhr to Res.string.tree_hourglass, BaumArt.Faecher to Res.string.tree_fan)
         // Unten links, neben den runden Knoepfen der Baumansicht: oben wuerde er Karten verdecken
-        SingleChoiceSegmentedButtonRow(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (flach) 8.dp else 20.dp).width(220.dp)) {
-            arten.forEachIndexed { i, (art, text) ->
-                SegmentedButton(selected = s.baumArt == art, onClick = { viewModel.baumArt(art) }, shape = SegmentedButtonDefaults.itemShape(i, arten.size)) {
-                    Text(stringResource(text), maxLines = 1)
-                }
+        Artwahl(s.baumArt, viewModel::baumArt, Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = if (flach) 8.dp else 20.dp))
+    }
+}
+}
+
+/** Name einer Diagrammart. */
+internal fun BaumArt.text(): org.jetbrains.compose.resources.StringResource = when (this) {
+    BaumArt.Sanduhr -> Res.string.tree_hourglass
+    BaumArt.Vorfahren -> Res.string.tree_ancestors
+    BaumArt.Nachkommen -> Res.string.tree_descendants
+    BaumArt.Faecher -> Res.string.tree_fan
+}
+
+/**
+ * Diagrammart waehlen: ein Knopf mit Symbol und Namen der gewaehlten Art, darunter das Menue aller Arten. Ein Menue statt
+ * nebeneinander liegender Knoepfe, damit auch sechs Arten am schmalen Handy Platz haben (Gramps Web: Reiter,
+ * views/GrampsjsViewTree.js:530-555).
+ */
+@Composable
+private fun Artwahl(gewaehlt: BaumArt, waehlen: (BaumArt) -> Unit, modifier: Modifier = Modifier) {
+    var offen by remember { mutableStateOf(false) }
+    val titel = stringResource(Res.string.tree_kind)
+    Box(modifier) {
+        androidx.compose.material3.FilledTonalButton(onClick = { offen = true },
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 6.dp),
+            modifier = Modifier.semantics { contentDescription = titel }) {
+            ArtSymbol(gewaehlt)
+            Text(stringResource(gewaehlt.text()), Modifier.padding(start = 8.dp), maxLines = 1)
+            Icon(Icons.Default.ArrowDropDown, null)
+        }
+        DropdownMenu(offen, onDismissRequest = { offen = false }) {
+            Ueberschrift(titel)
+            BaumArt.entries.forEach { art ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(art.text())) },
+                    leadingIcon = { ArtSymbol(art) },
+                    trailingIcon = { RadioButton(gewaehlt == art, onClick = null) },
+                    onClick = { offen = false; if (art != gewaehlt) waehlen(art) },
+                )
             }
         }
     }
 }
+
+/** Kleines Sinnbild der Diagrammart: Punkte fuer Personen, Linien fuer die Abstammung, Halbringe fuer den Faecher. */
+@Composable
+private fun ArtSymbol(art: BaumArt) {
+    val farbe = androidx.compose.material3.LocalContentColor.current
+    androidx.compose.foundation.Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val strich = w * 0.08f
+        fun punkt(x: Float, y: Float) = drawCircle(farbe, w * 0.11f, androidx.compose.ui.geometry.Offset(w * x, w * y))
+        fun linie(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(farbe, androidx.compose.ui.geometry.Offset(w * x1, w * y1), androidx.compose.ui.geometry.Offset(w * x2, w * y2), strich)
+        // Die Mitte, dazu zwei Personen darueber und/oder darunter
+        fun oben() { linie(0.5f, 0.5f, 0.2f, 0.12f); linie(0.5f, 0.5f, 0.8f, 0.12f); punkt(0.2f, 0.12f); punkt(0.8f, 0.12f) }
+        fun unten() { linie(0.5f, 0.5f, 0.2f, 0.88f); linie(0.5f, 0.5f, 0.8f, 0.88f); punkt(0.2f, 0.88f); punkt(0.8f, 0.88f) }
+        when (art) {
+            BaumArt.Sanduhr -> { oben(); unten(); punkt(0.5f, 0.5f) }
+            BaumArt.Vorfahren -> { oben(); linie(0.5f, 0.5f, 0.5f, 0.88f); punkt(0.5f, 0.88f) }
+            BaumArt.Nachkommen -> { unten(); linie(0.5f, 0.5f, 0.5f, 0.12f); punkt(0.5f, 0.12f) }
+            BaumArt.Faecher -> {
+                val mitte = androidx.compose.ui.geometry.Offset(w * 0.5f, w * 0.8f)
+                drawCircle(farbe, w * 0.11f, mitte)
+                listOf(0.26f, 0.44f).forEach { r ->
+                    drawArc(farbe, 180f, 180f, false, androidx.compose.ui.geometry.Offset(mitte.x - w * r, mitte.y - w * r),
+                        androidx.compose.ui.geometry.Size(2 * w * r, 2 * w * r), style = androidx.compose.ui.graphics.drawscope.Stroke(strich))
+                }
+            }
+        }
+    }
 }
 
 /** Hinweis statt leerer Flaeche, wenn noch keine Startperson feststeht; der Knopf fuehrt zur Personensuche. */
@@ -179,29 +247,37 @@ private fun BaumZurueck(s: Zustand, viewModel: GwViewModel) {
 private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
                          textFarbe: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
     var offen by remember { mutableStateOf(false) }
+    // Je Art nur die Regler, die sie hat: Vorfahrenbaum und Faecher nur Vorfahren, Nachkommenbaum nur Nachkommen (mindestens 1)
+    val nurNachkommen = s.baumArt == BaumArt.Nachkommen
+    val mitNachkommen = s.baumArt == BaumArt.Sanduhr || nurNachkommen
+    val nachkommenGewaehlt = if (nurNachkommen) maxOf(Baumbedarf.NACHKOMMEN_MIN, s.nachkommenGenerationen) else s.nachkommenGenerationen
     Box {
         TextButton(onClick = { offen = true },
             colors = if (textFarbe == androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.material3.ButtonDefaults.textButtonColors()
             else androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = textFarbe)) {
-            Text(if (kurz) "${s.ahnenGenerationen}" else generationenText(s.ahnenGenerationen), maxLines = 1, softWrap = false)
+            // Der Nachkommenbaum hat keine Vorfahren: dort steht die Zahl seiner Generationen
+            val zahl = if (nurNachkommen) nachkommenGewaehlt else s.ahnenGenerationen
+            Text(if (kurz) "$zahl" else generationenText(zahl), maxLines = 1, softWrap = false)
             Icon(Icons.Default.ArrowDropDown, null)
         }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
-            Ueberschrift(stringResource(WRes.string.tree_ancestors_head))
-            (2..6).forEach { n ->
-                DropdownMenuItem(
-                    text = { Text(generationenText(n)) },
-                    leadingIcon = { RadioButton(s.ahnenGenerationen == n, onClick = null) },
-                    onClick = { offen = false; viewModel.generationen(ahnen = n) },
-                )
+            if (!nurNachkommen) {
+                Ueberschrift(stringResource(WRes.string.tree_ancestors_head))
+                (2..6).forEach { n ->
+                    DropdownMenuItem(
+                        text = { Text(generationenText(n)) },
+                        leadingIcon = { RadioButton(s.ahnenGenerationen == n, onClick = null) },
+                        onClick = { offen = false; viewModel.generationen(ahnen = n) },
+                    )
+                }
             }
-            if (s.baumArt == BaumArt.Sanduhr) {
-                HorizontalDivider()
+            if (mitNachkommen) {
+                if (!nurNachkommen) HorizontalDivider()
                 Ueberschrift(stringResource(WRes.string.tree_descendants_head))
-                (0..4).forEach { n ->
+                ((if (nurNachkommen) Baumbedarf.NACHKOMMEN_MIN else 0)..4).forEach { n ->
                     DropdownMenuItem(
                         text = { Text(if (n == 0) stringResource(WRes.string.tree_descendants_none) else generationenText(n)) },
-                        leadingIcon = { RadioButton(s.nachkommenGenerationen == n, onClick = null) },
+                        leadingIcon = { RadioButton(nachkommenGewaehlt == n, onClick = null) },
                         onClick = { offen = false; viewModel.generationen(nachkommen = n) },
                     )
                 }
@@ -214,13 +290,23 @@ private fun Generationen(s: Zustand, viewModel: GwViewModel, kurz: Boolean,
 private fun Ueberschrift(text: String) = Text(text, Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-/** Zahnrad: Geschwister, Cousins und deren Partner. */
+/** Zahnrad: in der Sanduhr Geschwister, Cousins und deren Partner, im Faecher der 2-Wege-Faecher; sonst gibt es nichts einzustellen. */
 @Composable
 private fun Baumansicht(s: Zustand, viewModel: GwViewModel) {
+    if (s.baumArt == BaumArt.Vorfahren || s.baumArt == BaumArt.Nachkommen) return
     var offen by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { offen = true }) { Icon(Icons.Default.Settings, stringResource(WRes.string.tree_settings)) }
         DropdownMenu(offen, onDismissRequest = { offen = false }) {
+            if (s.baumArt == BaumArt.Faecher) {
+                // In Gramps Web die Einstellung "Fan chart type" (views/treeChartDefinitions.js:454-465)
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.fan_two_way)) },
+                    leadingIcon = { Checkbox(s.faecherZweiWege, onCheckedChange = null) },
+                    onClick = { offen = false; viewModel.faecherZweiWege(!s.faecherZweiWege) },
+                )
+                return@DropdownMenu
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.setting_siblings)) },
                 leadingIcon = { Checkbox(s.zeigeGeschwister, onCheckedChange = null) },

@@ -304,4 +304,22 @@
     <string name="ext_registration">Registration required</string>
     <string name="ext_subscription">Subscription required</string>
     <string name="col_id">ID</string>
+    <string name="tree_ancestors">Ancestors</string>
+    <string name="tree_descendants">Descendants</string>
+    <string name="tree_kind">Chart type</string>
+    <string name="fan_color">Color by</string>
+    <string name="fan_color_default">Default</string>
+    <string name="fan_color_events">Number of events</string>
+    <string name="fan_color_notes">Number of notes</string>
+    <string name="fan_color_birth">Birth year</string>
+    <string name="fan_color_death">Death year</string>
+    <string name="fan_color_age">Age</string>
+    <string name="fan_color_surname">Surname</string>
+    <string name="fan_color_religion">Religion</string>
+    <string name="fan_color_paths">Ancestor frequency</string>
+    <string name="fan_other">Other</string>
+    <string name="fan_two_way">2-way fan chart</string>
+    <string name="fan_unknown">Unknown</string>
+    <string name="fan_family_n">Family %1$d of %2$d</string>
+    <string name="fan_children_n">Children (%1$d)</string>
 </resources>

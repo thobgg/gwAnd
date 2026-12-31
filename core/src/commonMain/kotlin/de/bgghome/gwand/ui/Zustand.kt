@@ -1,5 +1,6 @@
 package de.bgghome.gwand.ui
 
+import de.bgghome.gwand.daten.BaumArt
 import de.bgghome.gwand.api.Archiv
 import de.bgghome.gwand.api.Benutzer
 import de.bgghome.gwand.api.GrampsPerson
@@ -33,9 +34,6 @@ data class Suchansicht(
     val laedt: Boolean = false,
     val gesucht: Boolean = false,
 )
-
-/** Darstellung des Baums: Sanduhr (Vorfahren und Nachkommen) oder Faecher (Vorfahren im Halbkreis). */
-enum class BaumArt { Sanduhr, Faecher }
 
 /** Ein DNA-Treffer fuer die Anzeige: die andere Person (null = nicht lesbar), die Daten, die gemeinsamen Vorfahren. */
 data class DnaEintrag(val person: Person?, val treffer: de.bgghome.gwand.api.DnaTreffer, val vorfahren: List<Person> = emptyList())
@@ -141,6 +139,12 @@ data class Zustand(
     val nachkommen: DescendantNode? = null,
     val geschwister: Map<String, List<Sibling>> = emptyMap(),
     val baumArt: BaumArt = BaumArt.Sanduhr,
+    /** Faecher: Farbschema (nicht gemerkt, wie in Gramps Web), 2-Wege-Faecher (gemerkt), gezeigte Partnerfamilie. */
+    val faecherFarbe: de.bgghome.gwand.daten.FaecherFarbe = de.bgghome.gwand.daten.FaecherFarbe.Standard,
+    val faecherZweiWege: Boolean = false,
+    val faecherFamilie: Int = 0,
+    /** Werte der Farbschemata je Handle; null = mit diesem Baum nicht abgefragt. */
+    val faecherWerte: Map<String, de.bgghome.gwand.daten.FaecherWerte>? = null,
     /** Kein Netz: die App zeigt den zuletzt geladenen Stand. */
     val offline: Boolean = false,
     val chatMoeglich: Boolean = false,

@@ -366,33 +366,39 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         holen("/people/$handle", GrampsPerson.serializer(), mapOf("profile" to "all", "extend" to "all", "locale" to sprache))
 
     /** Vorfahren samt Mittelperson ueber [generationen] Generationen, jede mit ihrer Elternfamilie. */
-    suspend fun vorfahren(grampsId: String, generationen: Int): List<GrampsPerson> = holen(
+    // Mit [farbdaten] (Faecher mit Farbschema) kommen wie in Gramps Web (views/treeChartDefinitions.js:53) die Ereignisse
+    // dazu und die Felder aus [FARB_FELDER]; Mobile Access kennt `extend` als Liste und `keys` ebenso.
+    suspend fun vorfahren(grampsId: String, generationen: Int, farbdaten: Boolean = false): List<GrampsPerson> = holen(
         "/people/", ListSerializer(GrampsPerson.serializer()), mapOf(
             "rules" to regel("IsLessThanNthGenerationAncestorOf", grampsId, "${generationen + 1}"),
-            "profile" to "self", "extend" to "primary_parent_family", "keys" to "$LISTE_FELDER,extended", "locale" to sprache,
+            "profile" to "self", "extend" to erweitern("primary_parent_family", farbdaten), "keys" to felder(farbdaten), "locale" to sprache,
         ),
     )
 
+    private fun erweitern(grund: String, farbdaten: Boolean) = if (farbdaten) "$grund,event_ref_list" else grund
+    private fun felder(farbdaten: Boolean) = if (farbdaten) "$LISTE_FELDER,extended,$FARB_FELDER" else "$LISTE_FELDER,extended"
+
     /** Nachkommen ohne die Mittelperson ueber [generationen] Generationen, jede mit ihren Partnerfamilien. */
     // Anders als bei den Vorfahren zaehlt die Regel die Person selbst nicht mit: N=1 sind die Kinder.
-    suspend fun nachkommen(grampsId: String, generationen: Int): List<GrampsPerson> = if (generationen <= 0) emptyList() else holen(
+    suspend fun nachkommen(grampsId: String, generationen: Int, farbdaten: Boolean = false): List<GrampsPerson> = if (generationen <= 0) emptyList() else holen(
         "/people/", ListSerializer(GrampsPerson.serializer()), mapOf(
             "rules" to regel("IsLessThanNthGenerationDescendantOf", grampsId, "$generationen"),
-            "profile" to "self", "extend" to "family_list", "keys" to "$LISTE_FELDER,extended", "locale" to sprache,
+            "profile" to "self", "extend" to erweitern("family_list", farbdaten), "keys" to felder(farbdaten), "locale" to sprache,
         ),
     )
 
     /** Mehrere Personen nach Handle in einer Abfrage (Abfragesprache von Gramps Web). */
-    suspend fun personenNachHandle(handles: Collection<String>, mitFamilien: Boolean = false): List<GrampsPerson> {
+    suspend fun personenNachHandle(handles: Collection<String>, mitFamilien: Boolean = false, farbdaten: Boolean = false): List<GrampsPerson> {
         if (handles.isEmpty()) return emptyList()
         val ergebnis = mutableListOf<GrampsPerson>()
         for (teil in handles.distinct().chunked(40)) {
             val p = mutableMapOf(
                 nachHandles(teil),
-                "profile" to "self", "keys" to if (mitFamilien) "$LISTE_FELDER,extended" else LISTE_FELDER, "locale" to sprache,
+                "profile" to "self", "keys" to if (mitFamilien || farbdaten) felder(farbdaten) else LISTE_FELDER, "locale" to sprache,
                 "pagesize" to "${teil.size}",
             )
-            if (mitFamilien) p["extend"] = "family_list"
+            listOfNotNull("family_list".takeIf { mitFamilien }, "event_ref_list".takeIf { farbdaten }).takeIf { it.isNotEmpty() }
+                ?.let { p["extend"] = it.joinToString(",") }
             ergebnis += holen("/people/", ListSerializer(GrampsPerson.serializer()), p)
         }
         return ergebnis
@@ -859,6 +865,8 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         private const val KEIN_TOKEN = "X-Gwand-Ohne-Token"
         private val JSON_TYP = "application/json".toMediaType()
         const val LISTE_FELDER = "handle,gramps_id,gender,private,media_list,parent_family_list,family_list,change,profile"
+        /** Was die Farbschemata des Faechers ueber die Liste hinaus lesen (Gramps Web, charts/FanChart.js:23-88). */
+        const val FARB_FELDER = "event_ref_list,note_list,birth_ref_index,death_ref_index,primary_name,alternate_names"
 
         /** Eine einzelne Filterregel als `rules`-Parameter. */
         /**

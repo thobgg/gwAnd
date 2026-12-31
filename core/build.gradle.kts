@@ -56,4 +56,6 @@ android {
 // Tests lesen die Musterantworten aus testdaten/ (Falkenrath); der Live-Test laeuft nur mit Passwortdatei.
 tasks.withType<Test>().configureEach {
     systemProperty("gwand.testdaten", rootProject.file("testdaten").absolutePath)
+    // Mit -Pgwand.bilder=<Ordner> legen die Bildtests ihre Bilder dort ab (zum Ansehen); sonst pruefen sie nur.
+    (project.findProperty("gwand.bilder") as String?)?.let { systemProperty("gwand.bilder", it) }
 }
