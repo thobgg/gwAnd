@@ -16,7 +16,7 @@ Kein offizielles Projekt von Gramps oder Gramps Web.
 
 ## Funktionen
 
-- **Baum:** Sanduhr mit Vorfahren, Partnern und Nachkommen, frei verschieben und zoomen; Fächerdiagramm über mehrere Generationen. Generationen wählbar, Vollbild, zurück zur vorigen Mittelperson. Verwandte direkt über das „+“ an der Karte anlegen.
+- **Baum:** sechs Diagrammarten wie in Gramps Web: Sanduhr, Vorfahren, Nachkommen, Fächer mit Farbschemata, Lebensspannen auf einer Zeitachse und das Beziehungsdiagramm mit der Verbindung zwischen zwei Personen. Frei verschieben und zoomen, Generationen wählbar, Vollbild, zurück zur vorigen Mittelperson. Verwandte direkt über das „+“ an der Karte anlegen.
 - **Profil:** Zeitleiste mit Heirat und Geburten der Kinder, Familie, Fotos, Quellen, Beziehungen, Karte der Lebensstationen.
 - **Suche** über alle Personen und über den ganzen Baum (Familien, Ereignisse, Orte, Quellen, Notizen, Medien). Listen für Orte, Quellen, Archive, Ereignisse, Familien, Notizen und die letzten Änderungen, am Tablet als Tabellen.
 - **Bearbeiten:** Personen, Ereignisse, Familienereignisse, Eltern, Partner, Kinder, Zitate und Beziehungen. Hat jemand anderes denselben Datensatz inzwischen geändert, merkt die App das.
@@ -38,6 +38,10 @@ Die App beachtet die Rolle des Kontos (Gast bis Besitzer).
 </p>
 
 Die Bilder zeigen den erfundenen Demo-Baum „Falkenrath“ aus `testdaten/`.
+
+## Neu in Version 1.9
+
+Diagramme wie in Gramps Web: Im Baum wählt ein Menü zwischen Sanduhr, Vorfahren, Nachkommen, Fächer, Lebensspannen und Beziehung; die gewählte Art bleibt gemerkt. Der Fächer lässt sich zoomen und verschieben, färbt nach Ereignissen, Notizen, Geburts- oder Sterbejahr, Alter, Nachname, Religion oder Häufigkeit der Vorfahren und zeigt als 2-Wege-Fächer auch Partner und Kinder. Lebensspannen zeigen je Vorfahr einen Balken auf gemeinsamer Zeitachse mit Heirat, Geburt eines Kindes und Tod. Das Beziehungsdiagramm zeigt alle Personen bis zum gewählten Trennungsgrad um die Mittelperson; „Verbindung zu …“ zeigt die Personen zwischen ihr und einer zweiten Person, ab Gramps Web API 3.27 auch über Ehen und mit dem Schalter „Nur Blutsverwandte“. Die Anordnung des Beziehungsdiagramms ist eine eigene und weicht von Gramps Web ab. Mit Gramps Desktop gibt es das Beziehungsdiagramm ab Mobile Access 0.7.0; eine Verbindung findet es dort nur zwischen Blutsverwandten. Neu mit Gramps Desktop ab Mobile Access 0.7.0: Die Startseite zeigt die Liste „Schau dir das an“, die man im Gramplet füllt; geholt wird sie beim Start und bei „Neu laden“, eine Benachrichtigung gibt es nicht.
 
 ## Neu in Version 1.8
 

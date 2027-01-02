@@ -16,7 +16,7 @@ Not an official Gramps or Gramps Web project.
 
 ## Features
 
-- **Tree:** hourglass chart with ancestors, partners and descendants, pan and zoom freely; fan chart across several generations. Choose the number of generations, full screen, back to the previous centre person. Add relatives right from the "+" on a card.
+- **Tree:** six chart types as in Gramps Web: hourglass, ancestors, descendants, fan chart with colour schemes, lifespans on a time axis, and the relationship chart with the connection between two people. Pan and zoom freely, choose the number of generations, full screen, back to the previous centre person. Add relatives right from the "+" on a card.
 - **Profile:** timeline including marriage and births of children, family, photos, sources, associations, map of places.
 - **Search** across all people and across the whole tree (families, events, places, sources, notes, media). Lists of places, sources, repositories, events, families, notes and recent changes, shown as tables on tablets.
 - **Editing:** people, events, family events, parents, partners, children, citations and associations. If someone else has changed the same record in the meantime, the app notices.
@@ -38,6 +38,10 @@ The app respects the account's role (guest to owner).
 </p>
 
 The screenshots show the fictional demo tree "Falkenrath" from `testdaten/` (German UI).
+
+## New in version 1.9
+
+Charts as in Gramps Web: in the tree, a menu switches between hourglass, ancestors, descendants, fan, lifespans and relationship; the chosen type is remembered. The fan chart can be zoomed and panned, colours by events, notes, year of birth or death, age, surname, religion or how often an ancestor occurs, and as a two-way fan also shows partners and children. Lifespans show one bar per ancestor on a shared time axis with marriage, birth of a child and death. The relationship chart shows everyone up to the chosen degree of separation around the centre person; “Connection to …” shows the people between that person and a second one, from Gramps Web API 3.27 also across marriages and with the switch “Blood relatives only”. The layout of the relationship chart is gwAnd’s own and differs from Gramps Web. With Gramps Desktop the relationship chart needs Mobile Access 0.7.0; there it finds a connection between blood relatives only. New with Gramps Desktop from Mobile Access 0.7.0: the home page shows the list “Look at this” that you fill in the Gramplet; it is fetched at start and on “Reload”, there is no notification.
 
 ## New in version 1.8
 

@@ -2,7 +2,7 @@ gwAnd ist eine native Android-App für Gramps Web, die freie Genealogie-Software
 
 Funktionen:
 
-* Baum: Sanduhr mit Vorfahren, Partnern und Nachkommen, frei verschieben und zoomen; dazu das Fächerdiagramm über mehrere Generationen. Jede Person mit einem Tipp in den Mittelpunkt holen, Verwandte direkt über das „+“ an der Karte anlegen
+* Baum: Sanduhr mit Vorfahren, Partnern und Nachkommen, frei verschieben und zoomen; dazu Vorfahren, Nachkommen, Fächer mit Farbschemata, Lebensspannen und das Beziehungsdiagramm wie in Gramps Web. Jede Person mit einem Tipp in den Mittelpunkt holen, Verwandte direkt über das „+“ an der Karte anlegen
 * Profil: das Leben als Zeitleiste mit Heirat und Geburten der Kinder, Familie, Fotos, Quellen, Beziehungen und eine Karte der Lebensstationen
 * Suche über alle Personen, dazu Orte, Quellen, Archive und die letzten Änderungen
 * Bearbeiten: Personen, Ereignisse, Familienereignisse, Eltern, Partner und Kinder anlegen und ändern; Zitate und Beziehungen hinzufügen. Hat jemand anderes denselben Datensatz inzwischen geändert, merkt die App das

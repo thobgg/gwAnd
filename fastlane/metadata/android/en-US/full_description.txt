@@ -2,7 +2,7 @@ gwAnd is a native Android app for Gramps Web, the free web-based genealogy softw
 
 Features:
 
-* Tree: hourglass chart with ancestors, partners and descendants, pan and zoom freely; plus a fan chart across several generations. Bring any person to the centre with one tap, add relatives right from the "+" on a card
+* Tree: hourglass chart with ancestors, partners and descendants, pan and zoom freely; plus ancestors, descendants, fan chart with colour schemes, lifespans and the relationship chart as in Gramps Web. Bring any person to the centre with one tap, add relatives right from the "+" on a card
 * Profile: the life as a timeline including marriage and births of children, family, photos, sources, associations and a map of places in the person's life
 * Search across all people, plus places, sources, repositories and recent changes
 * Editing: create and change people, events, family events, parents, partners and children; add citations and associations. If someone else has changed the same record in the meantime, the app notices

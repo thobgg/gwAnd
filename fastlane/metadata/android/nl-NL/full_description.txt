@@ -2,7 +2,7 @@ gwAnd is een native Android-app voor Gramps Web, de vrije genealogiesoftware voo
 
 Functies:
 
-* Boom: zandloper met voorouders, partners en nakomelingen, vrij verschuiven en zoomen; daarnaast een waaierdiagram over meerdere generaties. Met één tik een persoon in het midden zetten, familieleden direct via de „+” op een kaart toevoegen
+* Boom: zandloper met voorouders, partners en nakomelingen, vrij verschuiven en zoomen; daarnaast voorouders, nakomelingen, waaier met kleurenschema’s, levensduren en het relatiediagram zoals in Gramps Web. Met één tik een persoon in het midden zetten, familieleden direct via de „+” op een kaart toevoegen
 * Profiel: het leven als tijdlijn met huwelijk en geboorten van de kinderen, gezin, foto's, bronnen, relaties en een kaart van de levensplekken
 * Zoeken in alle personen, plus plaatsen, bronnen, archieven en recente wijzigingen
 * Bewerken: personen, gebeurtenissen, gezinsgebeurtenissen, ouders, partners en kinderen aanmaken en wijzigen; citaten en relaties toevoegen. Heeft iemand anders hetzelfde record intussen gewijzigd, dan merkt de app dat
