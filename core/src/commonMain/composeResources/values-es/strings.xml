@@ -171,6 +171,7 @@
     <string name="association_hint">p. ej. padrino, testigo</string>
     <string name="saved">Guardado</string>
     <string name="proposal_sent">Enviado a Gramps Desktop como propuesta. Allí solo se guarda tras «Aceptar».</string>
+    <string name="photo_too_large">La imagen supera los %1$d MB y no se puede reducir en este dispositivo. No se ha enviado nada.</string>
     <string name="conflict_reloaded">Otra persona lo cambió mientras tanto. Recargado: no se sobrescribió nada.</string>
     <string name="photo_description">Pie de foto</string>
     <string name="photo_primary">Foto principal de la persona</string>

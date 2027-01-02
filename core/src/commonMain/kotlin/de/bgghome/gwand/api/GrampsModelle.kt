@@ -47,6 +47,8 @@ data class Serverangabe(
     @SerialName("task_queue") val aufgabenWarteschlange: Boolean = false,
     val chat: Boolean = false,
     val ocr: Boolean = false,
+    /** Nur Mobile Access mit "media_upload": groesste Bilddatei in Bytes, die es annimmt (0 = nicht gemeldet). */
+    @SerialName("max_upload") val maxUpload: Long = 0,
 )
 
 @Serializable

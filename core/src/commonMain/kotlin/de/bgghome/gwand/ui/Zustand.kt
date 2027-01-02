@@ -207,6 +207,8 @@ data class Zustand(
     val nachschlagbar: Boolean = true,
     /** `server.features` von Mobile Access; mit Gramps Web ohne Bedeutung. */
     val faehigkeiten: Set<String> = emptySet(),
+    /** Groesste Bilddatei in Bytes, die der Server annimmt (Mobile Access meldet sie, sonst 4 MiB). */
+    val fotoGrenze: Long = de.bgghome.gwand.api.GwClient.FOTO_GRENZE,
     /** Blogbeitraege (Quellen mit Tag „Blog"), neueste zuerst; leer ohne Beitraege oder mit Desktop ohne "blog". */
     val blog: List<de.bgghome.gwand.api.Quelle> = emptyList(),
     /** Detailseite (Beitrag, Quelle …), aus der ein Profil geoeffnet wurde; „Zurueck" aus dem Profil kehrt dorthin zurueck. */

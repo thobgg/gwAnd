@@ -33,6 +33,7 @@ import de.bgghome.gwand.res.oidc_account_not_active
 import de.bgghome.gwand.res.oidc_expired
 import de.bgghome.gwand.res.oidc_failed
 import de.bgghome.gwand.res.error_cleartext
+import de.bgghome.gwand.res.photo_too_large
 import de.bgghome.gwand.res.error_expired
 import de.bgghome.gwand.res.error_home_unreachable
 import de.bgghome.gwand.res.error_login
@@ -297,7 +298,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, blutFilter = client.mitVerbindungsregel, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, blutFilter = client.mitVerbindungsregel, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten, fotoGrenze = client.fotoGrenze,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )
@@ -1439,6 +1440,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
     private suspend fun text(e: Exception): String = when (e) {
         is AnmeldungAbgelaufen -> getString(Res.string.error_expired)
         is KlartextAusserhalb -> getString(Res.string.error_cleartext)
+        is de.bgghome.gwand.api.FotoZuGross -> getString(Res.string.photo_too_large, (e.grenze / (1024 * 1024)).toInt())
         is ApiFehler -> getString(Res.string.error_api, e.status, e.text)
         is UnerwarteteAntwort -> getString(Res.string.error_unexpected, client.basisUrl)
         is IOException ->

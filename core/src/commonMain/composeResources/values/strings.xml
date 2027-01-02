@@ -172,6 +172,7 @@
     <string name="association_hint">e.g. godparent, witness</string>
     <string name="saved">Saved</string>
     <string name="proposal_sent">Sent to Gramps Desktop as a proposal. It is saved there only after “Accept”.</string>
+    <string name="photo_too_large">The picture is larger than %1$d MB and cannot be made smaller on this device. Nothing was sent.</string>
     <string name="conflict_reloaded">Someone else changed this meanwhile. Reloaded – nothing was overwritten.</string>
     <string name="photo_description">Caption</string>
     <string name="photo_primary">Main photo of the person</string>

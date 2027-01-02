@@ -171,6 +171,7 @@
     <string name="association_hint">z. B. Pate, Trauzeuge</string>
     <string name="saved">Gespeichert</string>
     <string name="proposal_sent">Als Vorschlag an Gramps Desktop gesendet. Dort wird er erst nach „Übernehmen“ gespeichert.</string>
+    <string name="photo_too_large">Das Bild ist größer als %1$d MB und lässt sich auf diesem Gerät nicht verkleinern. Es wurde nichts gesendet.</string>
     <string name="conflict_reloaded">Inzwischen von jemand anderem geändert. Neu geladen – nichts wurde überschrieben.</string>
     <string name="photo_description">Beschriftung</string>
     <string name="photo_primary">Als Hauptbild der Person</string>

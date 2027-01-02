@@ -29,6 +29,9 @@ import java.util.concurrent.TimeUnit
  */
 class ApiFehler(val status: Int, val text: String, val adresse: String = "", val roh: String = "") : IOException("HTTP $status: $text")
 
+/** Das Bild ist groesser, als der Server annimmt ([grenze] Bytes); es wurde nichts gesendet. */
+class FotoZuGross(val grenze: Long) : IOException("Bild groesser als $grenze Bytes")
+
 /** Die Antwort war erfolgreich, aber kein JSON in der erwarteten Form (leer, HTML-Seite, andere Software unter der Adresse). */
 class UnerwarteteAntwort(val adresse: String, val status: Int, val roh: String, ursache: Throwable) :
     RuntimeException("Unerwartete Antwort von $adresse", ursache)
@@ -297,7 +300,14 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         vorschlaegeAbrufbar = desktopModus && "proposals" in it.server.features
         nachschlagbar = !desktopModus || "lookup" in it.server.features
         faehigkeiten = it.server.features.toSet()
+        fotoGrenze = if (desktopModus && it.server.maxUpload > 0) it.server.maxUpload else FOTO_GRENZE
     }
+
+    /**
+     * Groesste Bilddatei in Bytes: Mobile Access meldet sie in `server.max_upload`; ohne Angabe und mit Gramps Web 4 MiB.
+     * Mobile Access schliesst bei einem groesseren Rumpf die Verbindung, ohne ihn zu lesen - deshalb vorher einhalten.
+     */
+    @Volatile var fotoGrenze: Long = FOTO_GRENZE
 
     /** Was der Server in `server.features` meldet (Mobile Access: "proposals", "lookup", spaeter z. B. "relations"). */
     @Volatile var faehigkeiten: Set<String> = emptySet()
@@ -743,6 +753,23 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
         return b.mapValues { (_, v) -> (v as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content } }
     }
 
+    /**
+     * Foto mit Gramps Desktop (Mobile Access ab "media_upload"): Bild, Person, Beschreibung und Hauptbild in einer
+     * Anfrage an `/api/desktop/media/`. Dort wartet es als Vorschlag, bis der Besitzer es uebernimmt; ein Medien-Handle
+     * gibt es bis dahin nicht. Ergebnis: Kennung des Vorschlags. Die Beschreibung darf hoechstens 500 Zeichen haben.
+     * @throws FotoZuGross wenn das Bild groesser als [fotoGrenze] ist (nichts wird gesendet)
+     */
+    suspend fun desktopFoto(person: String, daten: ByteArray, mime: String, beschreibung: String, hauptbild: Boolean): String {
+        if (daten.size > fotoGrenze) throw FotoZuGross(fotoGrenze)
+        val parameter = buildMap {
+            put("person", person)
+            put("primary", if (hauptbild) "1" else "0")
+            beschreibung.trim().take(DESKTOP_FOTO_TEXT).takeIf { it.isNotEmpty() }?.let { put("desc", it) }
+        }
+        val antwort = senden(Request.Builder().url(url("/desktop/media/", parameter)).post(daten.toRequestBody(mime.toMediaType())).build(), JsonObject.serializer())
+        return (antwort["proposal"] as? JsonPrimitive)?.content.orEmpty()
+    }
+
     /** Bild hochladen; der Server legt dafuer ein Medienobjekt an. Ergebnis: dessen Handle. */
     suspend fun hochladen(daten: ByteArray, mime: String): String {
         val antwort = senden(Request.Builder().url(url("/media/")).post(daten.toRequestBody(mime.toMediaType())).build(), JsonArray.serializer())
@@ -928,6 +955,10 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     }.getOrDefault(text).take(300)
 
     companion object {
+        /** Bilder gehen mit hoechstens 4 MiB hinaus, wenn der Server keine eigene Grenze meldet. */
+        const val FOTO_GRENZE = 4L * 1024 * 1024
+        /** Laengste Beschreibung, die Mobile Access zu einem Foto annimmt. */
+        const val DESKTOP_FOTO_TEXT = 500
         private const val K_BASIS = "basisUrl"
         private const val K_GERAET = "geraetekennung"
         private const val HEIMNETZ_VERBINDEN_SEKUNDEN = 5

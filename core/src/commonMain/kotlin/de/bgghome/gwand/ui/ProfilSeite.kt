@@ -201,7 +201,7 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                 when (p.reiter) {
                     GwViewModel.REITER_LEBENSLAUF -> Lebenslauf(p.zeitleiste, viewModel, s.darfBearbeiten)
                     GwViewModel.REITER_FAMILIE -> Familie(person, p.angehoerige, viewModel, s.darfBearbeiten)
-                    GwViewModel.REITER_FOTOS -> Fotos(person, viewModel, s.darfBearbeiten)
+                    GwViewModel.REITER_FOTOS -> Fotos(person, viewModel, s.darfBearbeiten, s.mitDesktop)
                     GwViewModel.REITER_QUELLEN -> if (s.nachschlagbar) Quellen(p, viewModel) else Leer(Res.string.sources_desktop_missing)
                     GwViewModel.REITER_NOTIZEN -> Notizen(person, viewModel)
                     GwViewModel.REITER_KARTE -> Karte(p.zeitleiste)
@@ -209,7 +209,8 @@ fun ProfilSeite(p: Profil, s: Zustand, viewModel: GwViewModel, eingebettet: Bool
                 val plus: (() -> Unit)? = if (!s.darfBearbeiten) null else when (p.reiter) {
                     GwViewModel.REITER_LEBENSLAUF -> viewModel::neuesEreignis
                     GwViewModel.REITER_FAMILIE -> { { viewModel.verwandterDialog(angezeigt) } }
-                    GwViewModel.REITER_FOTOS -> viewModel::fotoDialog
+                    // Mit Gramps Desktop nur, wenn Mobile Access Fotos annimmt
+                    GwViewModel.REITER_FOTOS -> viewModel::fotoDialog.takeIf { s.kann("media_upload") }
                     GwViewModel.REITER_QUELLEN -> viewModel::zitatDialog.takeIf { !s.mitDesktop }
                     else -> null
                 }
@@ -414,9 +415,19 @@ private fun ZeilenMenue(aktionen: List<Pair<org.jetbrains.compose.resources.Stri
 
 // ── Fotos ────────────────────────────────────────────────────────────
 
+internal enum class FotoAktion { Hauptbild, Gesichter, Text }
+
+/**
+ * Was das Menue eines Fotos im Profil anbietet. Mit Gramps Desktop nichts: Mobile Access lehnt das Umsortieren der
+ * Bilder ab (422) und hat weder Gesichts- noch Texterkennung (501).
+ */
+internal fun fotoAktionen(bild: Boolean, bearbeitbar: Boolean, erstes: Boolean, mitDesktop: Boolean): List<FotoAktion> =
+    if (!bild || mitDesktop) emptyList()
+    else listOfNotNull(FotoAktion.Hauptbild.takeIf { bearbeitbar && !erstes }, FotoAktion.Gesichter, FotoAktion.Text)
+
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun Fotos(person: GrampsPerson, viewModel: GwViewModel, bearbeitbar: Boolean) {
+private fun Fotos(person: GrampsPerson, viewModel: GwViewModel, bearbeitbar: Boolean, mitDesktop: Boolean) {
     val medien = person.extended?.media.orEmpty().associateBy { it.handle }
     val verweise = person.medien.filter { !it.private && medien[it.ref] != null }
     if (verweise.isEmpty()) { Leer(Res.string.none_photos); return }
@@ -427,11 +438,13 @@ private fun Fotos(person: GrampsPerson, viewModel: GwViewModel, bearbeitbar: Boo
             val bild = m?.istBild == true
             BildMitMenue(
                 url = viewModel.bildUrl(v.ref, if (bild) v.rect else null), beschreibung = m?.desc, onClick = { viewModel.profilFotos(i) },
-                aktionen = if (!bild) emptyList() else listOfNotNull(
-                    if (bearbeitbar && i > 0) Res.string.make_primary_photo to { viewModel.alsHauptbild(v.ref) } else null,
-                    Res.string.photo_faces to { viewModel.gesichterOeffnen(v.ref, m?.desc.orEmpty()) },
-                    Res.string.photo_ocr to { viewModel.textErkennen(v.ref, m?.desc.orEmpty()) },
-                ),
+                aktionen = fotoAktionen(bild, bearbeitbar, erstes = i == 0, mitDesktop).map { a ->
+                    when (a) {
+                        FotoAktion.Hauptbild -> Res.string.make_primary_photo to { viewModel.alsHauptbild(v.ref) }
+                        FotoAktion.Gesichter -> Res.string.photo_faces to { viewModel.gesichterOeffnen(v.ref, m?.desc.orEmpty()) }
+                        FotoAktion.Text -> Res.string.photo_ocr to { viewModel.textErkennen(v.ref, m?.desc.orEmpty()) }
+                    }
+                },
                 art = m?.takeIf { !it.istBild }?.let { dateiArt(it) },
                 vorschau = m?.hatVorschau != false,
             )

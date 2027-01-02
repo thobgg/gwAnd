@@ -189,6 +189,8 @@ class Bearbeiten(private val client: GwClient) {
 
     /** Bild hochladen, beschriften und an die Person haengen; mit [hauptbild] als erstes Bild. Ergebnis: Medien-Handle. */
     suspend fun fotoHinzu(person: String, daten: ByteArray, mime: String, beschreibung: String, hauptbild: Boolean): String {
+        // Gramps Desktop: ein Schritt, das Foto wartet dort als Vorschlag (kein Medien-Handle, keine Ruecknahme noetig)
+        if (client.desktopModus) { client.desktopFoto(person, daten, mime, beschreibung, hauptbild); return "" }
         val m = client.hochladen(daten, mime)
         mitRuecknahme(listOf("media" to m)) {
             if (beschreibung.isNotBlank()) client.aendern("media", m) { Schreibhilfe.beschreibung(it, beschreibung) }

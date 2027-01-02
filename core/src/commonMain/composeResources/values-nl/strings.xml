@@ -171,6 +171,7 @@
     <string name="association_hint">bijv. peter, getuige</string>
     <string name="saved">Opgeslagen</string>
     <string name="proposal_sent">Als voorstel naar Gramps Desktop gestuurd. Het wordt daar pas na ‘Overnemen’ opgeslagen.</string>
+    <string name="photo_too_large">De afbeelding is groter dan %1$d MB en kan op dit apparaat niet worden verkleind. Er is niets verzonden.</string>
     <string name="conflict_reloaded">Iemand anders heeft dit intussen gewijzigd. Opnieuw geladen – er is niets overschreven.</string>
     <string name="photo_description">Bijschrift</string>
     <string name="photo_primary">Hoofdfoto van de persoon</string>

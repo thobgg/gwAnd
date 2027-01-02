@@ -483,8 +483,8 @@ private fun FotoFormular(d: Dialog.FotoDialog, s: Zustand, viewModel: GwViewMode
     val quellen = rememberPhotoSources { foto ->
         name = foto.name
         scope.launch {
-            // Verkleinern auf hoechstens 2560 Pixel und 4 MB, sonst unveraendert
-            daten = withContext(Dispatchers.IO) { foto.prepareJpeg(4L * 1024 * 1024) ?: runCatching { foto.readBytes() }.getOrNull() }
+            // Verkleinern auf hoechstens 2560 Pixel und die Grenze des Servers (4 MiB, Mobile Access meldet seine), sonst unveraendert
+            daten = withContext(Dispatchers.IO) { foto.prepareJpeg(s.fotoGrenze) ?: runCatching { foto.readBytes() }.getOrNull() }
         }
     }
     Formular(Res.string.add_photo, s, viewModel, speichernAktiv = daten != null,

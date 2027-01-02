@@ -171,6 +171,7 @@
     <string name="association_hint">p. ex. parrain, témoin</string>
     <string name="saved">Enregistré</string>
     <string name="proposal_sent">Envoyé à Gramps Desktop comme proposition. Elle n’y est enregistrée qu’après « Accepter ».</string>
+    <string name="photo_too_large">L’image dépasse %1$d Mo et ne peut pas être réduite sur cet appareil. Rien n’a été envoyé.</string>
     <string name="conflict_reloaded">Quelqu’un d’autre a modifié entre-temps. Rechargé – rien n’a été écrasé.</string>
     <string name="photo_description">Légende</string>
     <string name="photo_primary">Photo principale de la personne</string>
