@@ -278,6 +278,8 @@
     <string name="pending_title">Pendiente en Gramps Desktop (%1$d)</string>
     <string name="pending_hint">Se guarda en el árbol solo después de «Aceptar» en Gramps Desktop.</string>
     <string name="pending_person">Pendiente de «Aceptar» en Gramps Desktop:</string>
+    <string name="lookat_title">Mira esto (%1$d)</string>
+    <string name="lookat_hint">Seleccionado para usted en Gramps Desktop.</string>
     <string name="more_desktop_missing">Con Gramps Desktop, los lugares, las fuentes y los archivos requieren una versión más reciente de Mobile Access.</string>
     <string name="sources_desktop_missing">Con Gramps Desktop, las fuentes requieren una versión más reciente de Mobile Access.</string>
     <string name="blog_recent">Entradas recientes</string>

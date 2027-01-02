@@ -478,7 +478,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             Geschwister.bauen(tafel, handles, personen, anzeige, cousins)
         }.getOrDefault(emptyMap())
 
-    fun neuLaden() { zustand.value.wurzel?.let(::baumLaden); wartendeLaden(); blogLaden() }
+    fun neuLaden() { zustand.value.wurzel?.let(::baumLaden); wartendeLaden(); schauLaden(); blogLaden() }
 
     /** Blogbeitraege fuer Startseite und „Mehr" (still: ohne Beitraege oder bei einem Fehler bleibt die Liste, wie sie ist). */
     fun blogLaden() {
@@ -517,6 +517,18 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             zustand.update { it.copy(wartend = liste) }
         }
     }
+
+    /** Mit Gramps Desktop: die Liste „Schau dir das an" holen (still; ohne Faehigkeit "lookat" bleibt sie leer). */
+    fun schauLaden() {
+        if (!client.schauAbrufbar) { if (zustand.value.schau.isNotEmpty()) zustand.update { it.copy(schau = emptyList()) }; return }
+        viewModelScope.launch(sicher) {
+            val liste = runCatching { client.schauListe() }.getOrNull() ?: return@launch
+            zustand.update { it.copy(schau = liste.eintraege) }
+        }
+    }
+
+    /** Ein Eintrag der Liste oeffnet dieselbe Seite wie ein Suchtreffer dieser Art. */
+    fun schauOeffnen(e: de.bgghome.gwand.api.SchauEintrag) = trefferOeffnen(de.bgghome.gwand.api.Suchtreffer(e.art, e.handle))
 
     fun waehlen(person: Person) = zustand.update { it.copy(ausgewaehlt = person) }
 
@@ -940,6 +952,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             val geaendertA = async { runCatching { client.zuletztGeaendert(8).map(anzeige::person) }.getOrNull() }
             val gesehenA = async { runCatching { gesehenLaden() }.getOrNull() }
             wartendeLaden()
+            schauLaden()
             blogLaden()
             val notizA = async { zustand.value.startNotizHandle?.let { h -> runCatching { client.notiz(h) }.getOrNull() } }
             lesezeichenLaden()

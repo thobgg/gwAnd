@@ -636,6 +636,24 @@ data class WartendePerson(
     val role: String? = null,
 )
 
+/**
+ * Die Liste „Schau dir das an" von Mobile Access (`/api/desktop/lookat/`): was der Besitzer in Gramps Desktop fuer das
+ * Handy markiert hat, neueste zuerst, hoechstens 50. [version] steigt mit jeder Aenderung der Liste.
+ */
+@Serializable
+data class SchauListe(val version: Long = 0, @SerialName("items") val eintraege: List<SchauEintrag> = emptyList())
+
+/** [art] wie bei der Suche ("person" … "media"); [titel] ist fertig lesbar in der Sprache von Gramps; [seit] in Unix-Sekunden. */
+@Serializable
+data class SchauEintrag(
+    val id: String = "",
+    @SerialName("object_type") val art: String = "",
+    val handle: String = "",
+    @SerialName("gramps_id") val grampsId: String = "",
+    @SerialName("title") val titel: String = "",
+    @SerialName("added") val seit: Long = 0,
+)
+
 // ── Suche über alles, Listen, Detailseiten (1.8) ─────────────────────
 
 /** Ein Treffer der Volltextsuche (`/search/`): Objektart ("person", "note" …), Handle und das Objekt mit `profile`. */

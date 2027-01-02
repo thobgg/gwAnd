@@ -52,6 +52,8 @@ import coil3.compose.AsyncImage
 import de.bgghome.gwand.res.Res
 import de.bgghome.gwand.res.pending_hint
 import de.bgghome.gwand.res.pending_title
+import de.bgghome.gwand.res.lookat_title
+import de.bgghome.gwand.res.lookat_hint
 import de.bgghome.gwand.res.blog_recent
 import de.bgghome.gwand.res.blog_all
 import de.bgghome.webtrees.nativ.res.Res as WRes
@@ -88,7 +90,7 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
     if (breit) {
         // Tablet: links die Jahrestage, rechts zuletzt angesehen, Lesezeichen und zuletzt geaendert
         Row(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); wartendAbschnitt(s); blogAbschnitt(s, viewModel); jahrestageAbschnitt(s, viewModel) }
+            LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { willkommen(s, viewModel); wartendAbschnitt(s); schauAbschnitt(s, viewModel); blogAbschnitt(s, viewModel); jahrestageAbschnitt(s, viewModel) }
             androidx.compose.material3.VerticalDivider()
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) { weitereAbschnitte(s, viewModel) }
         }
@@ -96,6 +98,7 @@ fun Startseite(s: Zustand, viewModel: GwViewModel, breit: Boolean = false) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             willkommen(s, viewModel)
             wartendAbschnitt(s)
+            schauAbschnitt(s, viewModel)
             blogAbschnitt(s, viewModel)
             jahrestageAbschnitt(s, viewModel)
             weitereAbschnitte(s, viewModel)
@@ -154,6 +157,34 @@ private fun LazyListScope.wartendAbschnitt(s: Zustand) {
         }
     }
 }
+
+/**
+ * Mit Gramps Desktop: die Liste „Schau dir das an", die der Besitzer dort fuer das Handy gefuellt hat (Titel in der
+ * Sprache von Gramps). Ein Tipp oeffnet den Eintrag wie einen Suchtreffer.
+ */
+private fun LazyListScope.schauAbschnitt(s: Zustand, viewModel: GwViewModel) {
+    if (s.schau.isEmpty()) return
+    item(key = "schau-kopf") {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+            Text(stringResource(Res.string.lookat_title, s.schau.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.lookat_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    items(s.schau, key = { "schau-" + it.id }) { e ->
+        val sprache = java.util.Locale.getDefault().language
+        Row(Modifier.fillMaxWidth().clickable { viewModel.schauOeffnen(e) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(de.bgghome.gwand.daten.Typnamen.klasse(de.bgghome.gwand.daten.Suche.klasse(e.art), sprache), Modifier.width(84.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(e.titel.ifBlank { e.grampsId }, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (e.seit > 0) Text(schauDatum(e.seit), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+        }
+    }
+}
+
+/** Tag, an dem der Eintrag auf die Liste kam, in der Schreibweise des Geraets. */
+internal fun schauDatum(unixSekunden: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(), ort: java.util.Locale = java.util.Locale.getDefault()): String =
+    java.time.Instant.ofEpochSecond(unixSekunden).atZone(zone).toLocalDate()
+        .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT).withLocale(ort))
 
 private fun LazyListScope.jahrestageAbschnitt(s: Zustand, viewModel: GwViewModel) {
     val heute = LocalDate.now()

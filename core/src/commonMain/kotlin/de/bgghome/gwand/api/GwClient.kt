@@ -322,6 +322,12 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
     suspend fun wartendeVorschlaege(): List<WartenderVorschlag> =
         if (!vorschlaegeAbrufbar) emptyList() else holen("/desktop/proposals/", ListSerializer(WartenderVorschlag.serializer()))
 
+    /** Nur Mobile Access mit der Faehigkeit "lookat"; Gramps Web kennt den Pfad nicht. */
+    val schauAbrufbar: Boolean get() = desktopModus && "lookat" in faehigkeiten
+
+    suspend fun schauListe(): SchauListe =
+        if (!schauAbrufbar) SchauListe() else holen("/desktop/lookat/", SchauListe.serializer())
+
     /**
      * Gegenueber ist die Erweiterung api4gramps-desktop in Gramps Desktop: Schreiben legt dort nur einen Vorschlag an, den der Besitzer
      * erst mit „Uebernehmen" in den Baum schreibt.
