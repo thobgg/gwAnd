@@ -6,6 +6,11 @@ import de.bgghome.gwand.api.GwClient
 import de.bgghome.gwand.daten.Bearbeiten
 import de.bgghome.gwand.ui.FotoAktion
 import de.bgghome.gwand.ui.fotoAktionen
+import de.bgghome.gwand.ui.verbundenMit
+import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.about_server_desktop
+import de.bgghome.gwand.res.about_server_desktop_old
+import de.bgghome.gwand.res.about_server_web
 import de.bgghome.webtrees.nativ.data.Ablage
 import kotlinx.coroutines.runBlocking
 import java.net.InetSocketAddress
@@ -116,5 +121,26 @@ class DesktopFotoTest {
         assertEquals(listOf(FotoAktion.Gesichter, FotoAktion.Text), fotoAktionen(bild = true, bearbeitbar = false, erstes = false, mitDesktop = false))
         assertEquals(emptyList(), fotoAktionen(bild = true, bearbeitbar = true, erstes = false, mitDesktop = true))
         assertEquals(emptyList(), fotoAktionen(bild = false, bearbeitbar = true, erstes = false, mitDesktop = false))
+    }
+
+    /** „Ueber" nennt, womit die App verbunden ist; Mobile Access meldet seine Version erst ab 0.8.0. */
+    @Test
+    fun ueberNenntVersionDesServers() {
+        mitServer("""{"name":"api4gramps-desktop","version":"0.8.0","features":[]}""") { c, _ ->
+            runBlocking { c.metadaten() }
+            assertEquals("0.8.0", c.mobileAccessVersion)
+            assertEquals(Res.string.about_server_desktop to "0.8.0", verbundenMit(true, c.mobileAccessVersion, c.apiVersion))
+        }
+        mitServer("""{"name":"api4gramps-desktop","features":[]}""") { c, _ ->
+            runBlocking { c.metadaten() }
+            assertEquals(Res.string.about_server_desktop_old to null, verbundenMit(true, c.mobileAccessVersion, c.apiVersion))
+        }
+        mitServer("""{"task_queue":true,"version":"9"}""") { c, _ ->
+            runBlocking { c.metadaten() }
+            // Gramps Web: eine fremde Angabe server.version ist nicht die von Mobile Access
+            assertEquals("", c.mobileAccessVersion)
+            assertEquals(Res.string.about_server_web to "3.26.0", verbundenMit(false, c.mobileAccessVersion, c.apiVersion))
+        }
+        assertEquals(null, verbundenMit(false, "", ""))
     }
 }

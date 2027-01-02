@@ -41,6 +41,8 @@ data class Datenbankangabe(val id: String = "", val name: String = "", val type:
 data class Serverangabe(
     /** Nur die Erweiterung api4gramps-desktop in Gramps Desktop setzt das; Gramps Web laesst es weg. */
     val name: String = "",
+    /** Nur Mobile Access ab 0.8.0: seine eigene Version; aeltere Fassungen und Gramps Web lassen das Feld weg. */
+    val version: String = "",
     /** Nur Mobile Access: Faehigkeiten, z. B. "proposals" (wartende Vorschlaege abrufbar). */
     val features: List<String> = emptyList(),
     @SerialName("multi_tree") val mehrereBaeume: Boolean = false,

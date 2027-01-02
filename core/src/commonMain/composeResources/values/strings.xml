@@ -271,6 +271,10 @@
     <string name="login_oidc_title">Sign-in with %1$s</string>
     <string name="error_oidc_version">Signing in via a single sign-on provider needs Gramps Web API 3.21 or newer on the server.</string>
     <string name="about_home">Project page</string>
+    <string name="about_server">Connected to</string>
+    <string name="about_server_desktop">Gramps Desktop with Mobile Access %1$s</string>
+    <string name="about_server_desktop_old">Gramps Desktop with Mobile Access before 0.8.0</string>
+    <string name="about_server_web">Gramps Web API %1$s</string>
     <string name="menu_appearance">Appearance</string>
     <string name="appearance_classic">Classic: bar in the tree's colour</string>
     <string name="appearance_light">Light: like the new Gramps Web</string>

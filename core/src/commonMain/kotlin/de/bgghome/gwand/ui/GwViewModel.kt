@@ -298,7 +298,7 @@ class GwViewModel(internal val plattform: GwPlattform) : ViewModel() {
             it.copy(
                 bildschirm = Bildschirm.Haupt, beschaeftigt = false, fehler = null, konto = konto,
                 baumName = meta.database.name, farben = farben, adresse = client.basisUrl, startperson = start,
-                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, blutFilter = client.mitVerbindungsregel, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten, fotoGrenze = client.fotoGrenze,
+                chatMoeglich = meta.server.chat, mitDesktop = client.desktopModus, blutFilter = client.mitVerbindungsregel, nachschlagbar = client.nachschlagbar, faehigkeiten = client.faehigkeiten, fotoGrenze = client.fotoGrenze, apiVersion = client.apiVersion, mobileAccessVersion = client.mobileAccessVersion,
                 startNotizHandle = einstellungen["frontend.homePageNote"]?.ifBlank { null },
                 startBildHandle = einstellungen["frontend.homePageImage"]?.ifBlank { null }, startNotiz = null,
             )

@@ -270,6 +270,10 @@
     <string name="login_oidc_title">Aanmelden bij %1$s</string>
     <string name="error_oidc_version">Aanmelden via een aanmelddienst vereist Gramps Web API 3.21 of nieuwer op de server.</string>
     <string name="about_home">Projectpagina</string>
+    <string name="about_server">Verbonden met</string>
+    <string name="about_server_desktop">Gramps Desktop met Mobile Access %1$s</string>
+    <string name="about_server_desktop_old">Gramps Desktop met Mobile Access ouder dan 0.8.0</string>
+    <string name="about_server_web">Gramps Web API %1$s</string>
     <string name="menu_appearance">Weergave</string>
     <string name="appearance_classic">Klassiek: balk in de kleur van de stamboom</string>
     <string name="appearance_light">Licht: zoals het nieuwe Gramps Web</string>

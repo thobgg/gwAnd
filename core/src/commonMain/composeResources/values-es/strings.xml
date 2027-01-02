@@ -270,6 +270,10 @@
     <string name="login_oidc_title">Inicio de sesión con %1$s</string>
     <string name="error_oidc_version">Iniciar sesión mediante un servicio de autenticación requiere Gramps Web API 3.21 o posterior en el servidor.</string>
     <string name="about_home">Página del proyecto</string>
+    <string name="about_server">Conectado con</string>
+    <string name="about_server_desktop">Gramps Desktop con Mobile Access %1$s</string>
+    <string name="about_server_desktop_old">Gramps Desktop con Mobile Access anterior a 0.8.0</string>
+    <string name="about_server_web">Gramps Web API %1$s</string>
     <string name="menu_appearance">Apariencia</string>
     <string name="appearance_classic">Clásica: barra en el color del árbol</string>
     <string name="appearance_light">Clara: como el nuevo Gramps Web</string>

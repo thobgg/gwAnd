@@ -145,6 +145,12 @@ fun BearbeitenDialoge(s: Zustand, viewModel: GwViewModel) {
                     Text(AUTOR, style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(Res.string.about_text), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(Res.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
+                    verbundenMit(s.mitDesktop, s.mobileAccessVersion, s.apiVersion)?.let { (text, version) ->
+                        Column {
+                            Text(stringResource(Res.string.about_server), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (version == null) stringResource(text) else stringResource(text, version), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                     Column {
                         Text(stringResource(Res.string.about_home), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(PROJEKTSEITE.removePrefix("https://").trimEnd('/'), Modifier.clickable { viewModel.oeffnen(PROJEKTSEITE) },
@@ -634,4 +640,15 @@ private fun VerwandtschaftFenster(d: Dialog.VerwandtschaftDialog, s: Zustand, vi
         }
         PersonSuche(s, viewModel, zu) { viewModel.verwandtschaftBerechnen(d, it) }
     }
+}
+
+/**
+ * Womit die App gerade verbunden ist, fuer „Ueber": Gramps Desktop mit der Version von Mobile Access (das sie erst ab
+ * 0.8.0 meldet), sonst die Gramps Web API. Null, solange keine Angabe vorliegt (nicht angemeldet).
+ */
+internal fun verbundenMit(mitDesktop: Boolean, mobileAccess: String, api: String): Pair<org.jetbrains.compose.resources.StringResource, String?>? = when {
+    mitDesktop && mobileAccess.isNotBlank() -> Res.string.about_server_desktop to mobileAccess
+    mitDesktop -> Res.string.about_server_desktop_old to null
+    api.isNotBlank() -> Res.string.about_server_web to api
+    else -> null
 }

@@ -296,6 +296,7 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     suspend fun metadaten(): Metadaten = holen("/metadata/", Metadaten.serializer()).also {
         apiVersion = it.api.version
+        mobileAccessVersion = if (it.server.name == "api4gramps-desktop") it.server.version else ""
         desktopModus = it.server.name == "api4gramps-desktop"
         vorschlaegeAbrufbar = desktopModus && "proposals" in it.server.features
         nachschlagbar = !desktopModus || "lookup" in it.server.features
@@ -346,6 +347,9 @@ class GwClient(private val ablage: Ablage, val userAgent: String, private val ca
 
     /** Version der Gramps Web API, sobald [metadaten] einmal geladen wurde (sonst leer). */
     @Volatile var apiVersion: String = ""
+
+    /** Version von Mobile Access in Gramps Desktop, wie es sie meldet (ab 0.8.0); sonst leer. */
+    @Volatile var mobileAccessVersion: String = ""
 
     /**
      * Abfragen ueber die Regel `MatchesQuery` (GOQL) statt des Parameters `gql`: GOQL gibt es ab API 3.23, `gql` faellt

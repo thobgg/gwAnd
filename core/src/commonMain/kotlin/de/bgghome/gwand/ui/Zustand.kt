@@ -207,6 +207,9 @@ data class Zustand(
     val nachschlagbar: Boolean = true,
     /** `server.features` von Mobile Access; mit Gramps Web ohne Bedeutung. */
     val faehigkeiten: Set<String> = emptySet(),
+    /** Fuer „Ueber": Version der Gramps Web API und, mit Gramps Desktop, die von Mobile Access (leer vor 0.8.0). */
+    val apiVersion: String = "",
+    val mobileAccessVersion: String = "",
     /** Groesste Bilddatei in Bytes, die der Server annimmt (Mobile Access meldet sie, sonst 4 MiB). */
     val fotoGrenze: Long = de.bgghome.gwand.api.GwClient.FOTO_GRENZE,
     /** Blogbeitraege (Quellen mit Tag „Blog"), neueste zuerst; leer ohne Beitraege oder mit Desktop ohne "blog". */
