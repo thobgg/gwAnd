@@ -73,6 +73,7 @@ import de.bgghome.gwand.res.rel_blood_only
 import de.bgghome.gwand.res.rel_connect
 import de.bgghome.gwand.res.rel_disconnect
 import de.bgghome.gwand.res.rel_no_connection
+import de.bgghome.gwand.res.rel_no_blood_relation
 import de.bgghome.webtrees.nativ.api.Person
 import de.bgghome.webtrees.nativ.res.Res as WRes
 import de.bgghome.webtrees.nativ.res.person_private
@@ -101,6 +102,14 @@ private const val NUR_KASTEN = 0.3f
 private const val GROESSTE_SEITE = 32000f
 
 /**
+ * Meldung, wenn der Server niemanden liefert. Sucht er zwischen zwei Personen nur ueber Blutsverwandte – Gramps Desktop
+ * und Gramps Web vor API 3.27 kennen nur `RelationshipPathBetween`, ab 3.27 der Schalter „Nur Blutsverwandte" –, kann
+ * es trotzdem eine angeheiratete Verbindung geben; dann heisst es „Keine Blutsverwandtschaft gefunden".
+ */
+internal fun keineVerbindungText(zweitePerson: Boolean, blutFilter: Boolean, nurBlut: Boolean): org.jetbrains.compose.resources.StringResource =
+    if (zweitePerson && (!blutFilter || nurBlut)) Res.string.rel_no_blood_relation else Res.string.rel_no_connection
+
+/**
  * Beziehungsdiagramm nach Gramps Web ("Relationship Graph", components/GrampsjsRelationshipChart.js,
  * charts/RelationshipChart.js): alle Personen bis zum gewaehlten Trennungsgrad um die Mittelperson oder, mit "Verbindung
  * zu …", die Personen zwischen ihr und einer zweiten Person (views/treeChartDefinitions.js:235-307). Zwei Finger zoomen
@@ -115,7 +124,7 @@ fun BeziehungAnsicht(s: Zustand, viewModel: GwViewModel, kompakt: Boolean, modif
         when {
             stand == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             // Der Server findet niemanden, wenn nichts die beiden verbindet (views/GrampsjsViewTree.js:571-579)
-            plan == null || plan.karten.isEmpty() -> Text(stringResource(Res.string.rel_no_connection), Modifier.align(Alignment.Center).padding(32.dp),
+            plan == null || plan.karten.isEmpty() -> Text(stringResource(keineVerbindungText(s.verbindung != null, s.blutFilter, s.nurBlut)), Modifier.align(Alignment.Center).padding(32.dp),
                 style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             else -> BeziehungFlaeche(
                 plan, stand.personen, hervor = setOfNotNull(s.wurzel, s.verbindung?.xref), gewaehlt = s.profil?.handle,

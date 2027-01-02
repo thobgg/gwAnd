@@ -336,6 +336,7 @@
     <string name="rel_connect">Verbinding met …</string>
     <string name="rel_blood_only">Alleen bloedverwanten</string>
     <string name="rel_no_connection">Geen verbinding gevonden</string>
+    <string name="rel_no_blood_relation">Geen bloedverwantschap gevonden</string>
     <string name="rel_show_chart">Als diagram tonen</string>
     <string name="rel_disconnect">Verbinding verwijderen</string>
 </resources>

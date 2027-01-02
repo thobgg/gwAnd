@@ -337,6 +337,7 @@
     <string name="rel_connect">Connection to …</string>
     <string name="rel_blood_only">Blood relatives only</string>
     <string name="rel_no_connection">No connection found</string>
+    <string name="rel_no_blood_relation">No blood relationship found</string>
     <string name="rel_show_chart">Show as chart</string>
     <string name="rel_disconnect">Remove connection</string>
 </resources>

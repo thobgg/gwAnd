@@ -14,6 +14,9 @@ import de.bgghome.gwand.daten.Beziehungsplan
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.abs
 import kotlin.random.Random
+import de.bgghome.gwand.res.Res
+import de.bgghome.gwand.res.rel_no_blood_relation
+import de.bgghome.gwand.res.rel_no_connection
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -341,5 +344,16 @@ class BeziehungTest {
         // Fuer einen der beiden Eltern nicht leiblich: gestrichelt (relationshipLayout.js:53-56). Der Vater F2 fehlt im Diagramm: keine Kante.
         assertEquals(listOf("Adopted"), modell.kanten.map { it.beziehung })
         assertEquals(listOf("v", "m"), modell.gruppeVon.getValue("v").mitglieder)
+    }
+
+    /** Ohne die Regel fuer alle Verbindungen (Gramps Desktop, Gramps Web vor 3.27) heisst „nichts gefunden" nur: nicht blutsverwandt. */
+    @Test
+    fun meldungNenntBlutsverwandtschaftWennNurDanachGesuchtWird() {
+        val blut = Res.string.rel_no_blood_relation
+        val keine = Res.string.rel_no_connection
+        kotlin.test.assertEquals(blut, de.bgghome.gwand.ui.keineVerbindungText(zweitePerson = true, blutFilter = false, nurBlut = false))
+        kotlin.test.assertEquals(blut, de.bgghome.gwand.ui.keineVerbindungText(zweitePerson = true, blutFilter = true, nurBlut = true))
+        kotlin.test.assertEquals(keine, de.bgghome.gwand.ui.keineVerbindungText(zweitePerson = true, blutFilter = true, nurBlut = false))
+        kotlin.test.assertEquals(keine, de.bgghome.gwand.ui.keineVerbindungText(zweitePerson = false, blutFilter = false, nurBlut = false))
     }
 }
